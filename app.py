@@ -1,65 +1,26 @@
-import base64
-import html
-import json
 import os
 import re
+import json
 import time
+import html
 import urllib.request
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.secret_key = "kunci-rahasia-karang-taruna-harapan-jaya-2026"
-app.config["TEMPLATES_AUTO_RELOAD"] = True
-
-# Akun Login Admin
-ADMIN_USER = "admin"
-ADMIN_PASS = "harapanjaya2026"
-
-# Konfigurasi GitHub API untuk penyimpanan permanen saat di-deploy di Vercel
-GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
-GITHUB_REPO = os.environ.get("GITHUB_REPO", "samudrareksa67-blip/KarangTarunaHarapanJaya.").strip()
-GITHUB_DATA_PATH = "data.json"
+app.secret_key = os.environ.get("SECRET_KEY", "katar_harapan_jaya_2026_secret")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_FILE = os.path.join(BASE_DIR, "data.json")
-IS_VERCEL = bool(os.environ.get("VERCEL") or GITHUB_TOKEN)
-UPLOAD_FOLDER = "/tmp/uploads" if IS_VERCEL else os.path.join(BASE_DIR, "static", "uploads")
+UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
-ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
-ALLOWED_VIDEO_EXTENSIONS = {"mp4", "webm", "ogg", "mov"}
+ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
+ADMIN_PASS = os.environ.get("ADMIN_PASS", "harapanjaya2026")
 
-PROKER_PAGES = [
-    {"slug": "rencana-2026", "judul": "Rencana Kegiatan Tahun 2026"},
-    {"slug": "lkpj-sinergi", "judul": "Hasil Program dan Kegiatan (LKPJ & Sinergi)"},
-    {"slug": "rencana-2027-2031", "judul": "Rencana Kegiatan Strategis Tahun 2027–2031"},
-    {"slug": "poster-prioritas", "judul": "Poster Program Prioritas 2026"},
-]
-
-PROFIL_PAGES = [
-    {"slug": "struktur", "judul": "Struktur Organisasi"},
-    {"slug": "visi-misi", "judul": "Visi dan Misi"},
-    {"slug": "tugas-fungsi", "judul": "Tugas dan Fungsi"},
-    {"slug": "sdm", "judul": "Sumber Daya Manusia (SDM)"},
-    {"slug": "monografi", "judul": "Monografi Wilayah"},
-    {"slug": "sarpras", "judul": "Sarana dan Prasarana"},
-    {"slug": "sejarah", "judul": "Sejarah Harapan Jaya"},
-    {"slug": "prestasi", "judul": "Prestasi"},
-]
-
-DEFAULT_POSTERS = [
-    {"id": 1, "judul": "Poster Utama Karang Taruna Harapan Jaya", "gambar": "/static/poster1.png"},
-    {"id": 2, "judul": "Poster Program Kerja & Pelayanan", "gambar": "/static/poster2.png"},
-    {"id": 3, "judul": "Poster Kegiatan Pemuda Bekasi Utara", "gambar": "/static/poster3.png"},
-]
-
-DEFAULT_VIDEO = {
-    "tipe": "youtube",
-    "url": "https://www.youtube.com/embed/aqz-KE-bpKQ",
-    "judul": "Profil & Dokumentasi Video Kegiatan Karang Taruna Harapan Jaya",
-}
+ALLOWED_IMAGE_EXT = {"png", "jpg", "jpeg", "webp", "gif"}
+ALLOWED_VIDEO_EXT = {"mp4", "webm", "ogg", "mov"}
 
 DEFAULT_POSTER_PRIORITAS = {
     "judul": "PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026",
@@ -67,395 +28,63 @@ DEFAULT_POSTER_PRIORITAS = {
     "keterangan": "Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 15 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.",
 }
 
-DEFAULT_PRESTASI_NARASI = (
-    "Aktif menyelenggarakan turnamen olahraga antar-RW, bazar UMKM pemuda, gerakan Jumat Bersih & bank sampah, "
-    "pelatihan keterampilan kerja, serta pendampingan konsultasi hukum gratis bagi warga kurang mampu di Kelurahan Harapan Jaya."
-)
+PROKER_PAGES = [
+    {"slug": "rencana-2026", "judul": "Rencana Kegiatan Tahun 2026 (10 Bidang & LBH)"},
+    {"slug": "lkpj-sinergi", "judul": "Hasil Program dan Kegiatan (LKPJ & Sinergi Bidang)"},
+    {"slug": "rencana-2027-2031", "judul": "Rencana Kegiatan Strategis Tahun 2027–2031"},
+    {"slug": "poster-prioritas", "judul": "Poster Program Prioritas 2026"},
+]
 
-DEFAULT_PEMBINA_DEWAN = {
-    "pembina_umum": "Lurah Harapan Jaya",
-    "pembina_teknis": "Kasie Kesos Kelurahan Harapan Jaya",
-    "pembina_keamanan": [
-        "Babinkamtibmas",
-        "Bimaspol",
-    ],
-    "mpkt": [
-        "Aminullah Zedink",
-        "Ihsan Mansur",
-        "Ahmad Mustopa Kamal, S.I.P., M.I.Pol.",
-        "Ahmad Tamami",
-        "Aldin Sofianur",
-        "Jeyhan Albarry, S.E., M.Tr.Ip",
-        "Mahfud Latuconsina, S.H.",
-        "Hudori",
-    ],
-    "majelis_kehormatan": [
-        "H. Arif Rahman Hakim, S.H (RW 02)",
-        "Lukman Hakim (RW 18)",
-        "Muhaimin, S.E. (RW 18)",
-        "Wiwit Widjanarko (RW 05)",
-        "Dedi Hanly, S.I.Kom., M.M. (RW 11)",
-        "Alamsyah Purba, ST (RW 21)",
-        "Reenfiel Elesten Sandra (RW 12)",
-        "Faris Ismu Amir Hatala, S.IP., M.Sos. (RW 14)",
-        "Ahmad Sayuti Astari (RW 03)",
-        "Matsahi (RW 16)",
-        "Moch Syafrianto (RW 11)",
-    ],
-}
-
-DEFAULT_PENGURUS = {
-    "ketua": "Resdi Firmansyah Karim",
-    "waketum": "Aji Sumantri",
-    "sekretaris": "Fadli Rabani Assalam",
-    "sekretaris1": "Fadli Rabani Assalam",
-    "sekretaris2": "Pupung Dianing Ratri",
-    "bendahara": "Fera Riske Anggita",
-    "waketum1": "Agus Supriyadi",
-    "waketum2": "Wildan Azizi R",
-    "waketum3": "Randha Pramuditya Wiratama",
-    "waketum4": "Moch. Yaser",
-    "waketum5": "Kurniadi",
-    "direktur_lbh": "Ari Wijaya",
-    "anggota_lbh": "Faqih",
-    "bidang1": "Renvino Akbar",
-    "bidang2": "Mulia (Bedel)",
-    "bidang3": "Fredik Tony",
-    "bidang4": "Akmal Faiz",
-    "bidang5": "M. Firman",
-    "bidang6": "Rizky M",
-    "bidang7": "Rabiatul Adawiyah",
-    "bidang8": "Indra Bayu",
-    "bidang9": "Rizki Anggraini",
-    "bidang10": "Arief",
-}
-
-DEFAULT_DATA = {
-    "nama": "Karang Taruna Harapan Jaya",
-    "alamat": "Jl. Raya Harapan Jaya, Kel. Harapan Jaya, Kec. Bekasi Utara, Kota Bekasi",
-    "telepon": "(021) 8890-2026",
-    "email": "karangtaruna.harapanjaya@gmail.com",
-    "kontak": {
-        "whatsapp": "6281234567890",
-        "pesan_wa": "Halo Sekretariat / LBH Karang Taruna Harapan Jaya, saya ingin berkonsultasi / mendaftar.",
-        "instagram": "karangtarunaharapanjaya_",
-        "instagram_umkm": "umkm.harapanjaya",
-    },
-    "video_dokumentasi": DEFAULT_VIDEO,
-    "poster_prioritas": DEFAULT_POSTER_PRIORITAS,
-    "prestasi_narasi": DEFAULT_PRESTASI_NARASI,
-    "prestasi_list": [],
-    "posters": DEFAULT_POSTERS,
-    "galeri": [],
-    "sambutan": [
-        "Assalamu'alaikum Warahmatullahi Wabarakatuh. Salam sejahtera dan salam kesetiakawanan sosial bagi kita semua.",
-        "Selamat datang di portal resmi Karang Taruna Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi. Wadah ini kami hadirkan sebagai ruang informasi, kolaborasi, dan pelayanan bagi seluruh pemuda serta warga sekitar.",
-        "Mari bersama-sama menguatkan peran pemuda dalam pemberdayaan UMKM, kepedulian lingkungan, olahraga, seni budaya, serta pendampingan hukum masyarakat.",
-    ],
-    "narasi_proker": (
-        "Karang Taruna Kelurahan Harapan Jaya memiliki 40 pengurus. Strukturnya terdiri dari "
-        "Ketua Umum sebagai pemegang visi dan keputusan tertinggi, Wakil Ketua Umum sebagai pelaksana operasional harian, "
-        "Sekretaris 1 yang menangani surat menyurat, proposal, MoU, dan legalitas, Sekretaris 2 yang menangani database anggota, "
-        "data program, dan KPI tiap bidang, Bendahara Umum yang menangani seluruh keuangan secara transparan, "
-        "5 Wakil Ketua yang masing-masing mengoordinasikan 2 bidang, 10 bidang sebagai pelaksana program, "
-        "dan 1 Badan Otonom LBH yang independen dan langsung berada di bawah Ketua Umum.\n"
-        "Alur koordinasi berjalan secara tertib. Perintah turun dari Ketua Umum ke Wakil Ketua Umum, lalu ke Wakil Ketua, "
-        "lalu ke Ketua Bidang, baru ke anggota. Laporan naik dari anggota ke Ketua Bidang, ke Wakil Ketua, ke Wakil Ketua Umum, "
-        "lalu ke Ketua Umum, dan tidak diperkenankan melompati jalur. Permasalahan diselesaikan terlebih dahulu di tingkat Wakil Ketua. "
-        "Apabila tidak terselesaikan, naik ke Wakil Ketua Umum. Apabila tidak terselesaikan, baru ke Ketua Umum. "
-        "Ketua Umum adalah pemegang keputusan terakhir."
-    ),
-    "pembina_dewan": DEFAULT_PEMBINA_DEWAN,
-    "pengurus": DEFAULT_PENGURUS,
-    "visi_misi": (
-        "Mewujudkan Karang Taruna Kelurahan Harapan Jaya yang solid, adaptif, berdaya saing, "
-        "dan bermanfaat nyata bagi generasi muda serta warga Kecamatan Bekasi Utara."
-    ),
-    "misi_list": [
-        "Memperkuat solidaritas kader pemuda dan kolaborasi lintas unit RW 01–RW 15.",
-        "Mendorong kemandirian ekonomi pemuda melalui UMKM digital, pelatihan keterampilan, dan akses bursa kerja.",
-        "Menjaga kebersihan dan kelestarian lingkungan melalui bank sampah unit RW serta mitigasi bencana.",
-        "Menghadirkan pelayanan sosial, kesehatan, seni budaya, olahraga, dan pendampingan hukum gratis melalui LBH.",
-    ],
-    "latar_belakang": (
-        "Karang Taruna Kelurahan Harapan Jaya merupakan organisasi sosial kemasyarakatan yang tumbuh "
-        "dan berkembang atas dasar kesadaran dan tanggung jawab sosial dari, oleh, dan untuk masyarakat, "
-        "khususnya generasi muda di wilayah Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi."
-    ),
-    "berita": [
-        {
-            "id": 1,
-            "banner_judul": "TURNAMEN FUTSAL & OLAHRAGA PEMUDA ANTAR RW",
-            "judul": "Turnamen Futsal Pemuda Antar Unit RW Harapan Jaya",
-            "tanggal": "12 Oktober 2026",
-            "bidang": "Kaderisasi & Olahraga",
-            "gambar": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=80",
-            "ringkasan": "Ajang silaturahmi dan pembinaan sportivitas pemuda antar unit RW di Kelurahan Harapan Jaya.",
-            "isi_lengkap": (
-                "Karang Taruna Kelurahan Harapan Jaya menggelar turnamen olahraga pemuda antar unit RW "
-                "sebagai wadah pembinaan bakat, kesehatan jasmani, dan mempererat kerukunan warga."
-            ),
-        },
-        {
-            "id": 2,
-            "banner_judul": "JUMAT BERSIH & GERAKAN BANK SAMPAH WARGA",
-            "judul": "Jumat Bersih dan Pengaktifan Bank Sampah Unit RW",
-            "tanggal": "05 Oktober 2026",
-            "bidang": "Lingkungan & Kebersihan",
-            "gambar": "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=800&q=80",
-            "ringkasan": "Kerja bakti lingkungan dan edukasi pemilahan sampah rumah tangga bersama warga.",
-            "isi_lengkap": (
-                "Bersama pengurus lingkungan dan kader pemuda, kegiatan Jumat Bersih difokuskan pada "
-                "kebersihan saluran air, titik kumpul warga, serta edukasi bank sampah berkelanjutan."
-            ),
-        },
-        {
-            "id": 3,
-            "banner_judul": "BAZAAR UMKM DIGITAL & PELATIHAN USAHA MUDA",
-            "judul": "Bazaar UMKM Digital dan Pendampingan Usaha Warga",
-            "tanggal": "28 September 2026",
-            "bidang": "UMKM & Ekonomi Kreatif",
-            "gambar": "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=800&q=80",
-            "ringkasan": "Promosi produk kuliner dan kriya warga serta pengenalan pemasaran digital.",
-            "isi_lengkap": (
-                "Bidang UMKM dan Ekonomi Kreatif memfasilitasi pelaku usaha lokal untuk memperluas "
-                "jangkauan pemasaran melalui katalog digital dan kolaborasi acara lingkungan."
-            ),
-        },
-    ],
-    "program_kerja": [
-        {
-            "kode": "BIDANG 1",
-            "judul": "ORGANISASI, KADERISASI & KEANGGOTAAN",
-            "tugas": "Pembinaan kader muda, penguatan unit RW, dan pengelolaan keanggotaan organisasi.",
-            "koordinator": "Wakil Ketua 1 (Agus Supriyadi)",
-            "kpi": ["Rutin per triwulan", "Minimal 15 unit RW aktif"],
-            "mitra": "Kelurahan Harapan Jaya & Pengurus RW",
-            "jangka_pendek": [
-                "Pendataan aktif pengurus dan kader pemuda per RW.",
-                "Konsolidasi penguatan unit Karang Taruna tingkat RW.",
-            ],
-            "jangka_menengah": [
-                "Pelatihan kepemimpinan dan administrasi organisasi.",
-                "Rapat koordinasi triwulan kader pemuda kelurahan.",
-            ],
-            "jangka_panjang": [
-                "Sistem kaderisasi berkelanjutan seluruh RW di Kelurahan Harapan Jaya.",
-                "Database keanggotaan pemuda terintegrasi.",
-            ],
-        },
-        {
-            "kode": "BIDANG 2",
-            "judul": "UMKM & EKONOMI KREATIF (DIGITAL)",
-            "tugas": "Pengembangan usaha mikro warga, pemasaran digital, dan kemandirian ekonomi.",
-            "koordinator": "Wakil Ketua 2 (Wildan Azizi R)",
-            "kpi": ["Katalog UMKM aktif", "Pelatihan berkala"],
-            "mitra": "Pelaku UMKM Lokal & Komunitas Kreatif",
-            "jangka_pendek": [
-                "Kurasi dan pembaruan katalog UMKM warga.",
-                "Sesi berbagi tips foto produk dan media sosial.",
-            ],
-            "jangka_menengah": [
-                "Bazaar UMKM tematik pada momentum kegiatan warga.",
-                "Pendampingan perizinan dan kemasan usaha.",
-            ],
-            "jangka_panjang": [
-                "Ekosistem UMKM digital warga yang terhubung antar-RW.",
-                "Program inkubasi wirausaha muda mandiri.",
-            ],
-        },
-    ],
-    "sinergi": [
-        {
-            "kolaborasi": "UMKM + Kominfo & Hub. Antar Lembaga",
-            "kegiatan": "Publikasi katalog produk warga dan liputan bazaar kegiatan pemuda.",
-        },
-        {
-            "kolaborasi": "Inovasi Lingkungan + Organisasi & Kaderisasi",
-            "kegiatan": "Jumat Bersih terpadu, bank sampah lingkungan, dan kesiapsiagaan bencana.",
-        },
-        {
-            "kolaborasi": "LBH + Kesehatan & Kesejahteraan Masyarakat",
-            "kegiatan": "Penyuluhan hukum masyarakat dan rujukan konsultasi warga.",
-        },
-    ],
-    "dokumentasi": [
-        {
-            "gambar": "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=800&q=80",
-            "caption": "Bazaar UMKM Digital",
-        },
-        {
-            "gambar": "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=600&q=80",
-            "caption": "Bank Sampah Unit RW",
-        },
-        {
-            "gambar": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=600&q=80",
-            "caption": "Turnamen Futsal Antar RW",
-        },
-    ],
-}
+PROFIL_PAGES = [
+    {"slug": "struktur", "judul": "Struktur Organisasi"},
+    {"slug": "visi-misi", "judul": "Visi & Misi"},
+    {"slug": "tugas-fungsi", "judul": "Tugas dan Fungsi"},
+    {"slug": "sdm", "judul": "Sumber Daya Manusia (SDM)"},
+    {"slug": "monografi", "judul": "Monografi Wilayah"},
+    {"slug": "sarpras", "judul": "Sarana Prasarana"},
+    {"slug": "sejarah", "judul": "Sejarah Harapan Jaya"},
+    {"slug": "prestasi", "judul": "Prestasi & Capaian"},
+]
 
 
-def github_upsert_file(repo_path: str, raw_bytes: bytes, commit_msg: str):
-    """Mengunggah atau memperbarui file langsung di repositori GitHub via REST API."""
-    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{repo_path}"
-    headers = {
-        "Authorization": f"Bearer {GITHUB_TOKEN}",
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "KarangTarunaHarapanJayaApp",
-        "Content-Type": "application/json",
-    }
-
-    sha = None
-    try:
-        req_get = urllib.request.Request(api_url, headers=headers)
-        with urllib.request.urlopen(req_get, timeout=15) as resp:
-            info = json.loads(resp.read().decode("utf-8"))
-            sha = info.get("sha")
-    except Exception:
-        sha = None
-
-    body = {
-        "message": commit_msg,
-        "content": base64.b64encode(raw_bytes).decode("utf-8"),
-    }
-    if sha:
-        body["sha"] = sha
-
-    payload = json.dumps(body).encode("utf-8")
-    req_put = urllib.request.Request(api_url, data=payload, headers=headers, method="PUT")
-    with urllib.request.urlopen(req_put, timeout=20) as put_resp:
-        return json.loads(put_resp.read().decode("utf-8"))
+def load_data() -> dict:
+    with open(DATA_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 
-def simpan_media_upload(filename: str, raw_bytes: bytes) -> str:
-    """Menyimpan media upload ke lokal atau ke folder static/uploads/ di GitHub agar permanen di Vercel."""
-    if GITHUB_TOKEN:
-        repo_path = f"static/uploads/{filename}"
-        github_upsert_file(repo_path, raw_bytes, f"Upload media {filename} via Admin")
-        return f"/static/uploads/{filename}"
-    if IS_VERCEL:
-        raise RuntimeError(
-            "GITHUB_TOKEN belum diatur di Vercel Environment Variables. "
-            "Tambahkan GITHUB_TOKEN di pengaturan Vercel atau gunakan opsi Link URL / YouTube / Google Drive."
-        )
+def save_data(data: dict) -> None:
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
+def allowed_file(filename: str) -> bool:
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_IMAGE_EXT
+
+
+def allowed_video(filename: str) -> bool:
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_VIDEO_EXT
+
+
+def simpan_media_upload(filename: str, file_bytes: bytes) -> str:
     filepath = os.path.join(UPLOAD_FOLDER, filename)
     with open(filepath, "wb") as f:
-        f.write(raw_bytes)
+        f.write(file_bytes)
     return f"/static/uploads/{filename}"
 
 
-def pastikan_struktur_lengkap(data: dict) -> bool:
-    """Memastikan field default tersedia dan mengisi nama pengurus resmi jika masih placeholder."""
-    changed = False
-    for key, val in [
-        ("posters", DEFAULT_POSTERS),
-        ("galeri", []),
-        ("video_dokumentasi", DEFAULT_VIDEO),
-        ("poster_prioritas", DEFAULT_POSTER_PRIORITAS),
-        ("prestasi_narasi", DEFAULT_PRESTASI_NARASI),
-        ("prestasi_list", []),
-        ("pembina_dewan", DEFAULT_PEMBINA_DEWAN),
-    ]:
-        if key not in data:
-            data[key] = val
-            changed = True
-
-    pd = data.setdefault("pembina_dewan", {})
-    for pk, pv in DEFAULT_PEMBINA_DEWAN.items():
-        if pk not in pd or not pd[pk]:
-            pd[pk] = pv
-            changed = True
-
-    pg = data.setdefault("pengurus", {})
-    placeholders = {
-        "NAMA KETUA UMUM", "NAMA WAKIL KETUA UMUM", "NAMA SEKRETARIS 1", "NAMA SEKRETARIS 2",
-        "NAMA BENDAHARA", "WAKIL KETUA 1", "WAKIL KETUA 2", "WAKIL KETUA 3", "WAKIL KETUA 4",
-        "WAKIL KETUA 5", "DIREKTUR LBH", "Ketua Bidang 1", "Ketua Bidang 2", "Ketua Bidang 3",
-        "Ketua Bidang 4", "Ketua Bidang 5", "Ketua Bidang 6", "Ketua Bidang 7", "Ketua Bidang 8",
-        "Ketua Bidang 9", "Ketua Bidang 10", "",
-    }
-    for k, v in DEFAULT_PENGURUS.items():
-        if k not in pg or str(pg.get(k, "")).strip() in placeholders:
-            pg[k] = v
-            changed = True
-    return changed
-
-
-def load_data():
-    if GITHUB_TOKEN:
-        try:
-            api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_DATA_PATH}"
-            headers = {
-                "Authorization": f"Bearer {GITHUB_TOKEN}",
-                "Accept": "application/vnd.github+json",
-                "User-Agent": "KarangTarunaHarapanJayaApp",
-            }
-            req = urllib.request.Request(api_url, headers=headers)
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                info = json.loads(resp.read().decode("utf-8"))
-                decoded = base64.b64decode(info["content"]).decode("utf-8")
-                data = json.loads(decoded)
-                pastikan_struktur_lengkap(data)
-                return data
-        except Exception:
-            pass
-
-    if not os.path.exists(DATA_FILE):
-        if not IS_VERCEL:
-            save_data(DEFAULT_DATA)
-        return DEFAULT_DATA
-
-    with open(DATA_FILE, "r", encoding="utf-8") as f:
-        data = json.load(f)
-
-    if pastikan_struktur_lengkap(data) and not IS_VERCEL:
-        save_data(data)
-    return data
-
-
-def save_data(new_data):
-    json_str = json.dumps(new_data, ensure_ascii=False, indent=2)
-    if GITHUB_TOKEN:
-        github_upsert_file(GITHUB_DATA_PATH, json_str.encode("utf-8"), "Update data.json via Admin Panel")
-        return
-    if IS_VERCEL:
-        raise RuntimeError(
-            "Server Vercel bersifat read-only. Tambahkan Environment Variable GITHUB_TOKEN di dashboard Vercel agar tombol Simpan berfungsi permanen."
-        )
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        f.write(json_str)
-
-
-def allowed_file(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
-
-
-def allowed_video(filename):
-    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_VIDEO_EXTENSIONS
-
-
-def konversi_youtube_embed(url: str) -> str:
-    """Mengubah berbagai format link YouTube (watch, youtu.be, shorts, live, embed) ke URL embed standar."""
-    url = (url or "").strip()
-    patterns = [
-        r"(?:youtube\.com/watch\?v=|youtu\.be/|youtube\.com/embed/|youtube\.com/shorts/|youtube\.com/live/)([A-Za-z0-9_-]{11})",
-    ]
-    for pat in patterns:
-        m = re.search(pat, url)
-        if m:
-            video_id = m.group(1)
-            return f"https://www.youtube.com/embed/{video_id}"
-    raise ValueError("Format link YouTube tidak dikenali. Contoh valid: https://www.youtube.com/watch?v=dQw4w9WgXcQ atau https://youtu.be/dQw4w9WgXcQ")
+def konversi_youtube_embed(raw_url: str) -> str:
+    match = re.search(r"(?:v=|youtu\.be/|embed/|shorts/)([A-Za-z0-9_-]{11})", raw_url)
+    if not match:
+        raise ValueError("Link YouTube tidak valid. Contoh: https://www.youtube.com/watch?v=aqz-KE-bpKQ")
+    return f"https://www.youtube.com/embed/{match.group(1)}"
 
 
 def normalisasi_url_gambar(raw_url: str) -> str:
-    """Menormalisasi link Google Drive atau URL langsung agar tampil sebagai gambar."""
-    raw_url = (raw_url or "").strip()
-    if "drive.google.com" in raw_url:
-        match_gd = re.search(r"(?:/d/|id=)([A-Za-z0-9_-]{15,})", raw_url)
-        if match_gd:
-            return f"https://drive.google.com/thumbnail?id={match_gd.group(1)}&sz=w1600"
+    if not raw_url:
+        return ""
+    match_gd = re.search(r"drive\.google\.com/(?:file/d/|open\?id=|uc\?id=)([A-Za-z0-9_-]{15,})", raw_url)
+    if match_gd:
+        return f"https://drive.google.com/thumbnail?id={match_gd.group(1)}&sz=w1600"
     return raw_url
 
 
