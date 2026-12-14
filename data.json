@@ -15,16 +15,61 @@
     "Mari bersama-sama menguatkan peran pemuda dalam pemberdayaan UMKM, kepedulian lingkungan, olahraga, seni budaya, serta pendampingan hukum masyarakat."
   ],
   "narasi_proker": "Karang Taruna Kelurahan Harapan Jaya memiliki 40 pengurus. Strukturnya terdiri dari Ketua Umum sebagai pemegang visi dan keputusan tertinggi, Wakil Ketua Umum sebagai pelaksana operasional harian, Sekretaris 1 yang menangani surat menyurat, proposal, MoU, dan legalitas, Sekretaris 2 yang menangani database anggota, data program, dan KPI tiap bidang, Bendahara Umum yang menangani seluruh keuangan secara transparan, 5 Wakil Ketua yang masing-masing mengoordinasikan 2 bidang, 10 bidang sebagai pelaksana program, dan 1 Badan Otonom LBH yang independen dan langsung berada di bawah Ketua Umum.\nAlur koordinasi berjalan secara tertib. Perintah turun dari Ketua Umum ke Wakil Ketua Umum, lalu ke Wakil Ketua, lalu ke Ketua Bidang, baru ke anggota. Laporan naik dari anggota ke Ketua Bidang, ke Wakil Ketua, ke Wakil Ketua Umum, lalu ke Ketua Umum, dan tidak diperkenankan melompati jalur. Permasalahan diselesaikan terlebih dahulu di tingkat Wakil Ketua. Apabila tidak terselesaikan, naik ke Wakil Ketua Umum. Apabila tidak terselesaikan, baru ke Ketua Umum. Ketua Umum adalah pemegang keputusan terakhir.",
+  "pembina_dewan": {
+    "pembina_umum": "Lurah Harapan Jaya",
+    "pembina_teknis": "Kasie Kesos Kelurahan Harapan Jaya",
+    "pembina_keamanan": [
+      "Babinkamtibmas",
+      "Bimaspol"
+    ],
+    "mpkt": [
+      "Aminullah Zedink",
+      "Ihsan Mansur",
+      "Ahmad Mustopa Kamal, S.I.P., M.I.Pol.",
+      "Ahmad Tamami",
+      "Aldin Sofianur",
+      "Jeyhan Albarry, S.E., M.Tr.Ip",
+      "Mahfud Latuconsina, S.H.",
+      "Hudori"
+    ],
+    "majelis_kehormatan": [
+      "H. Arif Rahman Hakim, S.H (RW 02)",
+      "Lukman Hakim (RW 18)",
+      "Muhaimin, S.E. (RW 18)",
+      "Wiwit Widjanarko (RW 05)",
+      "Dedi Hanly, S.I.Kom., M.M. (RW 11)",
+      "Alamsyah Purba, ST (RW 21)",
+      "Reenfiel Elesten Sandra (RW 12)",
+      "Faris Ismu Amir Hatala, S.IP., M.Sos. (RW 14)",
+      "Ahmad Sayuti Astari (RW 03)",
+      "Matsahi (RW 16)",
+      "Moch Syafrianto (RW 11)"
+    ]
+  },
   "pengurus": {
-    "ketua": "NAMA KETUA UMUM",
-    "sekretaris": "NAMA SEKRETARIS",
-    "bendahara": "NAMA BENDAHARA",
-    "waketum1": "KADERISASI & OLAHRAGA",
-    "waketum2": "UMKM & EKONOMI KREATIF",
-    "waketum3": "LINGKUNGAN & HUMAS",
-    "waketum4": "SENI BUDAYA & ROHANI",
-    "waketum5": "SOSIAL, KESEHATAN & KERJA",
-    "direktur_lbh": "LEMBAGA BANTUAN HUKUM"
+    "ketua": "Resdi Firmansyah Karim",
+    "waketum": "Aji Sumantri",
+    "sekretaris": "Fadli Rabani Assalam",
+    "sekretaris1": "Fadli Rabani Assalam",
+    "sekretaris2": "Pupung Dianing Ratri",
+    "bendahara": "Fera Riske Anggita",
+    "waketum1": "Agus Supriyadi",
+    "waketum2": "Wildan Azizi R",
+    "waketum3": "Randha Pramuditya Wiratama",
+    "waketum4": "Moch. Yaser",
+    "waketum5": "Kurniadi",
+    "direktur_lbh": "Ari Wijaya",
+    "anggota_lbh": "Faqih",
+    "bidang1": "Renvino Akbar",
+    "bidang2": "Mulia (Bedel)",
+    "bidang3": "Fredik Tony",
+    "bidang4": "Akmal Faiz",
+    "bidang5": "M. Firman",
+    "bidang6": "Rizky M",
+    "bidang7": "Rabiatul Adawiyah",
+    "bidang8": "Indra Bayu",
+    "bidang9": "Rizki Anggraini",
+    "bidang10": "Arief"
   },
   "visi_misi": "Mewujudkan Karang Taruna Kelurahan Harapan Jaya yang solid, adaptif, berdaya saing, dan bermanfaat nyata bagi generasi muda serta warga Kecamatan Bekasi Utara.",
   "misi_list": [
@@ -74,7 +119,7 @@
       "kode": "BIDANG 1",
       "judul": "KADERISASI, KEORGANISASIAN & OLAHRAGA",
       "tugas": "Pembinaan kader muda, penguatan unit RW, dan pengembangan kegiatan olahraga.",
-      "koordinator": "Wakil Ketua 1",
+      "koordinator": "Wakil Ketua 1 (Agus Supriyadi)",
       "kpi": [
         "Rutin per triwulan",
         "Minimal 10 unit RW aktif"
@@ -97,7 +142,7 @@
       "kode": "BIDANG 2",
       "judul": "UMKM, EKONOMI KREATIF & KOPERASI",
       "tugas": "Pengembangan usaha mikro warga, pemasaran digital, dan kemandirian ekonomi.",
-      "koordinator": "Wakil Ketua 2",
+      "koordinator": "Wakil Ketua 2 (Wildan Azizi R)",
       "kpi": [
         "Katalog UMKM aktif",
         "Pelatihan berkala"
@@ -145,6 +190,13 @@
       "caption": "Turnamen Futsal Antar RW"
     }
   ],
+  "poster_prioritas": {
+    "judul": "PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026",
+    "subjudul": "1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW & TURNAMEN FUTSAL ANTAR RW",
+    "keterangan": "Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 15 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara."
+  },
+  "prestasi_narasi": "Aktif menyelenggarakan turnamen olahraga antar-RW, bazar UMKM pemuda, gerakan Jumat Bersih & bank sampah, pelatihan keterampilan kerja, serta pendampingan konsultasi hukum gratis bagi warga kurang mampu di Kelurahan Harapan Jaya.",
+  "prestasi_list": [],
   "posters": [
     {
       "id": 7,
