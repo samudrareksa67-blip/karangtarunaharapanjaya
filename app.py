@@ -67,6 +67,69 @@ DEFAULT_POSTER_PRIORITAS = {
     "keterangan": "Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 15 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.",
 }
 
+DEFAULT_PRESTASI_NARASI = (
+    "Aktif menyelenggarakan turnamen olahraga antar-RW, bazar UMKM pemuda, gerakan Jumat Bersih & bank sampah, "
+    "pelatihan keterampilan kerja, serta pendampingan konsultasi hukum gratis bagi warga kurang mampu di Kelurahan Harapan Jaya."
+)
+
+DEFAULT_PEMBINA_DEWAN = {
+    "pembina_umum": "Lurah Harapan Jaya",
+    "pembina_teknis": "Kasie Kesos Kelurahan Harapan Jaya",
+    "pembina_keamanan": [
+        "Babinkamtibmas",
+        "Bimaspol",
+    ],
+    "mpkt": [
+        "Aminullah Zedink",
+        "Ihsan Mansur",
+        "Ahmad Mustopa Kamal, S.I.P., M.I.Pol.",
+        "Ahmad Tamami",
+        "Aldin Sofianur",
+        "Jeyhan Albarry, S.E., M.Tr.Ip",
+        "Mahfud Latuconsina, S.H.",
+        "Hudori",
+    ],
+    "majelis_kehormatan": [
+        "H. Arif Rahman Hakim, S.H (RW 02)",
+        "Lukman Hakim (RW 18)",
+        "Muhaimin, S.E. (RW 18)",
+        "Wiwit Widjanarko (RW 05)",
+        "Dedi Hanly, S.I.Kom., M.M. (RW 11)",
+        "Alamsyah Purba, ST (RW 21)",
+        "Reenfiel Elesten Sandra (RW 12)",
+        "Faris Ismu Amir Hatala, S.IP., M.Sos. (RW 14)",
+        "Ahmad Sayuti Astari (RW 03)",
+        "Matsahi (RW 16)",
+        "Moch Syafrianto (RW 11)",
+    ],
+}
+
+DEFAULT_PENGURUS = {
+    "ketua": "Resdi Firmansyah Karim",
+    "waketum": "Aji Sumantri",
+    "sekretaris": "Fadli Rabani Assalam",
+    "sekretaris1": "Fadli Rabani Assalam",
+    "sekretaris2": "Pupung Dianing Ratri",
+    "bendahara": "Fera Riske Anggita",
+    "waketum1": "Agus Supriyadi",
+    "waketum2": "Wildan Azizi R",
+    "waketum3": "Randha Pramuditya Wiratama",
+    "waketum4": "Moch. Yaser",
+    "waketum5": "Kurniadi",
+    "direktur_lbh": "Ari Wijaya",
+    "anggota_lbh": "Faqih",
+    "bidang1": "Renvino Akbar",
+    "bidang2": "Mulia (Bedel)",
+    "bidang3": "Fredik Tony",
+    "bidang4": "Akmal Faiz",
+    "bidang5": "M. Firman",
+    "bidang6": "Rizky M",
+    "bidang7": "Rabiatul Adawiyah",
+    "bidang8": "Indra Bayu",
+    "bidang9": "Rizki Anggraini",
+    "bidang10": "Arief",
+}
+
 DEFAULT_DATA = {
     "nama": "Karang Taruna Harapan Jaya",
     "alamat": "Jl. Raya Harapan Jaya, Kel. Harapan Jaya, Kec. Bekasi Utara, Kota Bekasi",
@@ -80,6 +143,8 @@ DEFAULT_DATA = {
     },
     "video_dokumentasi": DEFAULT_VIDEO,
     "poster_prioritas": DEFAULT_POSTER_PRIORITAS,
+    "prestasi_narasi": DEFAULT_PRESTASI_NARASI,
+    "prestasi_list": [],
     "posters": DEFAULT_POSTERS,
     "galeri": [],
     "sambutan": [
@@ -100,30 +165,8 @@ DEFAULT_DATA = {
         "Apabila tidak terselesaikan, naik ke Wakil Ketua Umum. Apabila tidak terselesaikan, baru ke Ketua Umum. "
         "Ketua Umum adalah pemegang keputusan terakhir."
     ),
-    "pengurus": {
-        "ketua": "NAMA KETUA UMUM",
-        "waketum": "NAMA WAKIL KETUA UMUM",
-        "sekretaris": "NAMA SEKRETARIS 1",
-        "sekretaris1": "NAMA SEKRETARIS 1",
-        "sekretaris2": "NAMA SEKRETARIS 2",
-        "bendahara": "NAMA BENDAHARA",
-        "waketum1": "WAKIL KETUA 1",
-        "waketum2": "WAKIL KETUA 2",
-        "waketum3": "WAKIL KETUA 3",
-        "waketum4": "WAKIL KETUA 4",
-        "waketum5": "WAKIL KETUA 5",
-        "direktur_lbh": "DIREKTUR LBH",
-        "bidang1": "Ketua Bidang 1",
-        "bidang2": "Ketua Bidang 2",
-        "bidang3": "Ketua Bidang 3",
-        "bidang4": "Ketua Bidang 4",
-        "bidang5": "Ketua Bidang 5",
-        "bidang6": "Ketua Bidang 6",
-        "bidang7": "Ketua Bidang 7",
-        "bidang8": "Ketua Bidang 8",
-        "bidang9": "Ketua Bidang 9",
-        "bidang10": "Ketua Bidang 10",
-    },
+    "pembina_dewan": DEFAULT_PEMBINA_DEWAN,
+    "pengurus": DEFAULT_PENGURUS,
     "visi_misi": (
         "Mewujudkan Karang Taruna Kelurahan Harapan Jaya yang solid, adaptif, berdaya saing, "
         "dan bermanfaat nyata bagi generasi muda serta warga Kecamatan Bekasi Utara."
@@ -172,7 +215,7 @@ DEFAULT_DATA = {
             "judul": "Bazaar UMKM Digital dan Pendampingan Usaha Warga",
             "tanggal": "28 September 2026",
             "bidang": "UMKM & Ekonomi Kreatif",
-            "gambar": "https://images.unsplash.com/photo-1526676037777-05a232554f77?auto=format&fit=crop&w=800&q=80",
+            "gambar": "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=800&q=80",
             "ringkasan": "Promosi produk kuliner dan kriya warga serta pengenalan pemasaran digital.",
             "isi_lengkap": (
                 "Bidang UMKM dan Ekonomi Kreatif memfasilitasi pelaku usaha lokal untuk memperluas "
@@ -183,29 +226,29 @@ DEFAULT_DATA = {
     "program_kerja": [
         {
             "kode": "BIDANG 1",
-            "judul": "KADERISASI, KEORGANISASIAN & OLAHRAGA",
-            "tugas": "Pembinaan kader muda, penguatan unit RW, dan pengembangan kegiatan olahraga.",
-            "koordinator": "Wakil Ketua 1",
-            "kpi": ["Rutin per triwulan", "Minimal 10 unit RW aktif"],
+            "judul": "ORGANISASI, KADERISASI & KEANGGOTAAN",
+            "tugas": "Pembinaan kader muda, penguatan unit RW, dan pengelolaan keanggotaan organisasi.",
+            "koordinator": "Wakil Ketua 1 (Agus Supriyadi)",
+            "kpi": ["Rutin per triwulan", "Minimal 15 unit RW aktif"],
             "mitra": "Kelurahan Harapan Jaya & Pengurus RW",
             "jangka_pendek": [
                 "Pendataan aktif pengurus dan kader pemuda per RW.",
-                "Penyelenggaraan kompetisi olahraga persahabatan warga.",
+                "Konsolidasi penguatan unit Karang Taruna tingkat RW.",
             ],
             "jangka_menengah": [
                 "Pelatihan kepemimpinan dan administrasi organisasi.",
-                "Pembentukan tim olahraga rutin pemuda kelurahan.",
+                "Rapat koordinasi triwulan kader pemuda kelurahan.",
             ],
             "jangka_panjang": [
-                "Sistem kaderisasi berkelanjutan seluruh RW 01–RW 15.",
-                "Kalender tahunan turnamen olahraga kepemudaan.",
+                "Sistem kaderisasi berkelanjutan seluruh RW di Kelurahan Harapan Jaya.",
+                "Database keanggotaan pemuda terintegrasi.",
             ],
         },
         {
             "kode": "BIDANG 2",
-            "judul": "UMKM, EKONOMI KREATIF & KOPERASI",
+            "judul": "UMKM & EKONOMI KREATIF (DIGITAL)",
             "tugas": "Pengembangan usaha mikro warga, pemasaran digital, dan kemandirian ekonomi.",
-            "koordinator": "Wakil Ketua 2",
+            "koordinator": "Wakil Ketua 2 (Wildan Azizi R)",
             "kpi": ["Katalog UMKM aktif", "Pelatihan berkala"],
             "mitra": "Pelaku UMKM Lokal & Komunitas Kreatif",
             "jangka_pendek": [
@@ -224,21 +267,21 @@ DEFAULT_DATA = {
     ],
     "sinergi": [
         {
-            "kolaborasi": "UMKM + Humas & Dokumentasi",
+            "kolaborasi": "UMKM + Kominfo & Hub. Antar Lembaga",
             "kegiatan": "Publikasi katalog produk warga dan liputan bazaar kegiatan pemuda.",
         },
         {
-            "kolaborasi": "Lingkungan + Kaderisasi Unit RW",
+            "kolaborasi": "Inovasi Lingkungan + Organisasi & Kaderisasi",
             "kegiatan": "Jumat Bersih terpadu, bank sampah lingkungan, dan kesiapsiagaan bencana.",
         },
         {
-            "kolaborasi": "LBH + Sosial & Pelayanan Warga",
+            "kolaborasi": "LBH + Kesehatan & Kesejahteraan Masyarakat",
             "kegiatan": "Penyuluhan hukum masyarakat dan rujukan konsultasi warga.",
         },
     ],
     "dokumentasi": [
         {
-            "gambar": "https://images.unsplash.com/photo-1526676037777-05a232554f77?auto=format&fit=crop&w=600&q=80",
+            "gambar": "https://images.unsplash.com/photo-1556740738-b6a63e27c4df?auto=format&fit=crop&w=800&q=80",
             "caption": "Bazaar UMKM Digital",
         },
         {
@@ -302,6 +345,43 @@ def simpan_media_upload(filename: str, raw_bytes: bytes) -> str:
     return f"/static/uploads/{filename}"
 
 
+def pastikan_struktur_lengkap(data: dict) -> bool:
+    """Memastikan field default tersedia dan mengisi nama pengurus resmi jika masih placeholder."""
+    changed = False
+    for key, val in [
+        ("posters", DEFAULT_POSTERS),
+        ("galeri", []),
+        ("video_dokumentasi", DEFAULT_VIDEO),
+        ("poster_prioritas", DEFAULT_POSTER_PRIORITAS),
+        ("prestasi_narasi", DEFAULT_PRESTASI_NARASI),
+        ("prestasi_list", []),
+        ("pembina_dewan", DEFAULT_PEMBINA_DEWAN),
+    ]:
+        if key not in data:
+            data[key] = val
+            changed = True
+
+    pd = data.setdefault("pembina_dewan", {})
+    for pk, pv in DEFAULT_PEMBINA_DEWAN.items():
+        if pk not in pd or not pd[pk]:
+            pd[pk] = pv
+            changed = True
+
+    pg = data.setdefault("pengurus", {})
+    placeholders = {
+        "NAMA KETUA UMUM", "NAMA WAKIL KETUA UMUM", "NAMA SEKRETARIS 1", "NAMA SEKRETARIS 2",
+        "NAMA BENDAHARA", "WAKIL KETUA 1", "WAKIL KETUA 2", "WAKIL KETUA 3", "WAKIL KETUA 4",
+        "WAKIL KETUA 5", "DIREKTUR LBH", "Ketua Bidang 1", "Ketua Bidang 2", "Ketua Bidang 3",
+        "Ketua Bidang 4", "Ketua Bidang 5", "Ketua Bidang 6", "Ketua Bidang 7", "Ketua Bidang 8",
+        "Ketua Bidang 9", "Ketua Bidang 10", "",
+    }
+    for k, v in DEFAULT_PENGURUS.items():
+        if k not in pg or str(pg.get(k, "")).strip() in placeholders:
+            pg[k] = v
+            changed = True
+    return changed
+
+
 def load_data():
     if GITHUB_TOKEN:
         try:
@@ -316,10 +396,7 @@ def load_data():
                 info = json.loads(resp.read().decode("utf-8"))
                 decoded = base64.b64decode(info["content"]).decode("utf-8")
                 data = json.loads(decoded)
-                data.setdefault("posters", DEFAULT_POSTERS)
-                data.setdefault("galeri", [])
-                data.setdefault("video_dokumentasi", DEFAULT_VIDEO)
-                data.setdefault("poster_prioritas", DEFAULT_POSTER_PRIORITAS)
+                pastikan_struktur_lengkap(data)
                 return data
         except Exception:
             pass
@@ -332,20 +409,7 @@ def load_data():
     with open(DATA_FILE, "r", encoding="utf-8") as f:
         data = json.load(f)
 
-    changed = False
-    if "posters" not in data:
-        data["posters"] = DEFAULT_POSTERS
-        changed = True
-    if "galeri" not in data:
-        data["galeri"] = []
-        changed = True
-    if "video_dokumentasi" not in data:
-        data["video_dokumentasi"] = DEFAULT_VIDEO
-        changed = True
-    if "poster_prioritas" not in data:
-        data["poster_prioritas"] = DEFAULT_POSTER_PRIORITAS
-        changed = True
-    if changed and not IS_VERCEL:
+    if pastikan_struktur_lengkap(data) and not IS_VERCEL:
         save_data(data)
     return data
 
@@ -578,15 +642,33 @@ def cari_konten(query: str, data: dict):
     if cocok_kata(query, "Profil Karang Taruna Harapan Jaya", "/profil"):
         hasil.append({"judul": "Profil Karang Taruna Harapan Jaya", "url": "/profil"})
 
+    pd = data.get("pembina_dewan", {})
+    pg = data.get("pengurus", {})
+    struktur_extra = " ".join(
+        [
+            "struktur organisasi ketua sekretaris bendahara wakil ketua lbh pembina umum teknis babinkamtibmas bimaspol mpkt majelis kehormatan",
+            pd.get("pembina_umum", ""),
+            pd.get("pembina_teknis", ""),
+            " ".join(pd.get("pembina_keamanan", [])),
+            " ".join(pd.get("mpkt", [])),
+            " ".join(pd.get("majelis_kehormatan", [])),
+            " ".join(str(v) for v in pg.values()),
+        ]
+    )
+
+    prestasi_extra = " ".join(
+        [data.get("prestasi_narasi", "")]
+        + [f"{p.get('judul', '')} {p.get('keterangan', '')}" for p in data.get("prestasi_list", [])]
+    )
     profil_extra = {
-        "struktur": "struktur organisasi ketua sekretaris bendahara wakil ketua lbh",
+        "struktur": struktur_extra,
         "visi-misi": f"visi misi {data['visi_misi']} {' '.join(data['misi_list'])}",
         "tugas-fungsi": f"tugas pokok fungsi {data['latar_belakang']}",
         "sdm": "sumber daya manusia sdm pengurus kader rw",
         "monografi": f"monografi wilayah geografis penduduk peta unit rw sekretariat {data['alamat']}",
         "sarpras": "sarana prasarana sekretariat bank sampah olahraga",
         "sejarah": "sejarah harapan jaya bekasi utara",
-        "prestasi": "prestasi capaian kegiatan turnamen bazaar",
+        "prestasi": f"prestasi capaian kegiatan turnamen bazaar {prestasi_extra}",
     }
     for p in PROFIL_PAGES:
         extra = profil_extra.get(p["slug"], "")
@@ -794,7 +876,8 @@ def admin_update_pengurus():
         data = load_data()
         keys = [
             "ketua", "waketum", "sekretaris1", "sekretaris2", "bendahara",
-            "waketum1", "waketum2", "waketum3", "waketum4", "waketum5", "direktur_lbh",
+            "waketum1", "waketum2", "waketum3", "waketum4", "waketum5",
+            "direktur_lbh", "anggota_lbh",
             "bidang1", "bidang2", "bidang3", "bidang4", "bidang5",
             "bidang6", "bidang7", "bidang8", "bidang9", "bidang10",
         ]
@@ -803,10 +886,24 @@ def admin_update_pengurus():
                 data["pengurus"][key] = request.form.get(key, "").strip()
         if "sekretaris1" in request.form:
             data["pengurus"]["sekretaris"] = request.form.get("sekretaris1", "").strip()
+
+        pd = data.setdefault("pembina_dewan", {})
+        pd["pembina_umum"] = request.form.get("pembina_umum", pd.get("pembina_umum", "")).strip()
+        pd["pembina_teknis"] = request.form.get("pembina_teknis", pd.get("pembina_teknis", "")).strip()
+
+        keamanan_raw = request.form.get("pembina_keamanan", "")
+        pd["pembina_keamanan"] = [line.strip() for line in keamanan_raw.splitlines() if line.strip()]
+
+        mpkt_raw = request.form.get("mpkt", "")
+        pd["mpkt"] = [line.strip() for line in mpkt_raw.splitlines() if line.strip()]
+
+        mk_raw = request.form.get("majelis_kehormatan", "")
+        pd["majelis_kehormatan"] = [line.strip() for line in mk_raw.splitlines() if line.strip()]
+
         save_data(data)
-        flash("Struktur Organisasi berhasil diperbarui!", "success")
+        flash("Pembina, MPKT, Majelis Kehormatan, & Struktur Organisasi berhasil diperbarui!", "success")
     except Exception as e:
-        flash(f"Gagal memperbarui pengurus: {e}", "error")
+        flash(f"Gagal memperbarui struktur organisasi: {e}", "error")
     return redirect(url_for("admin_panel"))
 
 
@@ -833,17 +930,84 @@ def admin_update_prioritas():
             url_input = request.form.get(f"foto_url_{i}", "").strip()
 
             if file_upload and file_upload.filename:
-                if not allowed_file(file_upload.filename):
-                    raise ValueError(f"Format Foto {i + 1} harus JPG, PNG, atau WEBP.")
-                filename = f"prioritas_{i + 1}_{int(time.time())}_{secure_filename(file_upload.filename)}"
-                dok[i]["gambar"] = simpan_media_upload(filename, file_upload.read())
+                gambar_baru, _, _ = proses_sumber_gambar("file", file_upload, "", prefix=f"prioritas_{i+1}")
+                dok[i]["gambar"] = gambar_baru
             elif url_input:
-                dok[i]["gambar"] = normalisasi_url_gambar(url_input)
+                if "instagram.com/" in url_input:
+                    gambar_baru, _, _ = proses_sumber_gambar("instagram", None, url_input, prefix=f"prioritas_{i+1}")
+                elif "drive.google.com" in url_input:
+                    gambar_baru, _, _ = proses_sumber_gambar("gdrive", None, url_input, prefix=f"prioritas_{i+1}")
+                else:
+                    gambar_baru, _, _ = proses_sumber_gambar("url", None, url_input, prefix=f"prioritas_{i+1}")
+                dok[i]["gambar"] = gambar_baru
 
         save_data(data)
         flash("Poster Program Prioritas berhasil diperbarui!", "success")
     except Exception as e:
         flash(f"Gagal memperbarui Poster Program Prioritas: {e}", "error")
+    return redirect(url_for("admin_panel"))
+
+
+@app.route("/admin/update-prestasi-narasi", methods=["POST"])
+@login_required
+def admin_update_prestasi_narasi():
+    try:
+        data = load_data()
+        data["prestasi_narasi"] = request.form.get("prestasi_narasi", "").strip()
+        save_data(data)
+        flash("Narasi pengantar halaman Prestasi berhasil diperbarui!", "success")
+    except Exception as e:
+        flash(f"Gagal memperbarui narasi Prestasi: {e}", "error")
+    return redirect(url_for("admin_panel"))
+
+
+@app.route("/admin/tambah-prestasi", methods=["POST"])
+@login_required
+def admin_tambah_prestasi():
+    try:
+        data = load_data()
+        judul = request.form.get("judul", "").strip()
+        keterangan = request.form.get("keterangan", "").strip()
+        tahun = request.form.get("tahun", "").strip()
+        sumber_tipe = request.form.get("sumber_tipe", "file").strip()
+        gambar_url = request.form.get("gambar_url", "").strip()
+        file = request.files.get("gambar_file")
+
+        hasil_gambar, judul_otomatis, caption_otomatis = proses_sumber_gambar(
+            sumber_tipe, file, gambar_url, prefix="prestasi"
+        )
+
+        if not judul:
+            judul = judul_otomatis or "Prestasi & Penghargaan Karang Taruna"
+        if not keterangan:
+            keterangan = caption_otomatis or judul
+
+        prestasi_list = data.setdefault("prestasi_list", [])
+        new_id = max([p["id"] for p in prestasi_list], default=0) + 1
+        prestasi_list.insert(0, {
+            "id": new_id,
+            "judul": judul,
+            "keterangan": keterangan,
+            "tahun": tahun or time.strftime("%Y"),
+            "gambar": hasil_gambar,
+        })
+        save_data(data)
+        flash("Item Prestasi baru berhasil ditambahkan!", "success")
+    except Exception as e:
+        flash(f"Gagal menambahkan Prestasi: {e}", "error")
+    return redirect(url_for("admin_panel"))
+
+
+@app.route("/admin/hapus-prestasi/<int:prestasi_id>", methods=["POST"])
+@login_required
+def admin_hapus_prestasi(prestasi_id):
+    try:
+        data = load_data()
+        data["prestasi_list"] = [p for p in data.get("prestasi_list", []) if p["id"] != prestasi_id]
+        save_data(data)
+        flash("Item Prestasi berhasil dihapus.", "success")
+    except Exception as e:
+        flash(f"Gagal menghapus Prestasi: {e}", "error")
     return redirect(url_for("admin_panel"))
 
 
