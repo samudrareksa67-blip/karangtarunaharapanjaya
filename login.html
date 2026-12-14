@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Admin - Karang Taruna Harapan Jaya</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+        body {
+            background-color: #f3f4f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 16px;
+        }
+        .login-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            padding: 32px;
+            border-radius: 8px;
+            border-top: 5px solid #b52b22;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+        h2 { color: #1f2937; margin: 0 0 6px 0; font-size: 1.4rem; }
+        p { color: #6b7280; font-size: 0.88rem; margin: 0 0 22px 0; }
+        label { display: block; font-size: 0.85rem; font-weight: 700; color: #374151; margin-bottom: 6px; }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            margin-bottom: 16px;
+            font-size: 0.95rem;
+        }
+        button {
+            width: 100%;
+            background-color: #b52b22;
+            color: #ffffff;
+            border: none;
+            padding: 12px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        button:hover { background-color: #8f1d16; }
+        .alert {
+            background-color: #fee2e2;
+            color: #991b1b;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            margin-bottom: 16px;
+        }
+        .back-link { display: block; text-align: center; margin-top: 16px; color: #4b5563; font-size: 0.85rem; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <h2>Login Pengurus / Admin</h2>
+        <p>Portal Karang Taruna Kelurahan Harapan Jaya</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="alert">{{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST">
+            <label>Username</label>
+            <input type="text" name="username" required placeholder="Masukkan username">
+            <label>Password</label>
+            <input type="password" name="password" required placeholder="Masukkan password">
+            <button type="submit">Masuk ke Panel Edit</button>
+        </form>
+        <a href="/" class="back-link">← Kembali ke Website Utama</a>
+    </div>
+</body>
+</html>
