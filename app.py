@@ -95,14 +95,26 @@ DEFAULT_DATA = {
     ),
     "pengurus": {
         "ketua": "NAMA KETUA UMUM",
-        "sekretaris": "NAMA SEKRETARIS",
-        "bendahara": "NAMA BENDAHARA",
-        "waketum1": "KADERISASI & OLAHRAGA",
-        "waketum2": "UMKM & EKONOMI KREATIF",
-        "waketum3": "LINGKUNGAN & HUMAS",
-        "waketum4": "SENI BUDAYA & ROHANI",
-        "waketum5": "SOSIAL, KESEHATAN & KERJA",
-        "direktur_lbh": "LEMBAGA BANTUAN HUKUM",
+        "waketum": "NAMA WAKIL KETUA UMUM",
+        "sekretaris1": "NAMA SEKRETARIS 1",
+        "sekretaris2": "NAMA SEKRETARIS 2",
+        "bendahara": "NAMA BENDAHARA UMUM",
+        "waketum1": "NAMA WAKIL KETUA 1",
+        "waketum2": "NAMA WAKIL KETUA 2",
+        "waketum3": "NAMA WAKIL KETUA 3",
+        "waketum4": "NAMA WAKIL KETUA 4",
+        "waketum5": "NAMA WAKIL KETUA 5",
+        "direktur_lbh": "NAMA KETUA LBH",
+        "bidang1": "Ketua Bidang 1",
+        "bidang2": "Ketua Bidang 2",
+        "bidang3": "Ketua Bidang 3",
+        "bidang4": "Ketua Bidang 4",
+        "bidang5": "Ketua Bidang 5",
+        "bidang6": "Ketua Bidang 6",
+        "bidang7": "Ketua Bidang 7",
+        "bidang8": "Ketua Bidang 8",
+        "bidang9": "Ketua Bidang 9",
+        "bidang10": "Ketua Bidang 10",
     },
     "visi_misi": (
         "Mewujudkan Karang Taruna Kelurahan Harapan Jaya yang solid, adaptif, berdaya saing, "
@@ -545,7 +557,7 @@ def cari_konten(query: str, data: dict):
         hasil.append({"judul": "Profil Karang Taruna Harapan Jaya", "url": "/profil"})
 
     profil_extra = {
-        "struktur": "struktur organisasi ketua sekretaris bendahara wakil ketua lbh",
+        "struktur": "struktur organisasi ketua umum wakil ketua umum sekretaris 1 sekretaris 2 bendahara wakil ketua lbh bidang",
         "visi-misi": f"visi misi {data['visi_misi']} {' '.join(data['misi_list'])}",
         "tugas-fungsi": f"tugas pokok fungsi {data['latar_belakang']}",
         "sdm": "sumber daya manusia sdm pengurus kader rw",
@@ -758,8 +770,15 @@ def admin_update_umum():
 def admin_update_pengurus():
     try:
         data = load_data()
-        for key in ["ketua", "sekretaris", "bendahara", "waketum1", "waketum2", "waketum3", "waketum4", "waketum5", "direktur_lbh"]:
-            data["pengurus"][key] = request.form.get(key, data["pengurus"][key])
+        keys = [
+            "ketua", "waketum", "sekretaris1", "sekretaris2", "bendahara",
+            "waketum1", "waketum2", "waketum3", "waketum4", "waketum5", "direktur_lbh",
+            "bidang1", "bidang2", "bidang3", "bidang4", "bidang5",
+            "bidang6", "bidang7", "bidang8", "bidang9", "bidang10",
+        ]
+        for key in keys:
+            if key in request.form:
+                data["pengurus"][key] = request.form.get(key, "").strip()
         save_data(data)
         flash("Struktur Organisasi berhasil diperbarui!", "success")
     except Exception as e:
