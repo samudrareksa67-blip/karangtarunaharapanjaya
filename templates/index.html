@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -19,25 +19,29 @@
         html, body { max-width: 100%; overflow-x: hidden; }
         body {
             background-color: #f8f9fa; color: #333333; line-height: 1.65;
-            display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 76px;
+            display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 72px;
         }
 
         /* 1. TOP BAR MERAH TUA */
         .top-bar {
-            background-color: #b52b22; color: #ffffff; font-size: 0.85rem; padding: 0 8%;
-            min-height: 40px; display: flex; justify-content: space-between; align-items: center;
-            flex-wrap: wrap; gap: 8px;
+            background-color: #b52b22; color: #ffffff; font-size: 0.85rem; padding: 6px 8%;
+            min-height: 42px; display: flex; justify-content: space-between; align-items: center;
+            gap: 12px;
         }
-        .top-left { display: flex; align-items: center; gap: 18px; padding: 6px 0; flex-wrap: wrap; }
-        .top-item { display: inline-flex; align-items: center; gap: 8px; color: #ffffff; text-decoration: none; word-break: break-word; }
+        .top-left { display: flex; align-items: center; gap: 16px; flex-wrap: nowrap; }
+        .top-item { display: inline-flex; align-items: center; gap: 8px; color: #ffffff; text-decoration: none; white-space: nowrap; }
         .top-icon-box {
-            background-color: #ffffff; color: #b52b22; width: 24px; height: 24px; border-radius: 3px;
-            display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; flex-shrink: 0;
+            background-color: #ffffff; color: #b52b22; width: 26px; height: 26px; border-radius: 5px;
+            display: inline-flex; align-items: center; justify-content: center; font-size: 0.82rem;
+            font-weight: bold; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+            transition: transform 0.2s;
         }
-        .top-search { display: flex; align-items: center; background-color: #c93b31; height: 36px; padding: 0 12px; border-radius: 3px; }
-        .top-search input { background: transparent; border: none; color: #ffffff; outline: none; font-size: 0.85rem; width: 160px; }
+        .top-item:hover .top-icon-box { transform: scale(1.08); }
+        .ig-top-label { font-weight: 600; font-size: 0.83rem; }
+        .top-search { display: flex; align-items: center; background-color: #c93b31; height: 34px; padding: 0 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.18); }
+        .top-search input { background: transparent; border: none; color: #ffffff; outline: none; font-size: 0.84rem; width: 170px; }
         .top-search input::placeholder { color: #f3c6c3; }
-        .top-search button { background: transparent; border: none; color: #ffffff; cursor: pointer; }
+        .top-search button { background: transparent; border: none; color: #ffffff; cursor: pointer; display: flex; align-items: center; }
 
         /* 2. NAVBAR PUTIH */
         .main-header {
@@ -196,11 +200,11 @@
         .org-dasar-hukum { margin-top: 24px; padding-top: 18px; border-top: 1px dashed rgba(255,255,255,0.35); font-family: monospace; font-size: 0.85rem; line-height: 1.5; color: #fef3c7; }
 
         /* TOMBOL WHATSAPP MELAYANG KIRI BAWAH */
-        .floating-wa { position: fixed; bottom: 22px; left: 22px; z-index: 9999; background-color: #ffffff; border: 3px solid #b52b22; border-radius: 50px; padding: 8px 16px 8px 10px; display: flex; align-items: center; gap: 10px; text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,0.2); transition: transform 0.2s; }
+        .floating-wa { position: fixed; bottom: 18px; left: 18px; z-index: 9999; background-color: #ffffff; border: 2.5px solid #b52b22; border-radius: 50px; padding: 7px 15px 7px 9px; display: flex; align-items: center; gap: 9px; text-decoration: none; box-shadow: 0 4px 14px rgba(0,0,0,0.2); transition: transform 0.2s; }
         .floating-wa:hover { transform: scale(1.05); }
-        .floating-wa-icon { width: 38px; height: 38px; border-radius: 50%; background-color: #16a34a; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; flex-shrink: 0; }
-        .floating-wa-text { line-height: 1.15; font-size: 0.75rem; font-weight: 800; color: #b52b22; }
-        .floating-wa-text span { display: block; font-size: 0.68rem; color: #374151; }
+        .floating-wa-icon { width: 34px; height: 34px; border-radius: 50%; background-color: #16a34a; color: white; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0; }
+        .floating-wa-text { line-height: 1.15; font-size: 0.72rem; font-weight: 800; color: #b52b22; }
+        .floating-wa-text span { display: block; font-size: 0.65rem; color: #374151; }
 
         /* HALAMAN KONTAK & DETAIL BERITA */
         .single-page-container { max-width: 960px; width: 100%; margin: 32px auto 54px auto; padding: 0 8%; flex: 1; }
@@ -224,7 +228,7 @@
         footer { background-color: #b52b22; color: #ffffff; padding: 30px 8% 20px; margin-top: auto; }
         .footer-grid { max-width: 1320px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 25px; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.25); }
         .footer-grid h4 { color: #fde047; margin-bottom: 10px; font-size: 1rem; }
-        .footer-grid p, .footer-grid a { font-size: 0.88rem; color: #f3f4f6; text-decoration: none; display: block; margin-bottom: 6px; }
+        .footer-grid p, .footer-grid a { font-size: 0.88rem; color: #f3f4f6; text-decoration: none; display: block; margin-bottom: 6px; word-break: break-word; }
         .footer-grid a:hover { color: #fde047; }
         .footer-bottom { text-align: center; padding-top: 16px; font-size: 0.83rem; color: #fef3c7; }
 
@@ -245,34 +249,51 @@
 
         /* === PENYESUAIAN KHUSUS LAYAR HP === */
         @media (max-width: 768px) {
-            .top-bar { padding: 8px 12px; font-size: 0.78rem; gap: 6px; }
-            .top-left { gap: 8px 12px; padding: 2px 0; }
+            body { padding-bottom: 64px; }
+            .top-bar {
+                padding: 8px 14px; font-size: 0.8rem;
+                flex-direction: column; align-items: stretch; gap: 8px;
+            }
+            .top-left {
+                width: 100%; justify-content: space-between; gap: 8px;
+            }
+            .top-icon-box { width: 25px; height: 25px; }
+            .ig-top-label { font-size: 0.78rem; max-width: 155px; overflow: hidden; text-overflow: ellipsis; }
             .top-search { width: 100%; height: 34px; padding: 0 10px; }
             .top-search input { width: 100%; font-size: 0.82rem; }
-            .main-header { padding: 6px 12px; gap: 6px; }
+
+            .main-header { padding: 6px 14px; gap: 4px; }
             .brand-area { padding: 6px 0; gap: 10px; }
-            .brand-logo-img { height: 40px; }
-            .brand-title-stack .line-1, .brand-title-stack .line-2 { font-size: 1rem; }
-            .nav-menu { width: 100%; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; gap: 4px; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+            .brand-logo-img { height: 42px; }
+            .brand-title-stack .line-1, .brand-title-stack .line-2 { font-size: 1.02rem; }
+
+            .nav-menu {
+                width: 100%; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap;
+                gap: 2px; padding-bottom: 2px; -webkit-overflow-scrolling: touch;
+                border-top: 1px solid #f3f4f6;
+            }
             .nav-menu li { flex-shrink: 0; }
-            .nav-menu li a { padding: 8px 10px; font-size: 0.82rem; border-bottom-width: 3px; }
-            .beranda-wrapper { margin: 14px auto 28px auto; padding: 0 12px; }
-            .poster-img-slide { min-height: 190px; max-height: 360px; }
+            .nav-menu li a { padding: 9px 11px; font-size: 0.83rem; border-bottom-width: 3px; }
+
+            .beranda-wrapper { margin: 14px auto 26px auto; padding: 0 14px; }
+            .poster-img-slide { min-height: 210px; max-height: 360px; background: #ffffff; }
             .poster-img-slide img { max-height: 360px; object-fit: contain; }
-            .carousel-controls { bottom: 8px; right: 8px; padding: 2px 6px; }
-            .carousel-btn { font-size: 0.9rem; padding: 2px 6px; }
-            .welcome-heading { font-size: 1.18rem; letter-spacing: 0.5px; line-height: 1.35; margin: 18px 0 16px 0; }
-            .red-pill-bar { font-size: 0.95rem; padding: 9px 14px; border-radius: 10px; }
+            .carousel-controls { bottom: 8px; right: 8px; padding: 3px 7px; }
+            .carousel-btn { font-size: 0.9rem; padding: 1px 6px; }
+
+            .welcome-heading { font-size: 1.15rem; letter-spacing: 0.5px; line-height: 1.35; margin: 18px 0 16px 0; }
+            .red-pill-bar { font-size: 0.95rem; padding: 9px 14px; border-radius: 10px; margin-bottom: 12px; }
             .red-outlined-box { padding: 16px 14px; border-radius: 12px; margin-bottom: 22px; }
-            .layanan-subjudul { font-size: 1.05rem; margin-bottom: 18px; }
-            .layanan-grid { gap: 14px; }
-            .layanan-circle { width: 72px; height: 72px; font-size: 1.7rem; margin-bottom: 8px; }
-            .layanan-label { font-size: 0.82rem; }
+            .layanan-subjudul { font-size: 1rem; margin-bottom: 16px; }
+            .layanan-grid { gap: 12px; }
+            .layanan-circle { width: 68px; height: 68px; font-size: 1.65rem; margin-bottom: 8px; }
+            .layanan-label { font-size: 0.8rem; }
             .video-container iframe, .video-container video { height: 205px; }
-            .floating-wa { bottom: 12px; left: 12px; padding: 6px 12px 6px 8px; gap: 8px; border-width: 2px; }
-            .floating-wa-icon { width: 30px; height: 30px; font-size: 1rem; }
-            .floating-wa-text { font-size: 0.68rem; }
-            .floating-wa-text span { font-size: 0.62rem; }
+
+            .floating-wa { bottom: 12px; left: 12px; padding: 5px 12px 5px 7px; gap: 7px; border-width: 2px; }
+            .floating-wa-icon { width: 28px; height: 28px; font-size: 0.95rem; }
+            .floating-wa-text { font-size: 0.65rem; }
+            .floating-wa-text span { font-size: 0.6rem; }
         }
 
         @media (max-width: 560px) {
@@ -288,17 +309,20 @@
                 <span class="top-icon-box">📞</span>
                 <span>{{ data.telepon }}</span>
             </a>
-            <a href="mailto:{{ data.email }}" class="top-item">
-                <span class="top-icon-box">✉️</span>
-                <span>{{ data.email }}</span>
-            </a>
-            <a href="https://instagram.com/{{ data.kontak.instagram }}" target="_blank" class="top-item" title="Instagram Resmi">
-                <span class="top-icon-box">📷</span>
+            <a href="https://instagram.com/{{ data.kontak.instagram }}" target="_blank" class="top-item" title="Instagram Resmi Karang Taruna">
+                <span class="top-icon-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b52b22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </span>
+                <span class="ig-top-label">@{{ data.kontak.instagram }}</span>
             </a>
         </div>
         <form class="top-search" action="/program-kerja" method="get">
             <input type="text" name="q" value="{{ q or '' }}" placeholder="Search">
-            <button type="submit">🔍</button>
+            <button type="submit" aria-label="Cari">🔍</button>
         </form>
     </div>
 
@@ -887,6 +911,8 @@
             <div>
                 <h4>{{ data.nama }}</h4>
                 <p>{{ data.alamat }}</p>
+                <p>✉️ <a href="mailto:{{ data.email }}" style="display:inline;">{{ data.email }}</a></p>
+                <p>📞 <a href="tel:{{ data.telepon }}" style="display:inline;">{{ data.telepon }}</a></p>
                 <p>Periode Kepengurusan 2026-2031</p>
             </div>
             <div>
@@ -901,8 +927,8 @@
             <div>
                 <h4>Kanal Digital</h4>
                 <a href="https://wa.me/{{ data.kontak.whatsapp }}" target="_blank">WhatsApp Resmi</a>
-                <a href="https://instagram.com/{{ data.kontak.instagram }}" target="_blank">Instagram Karang Taruna</a>
-                <a href="https://instagram.com/{{ data.kontak.instagram_umkm }}" target="_blank">Instagram UMKM Harapan Jaya</a>
+                <a href="https://instagram.com/{{ data.kontak.instagram }}" target="_blank">Instagram Karang Taruna (@{{ data.kontak.instagram }})</a>
+                <a href="https://instagram.com/{{ data.kontak.instagram_umkm }}" target="_blank">Instagram UMKM (@{{ data.kontak.instagram_umkm }})</a>
             </div>
         </div>
         <div class="footer-bottom">
