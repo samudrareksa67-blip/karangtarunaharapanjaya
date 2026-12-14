@@ -1,622 +1,261 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Panel Admin - {{ data.nama }}</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-        body { background-color: #f3f4f6; color: #1f2937; padding-bottom: 50px; }
-        .admin-nav {
-            background-color: #b52b22; color: #ffffff; padding: 14px 6%;
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-        }
-        .admin-nav h1 { font-size: 1.2rem; font-weight: 700; }
-        .admin-nav a {
-            color: #ffffff; text-decoration: none; background-color: rgba(255,255,255,0.18);
-            padding: 7px 14px; border-radius: 4px; font-size: 0.88rem; font-weight: 600; margin-left: 8px;
-        }
-        .admin-nav a:hover { background-color: rgba(255,255,255,0.3); }
-
-        .container { max-width: 1050px; margin: 28px auto; padding: 0 5%; }
-        .flash { padding: 12px 16px; border-radius: 4px; margin-bottom: 18px; font-weight: 600; font-size: 0.92rem; }
-        .flash.success { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
-        .flash.error { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-
-        .card { background: #ffffff; border-radius: 6px; padding: 26px 30px; margin-bottom: 26px; box-shadow: 0 2px 8px rgba(0,0,0,0.05); }
-        .card h2 { color: #b52b22; font-size: 1.25rem; margin-bottom: 16px; padding-bottom: 8px; border-bottom: 2px solid #e6b800; }
-        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-        .form-group { margin-bottom: 14px; }
-        .form-group.full { grid-column: 1 / -1; }
-        label { display: block; font-size: 0.85rem; font-weight: 700; color: #374151; margin-bottom: 5px; }
-        input[type="text"], input[type="email"], input[type="url"], select, textarea {
-            width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 0.9rem;
-        }
-        input:focus, select:focus, textarea:focus { outline: none; border-color: #b52b22; }
-        textarea { min-height: 90px; resize: vertical; }
-
-        .btn { display: inline-block; padding: 10px 20px; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 0.9rem; color: #fff; }
-        .btn-red { background-color: #b52b22; }
-        .btn-red:hover { background-color: #8f1d16; }
-        .btn-green { background-color: #16a34a; }
-        .btn-danger { background-color: #dc2626; padding: 6px 12px; font-size: 0.8rem; }
-
-        .item-list { margin-top: 18px; border-top: 1px solid #e5e7eb; padding-top: 14px; }
-        .item-row {
-            display: flex; justify-content: space-between; align-items: center; gap: 12px;
-            padding: 10px 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 4px; margin-bottom: 8px;
-        }
-        .item-row-info { display: flex; align-items: center; gap: 12px; }
-        .item-row img { width: 64px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid #d1d5db; }
-
-        .foto-prioritas-box {
-            grid-column: 1 / -1; background: #f9fafb; border: 1px solid #e5e7eb;
-            border-radius: 6px; padding: 14px 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
-        }
-        .foto-prioritas-header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; font-weight: 700; color: #b52b22; }
-        .foto-prioritas-header img { width: 72px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid #d1d5db; }
-
-        details.proker-edit { border: 1px solid #e5e7eb; border-radius: 5px; padding: 12px 14px; margin-bottom: 10px; background: #f9fafb; }
-        details.proker-edit summary { font-weight: 700; color: #1f2937; cursor: pointer; }
-
-        @media (max-width: 768px) {
-            .form-grid, .foto-prioritas-box { grid-template-columns: 1fr; }
-        }
-    </style>
-</head>
-<body>
-
-    <div class="admin-nav">
-        <h1>⚙️ Panel Pengurus — {{ data.nama }}</h1>
-        <div>
-            <a href="/" target="_blank">🌐 Lihat Website</a>
-            <a href="/logout">🚪 Keluar</a>
-        </div>
-    </div>
-
-    <div class="container">
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="flash {{ category }}">{{ message }}</div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
-        <!-- 1. VIDEO PROFIL & DOKUMENTASI BERANDA -->
-        <div class="card">
-            <h2>1. Edit Video Profil &amp; Dokumentasi di Beranda</h2>
-            <form action="/admin/update-video" method="post" enctype="multipart/form-data">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Judul Bilah Video</label>
-                        <input type="text" name="judul_video" value="{{ data.video_dokumentasi.judul }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Sumber Video</label>
-                        <select name="tipe_video" id="tipeVideoSelect" onchange="toggleVideoSource()">
-                            <option value="youtube" {% if data.video_dokumentasi.tipe == 'youtube' %}selected{% endif %}>Link YouTube (Disarankan)</option>
-                            <option value="file" {% if data.video_dokumentasi.tipe == 'file' %}selected{% endif %}>Upload File Video (MP4/WEBM)</option>
-                        </select>
-                    </div>
-                    <div class="form-group full" id="ytUrlBox">
-                        <label>Link YouTube (watch, youtu.be, shorts, atau embed)</label>
-                        <input type="text" name="youtube_url" value="{{ data.video_dokumentasi.url if data.video_dokumentasi.tipe == 'youtube' else '' }}" placeholder="[https://www.youtube.com/watch?v=](https://www.youtube.com/watch?v=)...">
-                    </div>
-                    <div class="form-group full" id="vidFileBox" style="display:none;">
-                        <label>Pilih File Video (MP4 / WEBM / MOV)</label>
-                        <input type="file" name="video_file" accept="video/*">
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-red">Simpan Video Dokumentasi</button>
-            </form>
-        </div>
-
-        <!-- 2. SLIDER POSTER BERANDA -->
-        <div class="card">
-            <h2>2. Kelola Poster Slider Beranda</h2>
-            <form action="/admin/tambah-poster" method="post" enctype="multipart/form-data">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Judul / Keterangan Poster</label>
-                        <input type="text" name="judul" placeholder="Contoh: Poster Turnamen Futsal 2026">
-                    </div>
-                    <div class="form-group">
-                        <label>Sumber Gambar Poster</label>
-                        <select name="sumber_tipe">
-                            <option value="file">Upload File Gambar (JPG/PNG/WEBP)</option>
-                            <option value="gdrive">Link Google Drive</option>
-                            <option value="url">URL Gambar Langsung (https://...)</option>
-                            <option value="instagram">Link Postingan Instagram</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Pilih File Gambar (jika memilih Upload File)</label>
-                        <input type="file" name="gambar_file" accept="image/*">
-                    </div>
-                    <div class="form-group">
-                        <label>Link URL / Google Drive / Instagram (jika tidak upload file)</label>
-                        <input type="text" name="gambar_url" placeholder="https://...">
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-green">+ Tambah Poster ke Slider</button>
-            </form>
-
-            <div class="item-list">
-                {% for ps in data.posters %}
-                <div class="item-row">
-                    <div class="item-row-info">
-                        <img src="{{ ps.gambar }}" alt="{{ ps.judul }}">
-                        <strong>{{ ps.judul }}</strong>
-                    </div>
-                    <form action="/admin/hapus-poster/{{ ps.id }}" method="post">
-                        <button type="submit" class="btn btn-danger">Hapus</button>
-                    </form>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- 3. GALERI FOTO KEGIATAN -->
-        <div class="card">
-            <h2>3. Kelola Galeri Foto Kegiatan</h2>
-            <form action="/admin/tambah-galeri" method="post" enctype="multipart/form-data">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Sumber Foto Galeri</label>
-                        <select name="sumber_tipe">
-                            <option value="file">Upload File Foto (JPG/PNG/WEBP)</option>
-                            <option value="gdrive">Link Google Drive</option>
-                            <option value="url">URL Gambar Langsung (https://...)</option>
-                            <option value="instagram">Link Postingan Instagram</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Pilih File Foto (jika Upload File)</label>
-                        <input type="file" name="gambar_file" accept="image/*">
-                    </div>
-                    <div class="form-group full">
-                        <label>Link URL / Google Drive / Instagram (jika tidak upload file)</label>
-                        <input type="text" name="gambar_url" placeholder="https://...">
-                    </div>
-                    <div class="form-group full">
-                        <label>Caption / Keterangan Foto</label>
-                        <textarea name="caption" placeholder="Tulis deskripsi kegiatan..."></textarea>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-green">+ Tambah ke Galeri</button>
-            </form>
-
-            <div class="item-list">
-                {% for g in data.galeri %}
-                <div class="item-row">
-                    <div class="item-row-info">
-                        <img src="{{ g.gambar }}" alt="Galeri">
-                        <div>
-                            <div style="font-size:0.85rem;">{{ g.caption[:90] }}</div>
-                            <small style="color:#6b7280;">{{ g.tanggal }}</small>
-                        </div>
-                    </div>
-                    <form action="/admin/hapus-galeri/{{ g.id }}" method="post">
-                        <button type="submit" class="btn btn-danger">Hapus</button>
-                    </form>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- 4. EDIT KONTAK, SAMBUTAN, NARASI PROKER & VISI MISI -->
-        <div class="card">
-            <h2>4. Edit Kontak, Sambutan Ketua, Narasi Proker &amp; Visi Misi</h2>
-            <form action="/admin/update-umum" method="post">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Nama Organisasi</label>
-                        <input type="text" name="nama" value="{{ data.nama }}" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Telepon Sekretariat</label>
-                        <input type="text" name="telepon" value="{{ data.telepon }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Email Resmi</label>
-                        <input type="email" name="email" value="{{ data.email }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Nomor WhatsApp (Awali 62, tanpa +)</label>
-                        <input type="text" name="whatsapp" value="{{ data.kontak.whatsapp }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Username Instagram Utama (tanpa @)</label>
-                        <input type="text" name="instagram" value="{{ data.kontak.instagram }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Username Instagram UMKM (tanpa @)</label>
-                        <input type="text" name="instagram_umkm" value="{{ data.kontak.instagram_umkm }}">
-                    </div>
-                    <div class="form-group full">
-                        <label>Alamat Sekretariat (Tampil di Header, Kontak &amp; Footer)</label>
-                        <input type="text" name="alamat" value="{{ data.alamat }}">
-                    </div>
-                    <div class="form-group full">
-                        <label>Pesan Otomatis WhatsApp</label>
-                        <input type="text" name="pesan_wa" value="{{ data.kontak.pesan_wa }}">
-                    </div>
-                    <div class="form-group full">
-                        <label>Sambutan Ketua (1 baris = 1 paragraf)</label>
-                        <textarea name="sambutan">{{ data.sambutan | join('\n') }}</textarea>
-                    </div>
-                    <div class="form-group full">
-                        <label>Narasi Pengantar Rencana Program Kerja 2026–2031 (Struktur &amp; Alur Koordinasi)</label>
-                        <textarea name="narasi_proker">{{ data.narasi_proker }}</textarea>
-                    </div>
-                    <div class="form-group full">
-                        <label>Visi Organisasi</label>
-                        <textarea name="visi_misi">{{ data.visi_misi }}</textarea>
-                    </div>
-                    <div class="form-group full">
-                        <label>Daftar Misi (1 baris = 1 poin misi)</label>
-                        <textarea name="misi_list">{{ data.misi_list | join('\n') }}</textarea>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-red">Simpan Perubahan Umum</button>
-            </form>
-        </div>
-
-        <!-- 5. EDIT PEMBINA, MPKT, MAJELIS KEHORMATAN & STRUKTUR ORGANISASI -->
-        {% set pd = data.get('pembina_dewan', {}) %}
-        <div class="card">
-            <h2>5. Edit Pembina, MPKT, Majelis Kehormatan &amp; Struktur Organisasi (2026–2031)</h2>
-            <form action="/admin/update-pengurus" method="post">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Pembina Umum</label>
-                        <input type="text" name="pembina_umum" value="{{ pd.get('pembina_umum', 'Lurah Harapan Jaya') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Pembina Teknis</label>
-                        <input type="text" name="pembina_teknis" value="{{ pd.get('pembina_teknis', 'Kasie Kesos Kelurahan Harapan Jaya') }}">
-                    </div>
-                    <div class="form-group full">
-                        <label>Pembina Keamanan (1 baris = 1 unsur)</label>
-                        <textarea name="pembina_keamanan" style="min-height:68px;">{{ pd.get('pembina_keamanan', ['Babinkamtibmas', 'Bimaspol']) | join('\n') }}</textarea>
-                    </div>
-                    <div class="form-group full">
-                        <label>MPKT Kelurahan Harapan Jaya (1 baris = 1 nama)</label>
-                        <textarea name="mpkt" style="min-height:130px;">{{ pd.get('mpkt', []) | join('\n') }}</textarea>
-                    </div>
-                    <div class="form-group full">
-                        <label>Majelis Kehormatan Karang Taruna Kelurahan Harapan Jaya (1 baris = 1 nama)</label>
-                        <textarea name="majelis_kehormatan" style="min-height:150px;">{{ pd.get('majelis_kehormatan', []) | join('\n') }}</textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Ketua Umum</label>
-                        <input type="text" name="ketua" value="{{ data.pengurus.ketua }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Wakil Ketua Umum</label>
-                        <input type="text" name="waketum" value="{{ data.pengurus.get('waketum', 'Aji Sumantri') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Koordinator LBH (Hukum &amp; Advokasi)</label>
-                        <input type="text" name="direktur_lbh" value="{{ data.pengurus.direktur_lbh }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Anggota LBH</label>
-                        <input type="text" name="anggota_lbh" value="{{ data.pengurus.get('anggota_lbh', 'Faqih') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Sekretaris 1 (Surat, Proposal, MoU, Legalitas)</label>
-                        <input type="text" name="sekretaris1" value="{{ data.pengurus.get('sekretaris1', data.pengurus.get('sekretaris', 'Fadli Rabani Assalam')) }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Sekretaris 2 (Database, Data, KPI)</label>
-                        <input type="text" name="sekretaris2" value="{{ data.pengurus.get('sekretaris2', 'Pupung Dianing Ratri') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Bendahara Umum (Keuangan &amp; Aset)</label>
-                        <input type="text" name="bendahara" value="{{ data.pengurus.bendahara }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Wakil Ketua 1 (Koordinasi Bidang 1 &amp; 6)</label>
-                        <input type="text" name="waketum1" value="{{ data.pengurus.waketum1 }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Wakil Ketua 2 (Koordinasi Bidang 2 &amp; 10)</label>
-                        <input type="text" name="waketum2" value="{{ data.pengurus.waketum2 }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Wakil Ketua 3 (Koordinasi Bidang 3 &amp; 8)</label>
-                        <input type="text" name="waketum3" value="{{ data.pengurus.waketum3 }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Wakil Ketua 4 (Koordinasi Bidang 4 &amp; 5)</label>
-                        <input type="text" name="waketum4" value="{{ data.pengurus.waketum4 }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Wakil Ketua 5 (Koordinasi Bidang 7 &amp; 9)</label>
-                        <input type="text" name="waketum5" value="{{ data.pengurus.waketum5 }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Ketua Bidang 1 (Organisasi, Kaderisasi &amp; Keanggotaan)</label>
-                        <input type="text" name="bidang1" value="{{ data.pengurus.get('bidang1', 'Renvino Akbar') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Ketua Bidang 2 (UMKM &amp; Ekonomi Kreatif Digital)</label>
-                        <input type="text" name="bidang2" value="{{ data.pengurus.get('bidang2', 'Mulia (Bedel)') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Ketua Bidang 3 (Inovasi Lingkungan &amp; Mitigasi Bencana)</label>
-                        <input type="text" name="bidang3" value="{{ data.pengurus.get('bidang3', 'Fredik Tony') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Ketua Bidang 4 (Keagamaan)</label>
-                        <input type="text" name="bidang4" value="{{ data.pengurus.get('bidang4', 'Akmal Faiz') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Ketua Bidang 5 (Pendidikan &amp; Politik)</label>
-                        <input type="text" name="bidang5" value="{{ data.pengurus.get('bidang5', 'M. Firman') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Ketua Bidang 6 (Pemuda, Olahraga, Seni &amp; Budaya)</label>
-                        <input type="text" name="bidang6" value="{{ data.pengurus.get('bidang6', 'Rizky M') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Ketua Bidang 7 (Kesehatan &amp; Kesejahteraan Masyarakat)</label>
-                        <input type="text" name="bidang7" value="{{ data.pengurus.get('bidang7', 'Rabiatul Adawiyah') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Ketua Bidang 8 (Kominfo &amp; Hub. Antar Lembaga)</label>
-                        <input type="text" name="bidang8" value="{{ data.pengurus.get('bidang8', 'Indra Bayu') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Ketua Bidang 9 (Pemberdayaan Perempuan &amp; Anak)</label>
-                        <input type="text" name="bidang9" value="{{ data.pengurus.get('bidang9', 'Rizki Anggraini') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Ketua Bidang 10 (Ketenagakerjaan &amp; Relasi Industri)</label>
-                        <input type="text" name="bidang10" value="{{ data.pengurus.get('bidang10', 'Arief') }}">
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-red">Simpan Struktur Organisasi</button>
-            </form>
-        </div>
-
-        <!-- 6. TAMBAH & KELOLA BERITA -->
-        <div class="card">
-            <h2>6. Tambah &amp; Kelola Berita Kegiatan</h2>
-            <form action="/admin/tambah-berita" method="post" enctype="multipart/form-data">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Judul Poster Singkat (Huruf Kapital)</label>
-                        <input type="text" name="banner_judul" placeholder="TURNAMEN FUTSAL PEMUDA 2026" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Judul Artikel Berita</label>
-                        <input type="text" name="judul" placeholder="Turnamen Futsal Pemuda Antar Unit RW" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Tanggal Kegiatan</label>
-                        <input type="text" name="tanggal" placeholder="15 Desember 2026" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Bidang Pelaksana</label>
-                        <input type="text" name="bidang" placeholder="Bidang 6 - Pemuda & Olahraga" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Upload Foto Berita (Opsional)</label>
-                        <input type="file" name="gambar_file" accept="image/*">
-                    </div>
-                    <div class="form-group">
-                        <label>Atau Masukkan URL Gambar</label>
-                        <input type="text" name="gambar_url" placeholder="https://...">
-                    </div>
-                    <div class="form-group full">
-                        <label>Ringkasan Berita</label>
-                        <input type="text" name="ringkasan" required>
-                    </div>
-                    <div class="form-group full">
-                        <label>Isi Lengkap Berita</label>
-                        <textarea name="isi_lengkap" required></textarea>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-green">+ Terbitkan Berita</button>
-            </form>
-
-            <div class="item-list">
-                {% for b in data.berita %}
-                <div class="item-row">
-                    <div class="item-row-info">
-                        <img src="{{ b.gambar }}" alt="{{ b.judul }}">
-                        <div>
-                            <strong>{{ b.judul }}</strong><br>
-                            <small style="color:#6b7280;">{{ b.tanggal }} • {{ b.bidang }}</small>
-                        </div>
-                    </div>
-                    <form action="/admin/hapus-berita/{{ b.id }}" method="post">
-                        <button type="submit" class="btn btn-danger">Hapus</button>
-                    </form>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-
-        <!-- 7. KELOLA PROGRAM KERJA -->
-        <div class="card">
-            <h2>7. Kelola Program Kerja Bidang</h2>
-            {% for item in data.program_kerja %}
-            <details class="proker-edit">
-                <summary>{{ loop.index }}. {{ item.kode }} : {{ item.judul }}</summary>
-                <form action="/admin/edit-proker/{{ loop.index0 }}" method="post" style="margin-top:12px;">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Kode Bidang</label>
-                            <input type="text" name="kode" value="{{ item.kode }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Nama Bidang</label>
-                            <input type="text" name="judul" value="{{ item.judul }}" required>
-                        </div>
-                        <div class="form-group full">
-                            <label>Tugas Pokok</label>
-                            <input type="text" name="tugas" value="{{ item.tugas }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Koordinator</label>
-                            <input type="text" name="koordinator" value="{{ item.koordinator }}" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Target KPI (pisahkan dengan koma)</label>
-                            <input type="text" name="kpi" value="{{ item.kpi | join(', ') }}">
-                        </div>
-                        <div class="form-group full">
-                            <label>Mitra Strategis</label>
-                            <input type="text" name="mitra" value="{{ item.mitra }}">
-                        </div>
-                        <div class="form-group full">
-                            <label>Program Jangka Pendek (1 baris = 1 program)</label>
-                            <textarea name="jangka_pendek">{{ item.jangka_pendek | join('\n') }}</textarea>
-                        </div>
-                        <div class="form-group full">
-                            <label>Program Jangka Menengah (1 baris = 1 program)</label>
-                            <textarea name="jangka_menengah">{{ item.jangka_menengah | join('\n') }}</textarea>
-                        </div>
-                        <div class="form-group full">
-                            <label>Program Jangka Panjang (1 baris = 1 program)</label>
-                            <textarea name="jangka_panjang">{{ item.jangka_panjang | join('\n') }}</textarea>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-red">Simpan Perubahan Bidang</button>
-                </form>
-                <form action="/admin/hapus-proker/{{ loop.index0 }}" method="post" style="margin-top:8px;">
-                    <button type="submit" class="btn btn-danger">Hapus Bidang Ini</button>
-                </form>
-            </details>
-            {% endfor %}
-        </div>
-
-        <!-- 8. EDIT POSTER PROGRAM PRIORITAS -->
-        {% set prioritas = data.get('poster_prioritas', {}) %}
-        <div class="card">
-            <h2>8. Edit Poster Program Prioritas (Halaman Rencana 2026)</h2>
-            <form action="/admin/update-prioritas" method="post" enctype="multipart/form-data">
-                <div class="form-grid">
-                    <div class="form-group full">
-                        <label>Judul Utama Poster</label>
-                        <input type="text" name="judul" value="{{ prioritas.get('judul', 'PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026') }}" required>
-                    </div>
-                    <div class="form-group full">
-                        <label>Subjudul Daftar Kegiatan Prioritas</label>
-                        <input type="text" name="subjudul" value="{{ prioritas.get('subjudul', '1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW & TURNAMEN FUTSAL ANTAR RW') }}" required>
-                    </div>
-                    <div class="form-group full">
-                        <label>Keterangan Bawah Poster</label>
-                        <input type="text" name="keterangan" value="{{ prioritas.get('keterangan', 'Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 15 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.') }}">
-                    </div>
-
-                    {% for i in range(3) %}
-                    {% set foto = data.dokumentasi[i] if data.dokumentasi|length > i else {'gambar': '', 'caption': ''} %}
-                    <div class="foto-prioritas-box">
-                        <div class="foto-prioritas-header">
-                            <img src="{{ foto.gambar }}" alt="{{ foto.caption }}">
-                            <span>Foto Dokumentasi Prioritas #{{ i + 1 }}</span>
-                        </div>
-                        <div class="form-group">
-                            <label>Keterangan / Alt Foto {{ i + 1 }}</label>
-                            <input type="text" name="caption_{{ i }}" value="{{ foto.caption }}" placeholder="Contoh: Bazaar UMKM Digital">
-                        </div>
-                        <div class="form-group">
-                            <label>Ganti Foto {{ i + 1 }} (Upload File JPG/PNG/WEBP)</label>
-                            <input type="file" name="foto_file_{{ i }}" accept="image/*">
-                        </div>
-                        <div class="form-group full" style="margin-bottom:0;">
-                            <label>Atau Link Instagram / Google Drive / URL Gambar Foto {{ i + 1 }} (kosongkan jika tidak diganti)</label>
-                            <input type="text" name="foto_url_{{ i }}" placeholder="{{ foto.gambar }}">
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-                <button type="submit" class="btn btn-red" style="margin-top: 16px;">Simpan Poster Program Prioritas</button>
-            </form>
-        </div>
-
-        <!-- 9. KELOLA PRESTASI & CAPAIAN KEGIATAN -->
-        <div class="card">
-            <h2>9. Kelola Prestasi &amp; Capaian Kegiatan (Profil &rarr; Prestasi)</h2>
-
-            <form action="/admin/update-prestasi-narasi" method="post" style="margin-bottom: 22px;">
-                <div class="form-group">
-                    <label>Narasi Pengantar Halaman Prestasi</label>
-                    <textarea name="prestasi_narasi" placeholder="Tulis ringkasan capaian & prestasi Karang Taruna...">{{ data.get('prestasi_narasi', '') }}</textarea>
-                </div>
-                <button type="submit" class="btn btn-red">Simpan Narasi Prestasi</button>
-            </form>
-
-            <hr style="border: none; border-top: 1px solid #e5e7eb; margin-bottom: 18px;">
-
-            <form action="/admin/tambah-prestasi" method="post" enctype="multipart/form-data">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Judul Prestasi / Penghargaan</label>
-                        <input type="text" name="judul" placeholder="Contoh: Juara 1 Karang Taruna Berprestasi Tingkat Kota Bekasi">
-                    </div>
-                    <div class="form-group">
-                        <label>Tahun / Waktu Capaian</label>
-                        <input type="text" name="tahun" placeholder="2026">
-                    </div>
-                    <div class="form-group">
-                        <label>Sumber Foto Prestasi</label>
-                        <select name="sumber_tipe">
-                            <option value="file">Upload File Foto (JPG/PNG/WEBP)</option>
-                            <option value="gdrive">Link Google Drive</option>
-                            <option value="url">URL Gambar Langsung (https://...)</option>
-                            <option value="instagram">Link Postingan Instagram</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Pilih File Foto (jika Upload File)</label>
-                        <input type="file" name="gambar_file" accept="image/*">
-                    </div>
-                    <div class="form-group full">
-                        <label>Link URL / Google Drive / Instagram (jika tidak upload file)</label>
-                        <input type="text" name="gambar_url" placeholder="https://...">
-                    </div>
-                    <div class="form-group full">
-                        <label>Keterangan Prestasi</label>
-                        <textarea name="keterangan" placeholder="Jelaskan detail penghargaan, penyelenggara, atau capaian kegiatan..."></textarea>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-green">+ Tambah Prestasi</button>
-            </form>
-
-            <div class="item-list">
-                {% for pr in data.get('prestasi_list', []) %}
-                <div class="item-row">
-                    <div class="item-row-info">
-                        <img src="{{ pr.gambar }}" alt="{{ pr.judul }}">
-                        <div>
-                            <strong>{{ pr.judul }}</strong> {% if pr.tahun %}<small style="color:#b52b22; font-weight:700;">({{ pr.tahun }})</small>{% endif %}<br>
-                            <small style="color:#6b7280;">{{ pr.keterangan[:100] }}{% if pr.keterangan|length > 100 %}...{% endif %}</small>
-                        </div>
-                    </div>
-                    <form action="/admin/hapus-prestasi/{{ pr.id }}" method="post">
-                        <button type="submit" class="btn btn-danger">Hapus</button>
-                    </form>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
-    </div>
-
-    <script>
-        function toggleVideoSource() {
-            const val = document.getElementById('tipeVideoSelect').value;
-            document.getElementById('ytUrlBox').style.display = (val === 'youtube') ? 'block' : 'none';
-            document.getElementById('vidFileBox').style.display = (val === 'file') ? 'block' : 'none';
-        }
-        toggleVideoSource();
-    </script>
-
-</body>
-</html>
+{
+  "nama": "Karang Taruna Harapan Jaya",
+  "alamat": "Jl. Albahar No.1, RT.004/RW.028, Harapan Jaya, Kec. Bekasi Utara, Kota Bekasi, Jawa Barat 17124",
+  "telepon": "0853-1109-9399",
+  "email": "harapanjayakatar@gmail.com",
+  "kontak": {
+    "whatsapp": "6285311099399",
+    "pesan_wa": "Halo Sekretariat / LBH Karang Taruna Harapan Jaya, saya ingin berkonsultasi / mendaftar.",
+    "instagram": "karangtarunaharapanjaya_",
+    "instagram_umkm": "umkm.harapanjaya"
+  },
+  "sambutan": [
+    "Assalamu'alaikum Warahmatullahi Wabarakatuh. Salam sejahtera dan salam kesetiakawanan sosial bagi kita semua.",
+    "Selamat datang di portal resmi Karang Taruna Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi. Wadah ini kami hadirkan sebagai ruang informasi, kolaborasi, dan pelayanan bagi seluruh pemuda serta warga sekitar.",
+    "Mari bersama-sama menguatkan peran pemuda dalam pemberdayaan UMKM, kepedulian lingkungan, olahraga, seni budaya, serta pendampingan hukum masyarakat."
+  ],
+  "narasi_proker": "Karang Taruna Kelurahan Harapan Jaya memiliki 40 pengurus. Strukturnya terdiri dari Ketua Umum sebagai pemegang visi dan keputusan tertinggi, Wakil Ketua Umum sebagai pelaksana operasional harian, Sekretaris 1 yang menangani surat menyurat, proposal, MoU, dan legalitas, Sekretaris 2 yang menangani database anggota, data program, dan KPI tiap bidang, Bendahara Umum yang menangani seluruh keuangan secara transparan, 5 Wakil Ketua yang masing-masing mengoordinasikan 2 bidang, 10 bidang sebagai pelaksana program, dan 1 Badan Otonom LBH yang independen dan langsung berada di bawah Ketua Umum.\nAlur koordinasi berjalan secara tertib. Perintah turun dari Ketua Umum ke Wakil Ketua Umum, lalu ke Wakil Ketua, lalu ke Ketua Bidang, baru ke anggota. Laporan naik dari anggota ke Ketua Bidang, ke Wakil Ketua, ke Wakil Ketua Umum, lalu ke Ketua Umum, dan tidak diperkenankan melompati jalur. Permasalahan diselesaikan terlebih dahulu di tingkat Wakil Ketua. Apabila tidak terselesaikan, naik ke Wakil Ketua Umum. Apabila tidak terselesaikan, baru ke Ketua Umum. Ketua Umum adalah pemegang keputusan terakhir.",
+  "pembina_dewan": {
+    "pembina_umum": "Lurah Harapan Jaya",
+    "pembina_teknis": "Kasie Kesos Kelurahan Harapan Jaya",
+    "pembina_keamanan": [
+      "Babinkamtibmas",
+      "Bimaspol"
+    ],
+    "mpkt": [
+      "Aminullah Zedink",
+      "Ihsan Mansur",
+      "Ahmad Mustopa Kamal, S.I.P., M.I.Pol.",
+      "Ahmad Tamami",
+      "Aldin Sofianur",
+      "Jeyhan Albarry, S.E., M.Tr.Ip",
+      "Mahfud Latuconsina, S.H.",
+      "Hudori"
+    ],
+    "majelis_kehormatan": [
+      "H. Arif Rahman Hakim, S.H (RW 02)",
+      "Lukman Hakim (RW 18)",
+      "Muhaimin, S.E. (RW 18)",
+      "Wiwit Widjanarko (RW 05)",
+      "Dedi Hanly, S.I.Kom., M.M. (RW 11)",
+      "Alamsyah Purba, ST (RW 21)",
+      "Reenfiel Elesten Sandra (RW 12)",
+      "Faris Ismu Amir Hatala, S.IP., M.Sos. (RW 14)",
+      "Ahmad Sayuti Astari (RW 03)",
+      "Matsahi (RW 16)",
+      "Moch Syafrianto (RW 11)"
+    ]
+  },
+  "pengurus": {
+    "ketua": "Resdi Firmansyah Karim",
+    "waketum": "Aji Sumantri",
+    "sekretaris": "Fadli Rabani Assalam",
+    "sekretaris1": "Fadli Rabani Assalam",
+    "sekretaris2": "Pupung Dianing Ratri",
+    "bendahara": "Fera Riske Anggita",
+    "waketum1": "Agus Supriyadi",
+    "waketum2": "Wildan Azizi R",
+    "waketum3": "Randha Pramuditya Wiratama",
+    "waketum4": "Moch. Yaser",
+    "waketum5": "Kurniadi",
+    "direktur_lbh": "Ari Wijaya",
+    "anggota_lbh": "Faqih",
+    "bidang1": "Renvino Akbar",
+    "bidang2": "Mulia (Bedel)",
+    "bidang3": "Fredik Tony",
+    "bidang4": "Akmal Faiz",
+    "bidang5": "M. Firman",
+    "bidang6": "Rizky M",
+    "bidang7": "Rabiatul Adawiyah",
+    "bidang8": "Indra Bayu",
+    "bidang9": "Rizki Anggraini",
+    "bidang10": "Arief"
+  },
+  "visi_misi": "Mewujudkan Karang Taruna Kelurahan Harapan Jaya yang solid, adaptif, berdaya saing, dan bermanfaat nyata bagi generasi muda serta warga Kecamatan Bekasi Utara.",
+  "misi_list": [
+    "Memperkuat solidaritas kader pemuda dan kolaborasi lintas unit RW 01–RW 15.",
+    "Mendorong kemandirian ekonomi pemuda melalui UMKM digital, pelatihan keterampilan, dan akses bursa kerja.",
+    "Menjaga kebersihan dan kelestarian lingkungan melalui bank sampah unit RW serta mitigasi bencana.",
+    "Menghadirkan pelayanan sosial, kesehatan, seni budaya, olahraga, dan pendampingan hukum gratis melalui LBH."
+  ],
+  "latar_belakang": "Karang Taruna Kelurahan Harapan Jaya merupakan organisasi sosial kemasyarakatan yang tumbuh dan berkembang atas dasar kesadaran dan tanggung jawab sosial dari, oleh, dan untuk masyarakat, khususnya generasi muda di wilayah Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi.",
+  "berita": [
+    {
+      "id": 6,
+      "banner_judul": "[ BEKASI, 02 MARET 2022 ]",
+      "judul": "[ Bekasi, 02 Maret 2022 ]",
+      "tanggal": "13 December 2026",
+      "bidang": "Kegiatan Pemuda",
+      "gambar": "/static/uploads/ig_CaoVJnOpXeY_1797172368.jpg",
+      "ringkasan": "[ Bekasi, 02 Maret 2022 ]\nㅤ\nKarnaval Seni Budaya Kampung Bali Bekasi ke -1 dan HUT Kota Bekasi ke -25.\nㅤ",
+      "isi_lengkap": "[ Bekasi, 02 Maret 2022 ]\nㅤ\nKarnaval Seni Budaya Kampung Bali Bekasi ke -1 dan HUT Kota Bekasi ke -25.\nㅤ\n#festivalbudaya #kampungbalibekasi #karangtarunaharapanjaya #karangtarunaharapanjayabisa\n#harapanjayabisa #karangtarunabekasiutara #karangtarunakotabekasi #karangtarunajawabarat #karangtarunaindonesia #Indonesia #salamkesetiakawanansosial #pemudaindonesia #pemudabekasi #katarharapanjayabersinergi #humaskotabekasi #humasjawabarat",
+      "ig_url": "https://www.instagram.com/p/CaoVJnOpXeY/?utm_source=ig_web_copy_link&lqvp=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=="
+    },
+    {
+      "id": 5,
+      "banner_judul": "DENGAN PENUH RASA SYUKUR DAN KEBANGGAAN, KAMI MENGUCAPKAN SELAMAT DAN SUKSES KEPADA SAUDARA RES",
+      "judul": "Dengan penuh rasa syukur dan kebanggaan, kami mengucapkan Selamat dan Sukses kepada Saudara Res",
+      "tanggal": "13 December 2026",
+      "bidang": "Kegiatan Pemuda",
+      "gambar": "/static/uploads/ig_DgH8dLQzcsQ_1797172269.jpg",
+      "ringkasan": "Dengan penuh rasa syukur dan kebanggaan, kami mengucapkan Selamat dan Sukses kepada Saudara Resdi Firmansyah Karim\natas terpilihnya sebagai Ketua Karang Ta...",
+      "isi_lengkap": "Dengan penuh rasa syukur dan kebanggaan, kami mengucapkan Selamat dan Sukses kepada Saudara Resdi Firmansyah Karim\natas terpilihnya sebagai Ketua Karang Taruna Kelurahan Harapan Jaya secara aklamasi dalam Musyawarah Warga Karang Taruna (MWKT) yang diselenggarakan pada 22 November 2026 di Aula Kelurahan Harapan Jaya.\n\nKepercayaan yang diberikan secara mufakat ini merupakan amanah mulia. Kami berharap kepemimpinan Saudara senantiasa dilandasi integritas, tanggung jawab, dan pengabdian, demi terwujudnya Karang Taruna yang solid, berdaya guna, serta memberi manfaat nyata bagi masyarakat.",
+      "ig_url": "https://www.instagram.com/p/DgH8dLQzcsQ/?utm_source=ig_web_copy_link&evlk=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=="
+    },
+    {
+      "id": 4,
+      "banner_judul": "[ BEKASI, 23 JULI 2023 ]",
+      "judul": "[ Bekasi, 23 Juli 2023 ]",
+      "tanggal": "13 December 2026",
+      "bidang": "Kegiatan Pemuda",
+      "gambar": "/static/uploads/ig_CvUXhN9yjwL_1797172176.jpg",
+      "ringkasan": "[ Bekasi, 23 Juli 2023 ]\nㅤ\nTurnamen Futsal U-15 antar RW Se-Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi. Dihadiri langsung oleh Bapak Lurah...",
+      "isi_lengkap": "[ Bekasi, 23 Juli 2023 ]\nㅤ\nTurnamen Futsal U-15 antar RW Se-Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi. Dihadiri langsung oleh Bapak Lurah Kelurahan Harapan Jaya (Bapak M. Soleh, S.T.), Pengurus Asosiasi Futsal Kota Bekasi, Perwakilan Pengurus Karang Taruna Kota Bekasi dan Perwakilan Pengurus Karang Taruna Kecamatan Bekasi Utara.\n\nTerimakasih kami ucapkan kepada semua Sponsorship yang terlibat dalam acara turnamen ini.\nㅤ\n#turnamenfutsal #futsalu15 #karangtarunaharapanjaya #karangtarunaharapanjayabisa\n#harapanjayabisa #karangtarunabekasiutara #karangtarunakotabekasi #karangtarunajawabarat #karangtarunaindonesia #Indonesia #salamkesetiakawanansosial #pemudaindonesia #pemudabekasi #katarharapanjayabersinergi #humaskotabekasi #humasjawabarat",
+      "ig_url": "https://www.instagram.com/p/CvUXhN9yjwL/?utm_source=ig_web_copy_link&dmpr=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=="
+    }
+  ],
+  "program_kerja": [
+    {
+      "kode": "BIDANG 1",
+      "judul": "KADERISASI, KEORGANISASIAN & OLAHRAGA",
+      "tugas": "Pembinaan kader muda, penguatan unit RW, dan pengembangan kegiatan olahraga.",
+      "koordinator": "Wakil Ketua 1 (Agus Supriyadi)",
+      "kpi": [
+        "Rutin per triwulan",
+        "Minimal 10 unit RW aktif"
+      ],
+      "mitra": "Kelurahan Harapan Jaya & Pengurus RW",
+      "jangka_pendek": [
+        "Pendataan aktif pengurus dan kader pemuda per RW.",
+        "Penyelenggaraan kompetisi olahraga persahabatan warga."
+      ],
+      "jangka_menengah": [
+        "Pelatihan kepemimpinan dan administrasi organisasi.",
+        "Pembentukan tim olahraga rutin pemuda kelurahan."
+      ],
+      "jangka_panjang": [
+        "Sistem kaderisasi berkelanjutan seluruh RW 01–RW 15.",
+        "Kalender tahunan turnamen olahraga kepemudaan."
+      ]
+    },
+    {
+      "kode": "BIDANG 2",
+      "judul": "UMKM, EKONOMI KREATIF & KOPERASI",
+      "tugas": "Pengembangan usaha mikro warga, pemasaran digital, dan kemandirian ekonomi.",
+      "koordinator": "Wakil Ketua 2 (Wildan Azizi R)",
+      "kpi": [
+        "Katalog UMKM aktif",
+        "Pelatihan berkala"
+      ],
+      "mitra": "Pelaku UMKM Lokal & Komunitas Kreatif",
+      "jangka_pendek": [
+        "Kurasi dan pembaruan katalog UMKM warga.",
+        "Sesi berbagi tips foto produk dan media sosial."
+      ],
+      "jangka_menengah": [
+        "Bazaar UMKM tematik pada momentum kegiatan warga.",
+        "Pendampingan perizinan dan kemasan usaha."
+      ],
+      "jangka_panjang": [
+        "Ekosistem UMKM digital warga yang terhubung antar-RW.",
+        "Program inkubasi wirausaha muda mandiri."
+      ]
+    }
+  ],
+  "sinergi": [
+    {
+      "kolaborasi": "UMKM + Humas & Dokumentasi",
+      "kegiatan": "Publikasi katalog produk warga dan liputan bazaar kegiatan pemuda."
+    },
+    {
+      "kolaborasi": "Lingkungan + Kaderisasi Unit RW",
+      "kegiatan": "Jumat Bersih terpadu, bank sampah lingkungan, dan kesiapsiagaan bencana."
+    },
+    {
+      "kolaborasi": "LBH + Sosial & Pelayanan Warga",
+      "kegiatan": "Penyuluhan hukum masyarakat dan rujukan konsultasi warga."
+    }
+  ],
+  "dokumentasi": [
+    {
+      "gambar": "https://images.unsplash.com/photo-1526676037777-05a232554f77?auto=format&fit=crop&w=600&q=80",
+      "caption": "Bazaar UMKM Digital"
+    },
+    {
+      "gambar": "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=600&q=80",
+      "caption": "Bank Sampah Unit RW"
+    },
+    {
+      "gambar": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=600&q=80",
+      "caption": "Turnamen Futsal Antar RW"
+    }
+  ],
+  "poster_prioritas": {
+    "judul": "PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026",
+    "subjudul": "1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW & TURNAMEN FUTSAL ANTAR RW",
+    "keterangan": "Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 15 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara."
+  },
+  "prestasi_narasi": "Aktif menyelenggarakan turnamen olahraga antar-RW, bazar UMKM pemuda, gerakan Jumat Bersih & bank sampah, pelatihan keterampilan kerja, serta pendampingan konsultasi hukum gratis bagi warga kurang mampu di Kelurahan Harapan Jaya.",
+  "prestasi_list": [],
+  "posters": [
+    {
+      "id": 7,
+      "judul": "Poster Kegiatan Karang Taruna",
+      "gambar": "/static/uploads/poster_1797203651_poster2_harapanjaya.jpeg"
+    },
+    {
+      "id": 6,
+      "judul": "Selamat dan Sukses abang Mahfuz Rangga Jaya atas terpilihnya Ketua Karang Taruna Kec. Bekasi Ut",
+      "gambar": "/static/uploads/ig_C8Q_QOaSfOY_1797174805.jpg"
+    }
+  ],
+  "galeri": [
+    {
+      "id": 6,
+      "gambar": "/static/uploads/ig_CvHQiCNS8_J_1797209717.jpg",
+      "caption": "[ Bekasi, 23 Juli 2023 ]\nㅤ\nTurnamen Futsal U-15 antar RW Se-Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi. Dihadiri langsung oleh Bapak Lurah Kelurahan Harapan Jaya (Bapak M. Soleh, S.T.), Pengurus Asosiasi Futsal Kota Bekasi, Perwakilan Pengurus Karang Taruna Kota Bekasi dan Perwakilan Pengurus Karang Taruna Kecamatan Bekasi Utara.\n\nTerimakasih kami ucapkan kepada semua Sponsorship yang terlibat dalam acara turnamen ini.\nㅤ\n#turnamenfutsal #futsalu15 #karangtarunaharapanjaya #karangtarunaharapanjayabisa\n#harapanjayabisa #karangtarunabekasiutara #karangtarunakotabekasi #karangtarunajawabarat #karangtarunaindonesia #Indonesia #salamkesetiakawanansosial #pemudaindonesia #pemudabekasi #katarharapanjayabersinergi #humaskotabekasi #humasjawabarat",
+      "tanggal": "14 Dec 2026",
+      "link": "https://www.instagram.com/p/CvHQiCNS8_J/?utm_source=ig_web_copy_link&cnvx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=="
+    },
+    {
+      "id": 5,
+      "gambar": "https://drive.google.com/thumbnail?id=1FfulyH7i1R8ioy-Ivmt_X8EZ-AYK-SG0&sz=w1600",
+      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya",
+      "tanggal": "14 Dec 2026",
+      "link": ""
+    },
+    {
+      "id": 4,
+      "gambar": "https://drive.google.com/thumbnail?id=1euCZGVhMGCloCe71RpnBxvMSB42hoRYg&sz=w1600",
+      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya",
+      "tanggal": "14 Dec 2026",
+      "link": ""
+    },
+    {
+      "id": 3,
+      "gambar": "https://drive.google.com/thumbnail?id=1X6h4GEHY9nB48kdQXD2YbfggZ7Q36ec_&sz=w1600",
+      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya",
+      "tanggal": "14 Dec 2026",
+      "link": ""
+    },
+    {
+      "id": 2,
+      "gambar": "https://drive.google.com/thumbnail?id=10czyaxVn1FhW8M8vMUa8dA-hhGsEs3NG&sz=w1600",
+      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya",
+      "tanggal": "14 Dec 2026",
+      "link": ""
+    },
+    {
+      "id": 1,
+      "gambar": "https://drive.google.com/thumbnail?id=1Prk7TzI5Ou8tFY6fVZFCsHR0yc8I-3Ga&sz=w1600",
+      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya",
+      "tanggal": "14 Dec 2026",
+      "link": ""
+    }
+  ],
+  "video_dokumentasi": {
+    "tipe": "youtube",
+    "url": "https://www.youtube.com/embed/aqz-KE-bpKQ",
+    "judul": "Profil & Dokumentasi Video Kegiatan Karang Taruna Harapan Jaya"
+  }
+}
