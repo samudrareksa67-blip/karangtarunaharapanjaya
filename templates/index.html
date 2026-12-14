@@ -16,7 +16,7 @@
     </title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-        html, body { max-width: 100%; overflow-x: hidden; }
+        html, body { max-width: 100%; overflow-x: clip; }
         body {
             background-color: #f8f9fa; color: #333333; line-height: 1.65;
             display: flex; flex-direction: column; min-height: 100vh; padding-bottom: 72px;
@@ -43,10 +43,11 @@
         .top-search input::placeholder { color: #f3c6c3; }
         .top-search button { background: transparent; border: none; color: #ffffff; cursor: pointer; display: flex; align-items: center; }
 
-        /* 2. NAVBAR PUTIH */
+        /* 2. NAVBAR PUTIH (TETAP MENEMPEL SAAT SCROLL) */
         .main-header {
             background-color: #ffffff; padding: 0 8%; display: flex; justify-content: space-between;
-            align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            align-items: center; position: -webkit-sticky; position: sticky; top: 0; width: 100%;
+            z-index: 1000; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
         }
         .brand-area { display: flex; align-items: center; gap: 12px; text-decoration: none; padding: 10px 0; }
         .brand-logo-img { height: 54px; width: auto; object-fit: contain; display: block; flex-shrink: 0; }
@@ -219,7 +220,6 @@
         .org-orange-plate span { display: block; text-decoration: underline; margin-top: 2px; color: #ffffff; }
         .org-orange-plate small { display: block; font-size: 0.66rem; font-weight: 700; color: #fef3c7; margin-top: 3px; text-transform: none; }
 
-        /* Kartu Compact untuk 5 Wakil Ketua & 10 Bidang agar muat 5 kolom rapi */
         .org-person-card.compact { padding: 6px; flex-direction: column; text-align: center; }
         .org-person-card.compact .org-avatar { width: 100%; min-height: 36px; height: 36px; font-size: 1.2rem; margin-bottom: 5px; }
         .org-person-card.compact .org-orange-plate { margin-left: 0; padding: 7px 6px; font-size: 0.7rem; }
@@ -677,6 +677,7 @@
         </div>
 
         {% elif bagian == 'poster-prioritas' %}
+        {% set prioritas = data.get('poster_prioritas', {}) %}
         <div class="city-banner-box">
             <div class="city-skyline-top">
                 <span class="city-skyline-label">KARANG TARUNA KELURAHAN HARAPAN JAYA • KOTA BEKASI</span>
@@ -687,15 +688,15 @@
                 </div>
             </div>
             <div class="priority-poster-body">
-                <h3>PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026</h3>
-                <h4>1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW &amp; TURNAMEN FUTSAL ANTAR RW</h4>
+                <h3>{{ prioritas.get('judul', 'PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026') }}</h3>
+                <h4>{{ prioritas.get('subjudul', '1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW & TURNAMEN FUTSAL ANTAR RW') }}</h4>
                 <div class="priority-photo-grid">
                     {% for foto in data.dokumentasi %}
                     <img src="{{ foto.gambar }}" alt="{{ foto.caption }}">
                     {% endfor %}
                 </div>
                 <p style="font-size: 0.9rem; color: #374151; font-weight: 600;">
-                    Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 15 &amp; Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.
+                    {{ prioritas.get('keterangan', 'Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 15 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.') }}
                 </p>
             </div>
         </div>
@@ -1129,4 +1130,45 @@
                 <a href="/profil">Profil &amp; Visi Misi</a>
                 <a href="/galeri">Galeri Kegiatan</a>
                 <a href="/kontak">Kontak</a>
-                <a href="/login" style="color: #fde047; margin-top: 8px;">🔒
+                <a href="/login" style="color: #fde047; margin-top: 8px;">🔒 Login Pengurus</a>
+            </div>
+            <div>
+                <h4>Kanal Digital</h4>
+                <a href="https://wa.me/{{ data.kontak.whatsapp }}" target="_blank">WhatsApp Resmi</a>
+                <a href="https://instagram.com/{{ data.kontak.instagram }}" target="_blank">Instagram Karang Taruna (@{{ data.kontak.instagram }})</a>
+                <a href="https://instagram.com/{{ data.kontak.instagram_umkm }}" target="_blank">Instagram UMKM (@{{ data.kontak.instagram_umkm }})</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            &copy; 2026-2031 Portal Resmi {{ data.nama }}. All rights reserved.
+        </div>
+    </footer>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const dots = document.querySelectorAll('.dot');
+
+        function showSlide(index) {
+            if (slides.length === 0) return;
+            if (index >= slides.length) currentSlide = 0;
+            else if (index < 0) currentSlide = slides.length - 1;
+            else currentSlide = index;
+
+            slides.forEach(s => s.classList.remove('active'));
+            dots.forEach(d => d.classList.remove('active'));
+
+            slides[currentSlide].classList.add('active');
+            if (dots[currentSlide]) dots[currentSlide].classList.add('active');
+        }
+
+        function changeSlide(step) { showSlide(currentSlide + step); }
+        function goToSlide(index) { showSlide(index); }
+
+        if (slides.length > 0) {
+            setInterval(() => { changeSlide(1); }, 5000);
+        }
+    </script>
+
+</body>
+</html>
