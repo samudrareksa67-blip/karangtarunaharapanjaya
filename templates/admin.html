@@ -263,30 +263,56 @@
             </form>
         </div>
 
-        <!-- 5. EDIT STRUKTUR ORGANISASI (40 PENGURUS) -->
+        <!-- 5. EDIT PEMBINA, MPKT, MAJELIS KEHORMATAN & STRUKTUR ORGANISASI -->
+        {% set pd = data.get('pembina_dewan', {}) %}
         <div class="card">
-            <h2>5. Edit Struktur Organisasi (Periode 2026–2031)</h2>
+            <h2>5. Edit Pembina, MPKT, Majelis Kehormatan &amp; Struktur Organisasi (2026–2031)</h2>
             <form action="/admin/update-pengurus" method="post">
                 <div class="form-grid">
+                    <div class="form-group">
+                        <label>Pembina Umum</label>
+                        <input type="text" name="pembina_umum" value="{{ pd.get('pembina_umum', 'Lurah Harapan Jaya') }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Pembina Teknis</label>
+                        <input type="text" name="pembina_teknis" value="{{ pd.get('pembina_teknis', 'Kasie Kesos Kelurahan Harapan Jaya') }}">
+                    </div>
+                    <div class="form-group full">
+                        <label>Pembina Keamanan (1 baris = 1 unsur)</label>
+                        <textarea name="pembina_keamanan" style="min-height:68px;">{{ pd.get('pembina_keamanan', ['Babinkamtibmas', 'Bimaspol']) | join('\n') }}</textarea>
+                    </div>
+                    <div class="form-group full">
+                        <label>MPKT Kelurahan Harapan Jaya (1 baris = 1 nama)</label>
+                        <textarea name="mpkt" style="min-height:130px;">{{ pd.get('mpkt', []) | join('\n') }}</textarea>
+                    </div>
+                    <div class="form-group full">
+                        <label>Majelis Kehormatan Karang Taruna Kelurahan Harapan Jaya (1 baris = 1 nama)</label>
+                        <textarea name="majelis_kehormatan" style="min-height:150px;">{{ pd.get('majelis_kehormatan', []) | join('\n') }}</textarea>
+                    </div>
+
                     <div class="form-group">
                         <label>Ketua Umum</label>
                         <input type="text" name="ketua" value="{{ data.pengurus.ketua }}">
                     </div>
                     <div class="form-group">
                         <label>Wakil Ketua Umum</label>
-                        <input type="text" name="waketum" value="{{ data.pengurus.get('waketum', 'NAMA WAKIL KETUA UMUM') }}">
+                        <input type="text" name="waketum" value="{{ data.pengurus.get('waketum', 'Aji Sumantri') }}">
                     </div>
                     <div class="form-group">
-                        <label>Ketua / Direktur LBH (Hukum &amp; Advokasi)</label>
+                        <label>Koordinator LBH (Hukum &amp; Advokasi)</label>
                         <input type="text" name="direktur_lbh" value="{{ data.pengurus.direktur_lbh }}">
                     </div>
                     <div class="form-group">
+                        <label>Anggota LBH</label>
+                        <input type="text" name="anggota_lbh" value="{{ data.pengurus.get('anggota_lbh', 'Faqih') }}">
+                    </div>
+                    <div class="form-group">
                         <label>Sekretaris 1 (Surat, Proposal, MoU, Legalitas)</label>
-                        <input type="text" name="sekretaris1" value="{{ data.pengurus.get('sekretaris1', data.pengurus.get('sekretaris', '')) }}">
+                        <input type="text" name="sekretaris1" value="{{ data.pengurus.get('sekretaris1', data.pengurus.get('sekretaris', 'Fadli Rabani Assalam')) }}">
                     </div>
                     <div class="form-group">
                         <label>Sekretaris 2 (Database, Data, KPI)</label>
-                        <input type="text" name="sekretaris2" value="{{ data.pengurus.get('sekretaris2', '') }}">
+                        <input type="text" name="sekretaris2" value="{{ data.pengurus.get('sekretaris2', 'Pupung Dianing Ratri') }}">
                     </div>
                     <div class="form-group">
                         <label>Bendahara Umum (Keuangan &amp; Aset)</label>
@@ -314,43 +340,43 @@
                     </div>
                     <div class="form-group">
                         <label>Ketua Bidang 1 (Organisasi, Kaderisasi &amp; Keanggotaan)</label>
-                        <input type="text" name="bidang1" value="{{ data.pengurus.get('bidang1', 'Ketua Bidang 1') }}">
+                        <input type="text" name="bidang1" value="{{ data.pengurus.get('bidang1', 'Renvino Akbar') }}">
                     </div>
                     <div class="form-group">
                         <label>Ketua Bidang 2 (UMKM &amp; Ekonomi Kreatif Digital)</label>
-                        <input type="text" name="bidang2" value="{{ data.pengurus.get('bidang2', 'Ketua Bidang 2') }}">
+                        <input type="text" name="bidang2" value="{{ data.pengurus.get('bidang2', 'Mulia (Bedel)') }}">
                     </div>
                     <div class="form-group">
                         <label>Ketua Bidang 3 (Inovasi Lingkungan &amp; Mitigasi Bencana)</label>
-                        <input type="text" name="bidang3" value="{{ data.pengurus.get('bidang3', 'Ketua Bidang 3') }}">
+                        <input type="text" name="bidang3" value="{{ data.pengurus.get('bidang3', 'Fredik Tony') }}">
                     </div>
                     <div class="form-group">
                         <label>Ketua Bidang 4 (Keagamaan)</label>
-                        <input type="text" name="bidang4" value="{{ data.pengurus.get('bidang4', 'Ketua Bidang 4') }}">
+                        <input type="text" name="bidang4" value="{{ data.pengurus.get('bidang4', 'Akmal Faiz') }}">
                     </div>
                     <div class="form-group">
                         <label>Ketua Bidang 5 (Pendidikan &amp; Politik)</label>
-                        <input type="text" name="bidang5" value="{{ data.pengurus.get('bidang5', 'Ketua Bidang 5') }}">
+                        <input type="text" name="bidang5" value="{{ data.pengurus.get('bidang5', 'M. Firman') }}">
                     </div>
                     <div class="form-group">
                         <label>Ketua Bidang 6 (Pemuda, Olahraga, Seni &amp; Budaya)</label>
-                        <input type="text" name="bidang6" value="{{ data.pengurus.get('bidang6', 'Ketua Bidang 6') }}">
+                        <input type="text" name="bidang6" value="{{ data.pengurus.get('bidang6', 'Rizky M') }}">
                     </div>
                     <div class="form-group">
                         <label>Ketua Bidang 7 (Kesehatan &amp; Kesejahteraan Masyarakat)</label>
-                        <input type="text" name="bidang7" value="{{ data.pengurus.get('bidang7', 'Ketua Bidang 7') }}">
+                        <input type="text" name="bidang7" value="{{ data.pengurus.get('bidang7', 'Rabiatul Adawiyah') }}">
                     </div>
                     <div class="form-group">
                         <label>Ketua Bidang 8 (Kominfo &amp; Hub. Antar Lembaga)</label>
-                        <input type="text" name="bidang8" value="{{ data.pengurus.get('bidang8', 'Ketua Bidang 8') }}">
+                        <input type="text" name="bidang8" value="{{ data.pengurus.get('bidang8', 'Indra Bayu') }}">
                     </div>
                     <div class="form-group">
                         <label>Ketua Bidang 9 (Pemberdayaan Perempuan &amp; Anak)</label>
-                        <input type="text" name="bidang9" value="{{ data.pengurus.get('bidang9', 'Ketua Bidang 9') }}">
+                        <input type="text" name="bidang9" value="{{ data.pengurus.get('bidang9', 'Rizki Anggraini') }}">
                     </div>
                     <div class="form-group">
                         <label>Ketua Bidang 10 (Ketenagakerjaan &amp; Relasi Industri)</label>
-                        <input type="text" name="bidang10" value="{{ data.pengurus.get('bidang10', 'Ketua Bidang 10') }}">
+                        <input type="text" name="bidang10" value="{{ data.pengurus.get('bidang10', 'Arief') }}">
                     </div>
                 </div>
                 <button type="submit" class="btn btn-red">Simpan Struktur Organisasi</button>
@@ -505,7 +531,7 @@
                             <input type="file" name="foto_file_{{ i }}" accept="image/*">
                         </div>
                         <div class="form-group full" style="margin-bottom:0;">
-                            <label>Atau URL / Link Google Drive Foto {{ i + 1 }} (kosongkan jika tidak diganti)</label>
+                            <label>Atau Link Instagram / Google Drive / URL Gambar Foto {{ i + 1 }} (kosongkan jika tidak diganti)</label>
                             <input type="text" name="foto_url_{{ i }}" placeholder="{{ foto.gambar }}">
                         </div>
                     </div>
@@ -513,6 +539,73 @@
                 </div>
                 <button type="submit" class="btn btn-red" style="margin-top: 16px;">Simpan Poster Program Prioritas</button>
             </form>
+        </div>
+
+        <!-- 9. KELOLA PRESTASI & CAPAIAN KEGIATAN -->
+        <div class="card">
+            <h2>9. Kelola Prestasi &amp; Capaian Kegiatan (Profil &rarr; Prestasi)</h2>
+
+            <form action="/admin/update-prestasi-narasi" method="post" style="margin-bottom: 22px;">
+                <div class="form-group">
+                    <label>Narasi Pengantar Halaman Prestasi</label>
+                    <textarea name="prestasi_narasi" placeholder="Tulis ringkasan capaian & prestasi Karang Taruna...">{{ data.get('prestasi_narasi', '') }}</textarea>
+                </div>
+                <button type="submit" class="btn btn-red">Simpan Narasi Prestasi</button>
+            </form>
+
+            <hr style="border: none; border-top: 1px solid #e5e7eb; margin-bottom: 18px;">
+
+            <form action="/admin/tambah-prestasi" method="post" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Judul Prestasi / Penghargaan</label>
+                        <input type="text" name="judul" placeholder="Contoh: Juara 1 Karang Taruna Berprestasi Tingkat Kota Bekasi">
+                    </div>
+                    <div class="form-group">
+                        <label>Tahun / Waktu Capaian</label>
+                        <input type="text" name="tahun" placeholder="2026">
+                    </div>
+                    <div class="form-group">
+                        <label>Sumber Foto Prestasi</label>
+                        <select name="sumber_tipe">
+                            <option value="file">Upload File Foto (JPG/PNG/WEBP)</option>
+                            <option value="gdrive">Link Google Drive</option>
+                            <option value="url">URL Gambar Langsung (https://...)</option>
+                            <option value="instagram">Link Postingan Instagram</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pilih File Foto (jika Upload File)</label>
+                        <input type="file" name="gambar_file" accept="image/*">
+                    </div>
+                    <div class="form-group full">
+                        <label>Link URL / Google Drive / Instagram (jika tidak upload file)</label>
+                        <input type="text" name="gambar_url" placeholder="https://...">
+                    </div>
+                    <div class="form-group full">
+                        <label>Keterangan Prestasi</label>
+                        <textarea name="keterangan" placeholder="Jelaskan detail penghargaan, penyelenggara, atau capaian kegiatan..."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-green">+ Tambah Prestasi</button>
+            </form>
+
+            <div class="item-list">
+                {% for pr in data.get('prestasi_list', []) %}
+                <div class="item-row">
+                    <div class="item-row-info">
+                        <img src="{{ pr.gambar }}" alt="{{ pr.judul }}">
+                        <div>
+                            <strong>{{ pr.judul }}</strong> {% if pr.tahun %}<small style="color:#b52b22; font-weight:700;">({{ pr.tahun }})</small>{% endif %}<br>
+                            <small style="color:#6b7280;">{{ pr.keterangan[:100] }}{% if pr.keterangan|length > 100 %}...{% endif %}</small>
+                        </div>
+                    </div>
+                    <form action="/admin/hapus-prestasi/{{ pr.id }}" method="post">
+                        <button type="submit" class="btn btn-danger">Hapus</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
         </div>
     </div>
 
