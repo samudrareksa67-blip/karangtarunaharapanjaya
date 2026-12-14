@@ -61,6 +61,12 @@ DEFAULT_VIDEO = {
     "judul": "Profil & Dokumentasi Video Kegiatan Karang Taruna Harapan Jaya",
 }
 
+DEFAULT_POSTER_PRIORITAS = {
+    "judul": "PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026",
+    "subjudul": "1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW & TURNAMEN FUTSAL ANTAR RW",
+    "keterangan": "Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 15 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.",
+}
+
 DEFAULT_DATA = {
     "nama": "Karang Taruna Harapan Jaya",
     "alamat": "Jl. Raya Harapan Jaya, Kel. Harapan Jaya, Kec. Bekasi Utara, Kota Bekasi",
@@ -73,6 +79,7 @@ DEFAULT_DATA = {
         "instagram_umkm": "umkm.harapanjaya",
     },
     "video_dokumentasi": DEFAULT_VIDEO,
+    "poster_prioritas": DEFAULT_POSTER_PRIORITAS,
     "posters": DEFAULT_POSTERS,
     "galeri": [],
     "sambutan": [
@@ -96,15 +103,16 @@ DEFAULT_DATA = {
     "pengurus": {
         "ketua": "NAMA KETUA UMUM",
         "waketum": "NAMA WAKIL KETUA UMUM",
+        "sekretaris": "NAMA SEKRETARIS 1",
         "sekretaris1": "NAMA SEKRETARIS 1",
         "sekretaris2": "NAMA SEKRETARIS 2",
-        "bendahara": "NAMA BENDAHARA UMUM",
-        "waketum1": "NAMA WAKIL KETUA 1",
-        "waketum2": "NAMA WAKIL KETUA 2",
-        "waketum3": "NAMA WAKIL KETUA 3",
-        "waketum4": "NAMA WAKIL KETUA 4",
-        "waketum5": "NAMA WAKIL KETUA 5",
-        "direktur_lbh": "NAMA KETUA LBH",
+        "bendahara": "NAMA BENDAHARA",
+        "waketum1": "WAKIL KETUA 1",
+        "waketum2": "WAKIL KETUA 2",
+        "waketum3": "WAKIL KETUA 3",
+        "waketum4": "WAKIL KETUA 4",
+        "waketum5": "WAKIL KETUA 5",
+        "direktur_lbh": "DIREKTUR LBH",
         "bidang1": "Ketua Bidang 1",
         "bidang2": "Ketua Bidang 2",
         "bidang3": "Ketua Bidang 3",
@@ -311,6 +319,7 @@ def load_data():
                 data.setdefault("posters", DEFAULT_POSTERS)
                 data.setdefault("galeri", [])
                 data.setdefault("video_dokumentasi", DEFAULT_VIDEO)
+                data.setdefault("poster_prioritas", DEFAULT_POSTER_PRIORITAS)
                 return data
         except Exception:
             pass
@@ -332,6 +341,9 @@ def load_data():
         changed = True
     if "video_dokumentasi" not in data:
         data["video_dokumentasi"] = DEFAULT_VIDEO
+        changed = True
+    if "poster_prioritas" not in data:
+        data["poster_prioritas"] = DEFAULT_POSTER_PRIORITAS
         changed = True
     if changed and not IS_VERCEL:
         save_data(data)
@@ -371,6 +383,16 @@ def konversi_youtube_embed(url: str) -> str:
             video_id = m.group(1)
             return f"https://www.youtube.com/embed/{video_id}"
     raise ValueError("Format link YouTube tidak dikenali. Contoh valid: https://www.youtube.com/watch?v=dQw4w9WgXcQ atau https://youtu.be/dQw4w9WgXcQ")
+
+
+def normalisasi_url_gambar(raw_url: str) -> str:
+    """Menormalisasi link Google Drive atau URL langsung agar tampil sebagai gambar."""
+    raw_url = (raw_url or "").strip()
+    if "drive.google.com" in raw_url:
+        match_gd = re.search(r"(?:/d/|id=)([A-Za-z0-9_-]{15,})", raw_url)
+        if match_gd:
+            return f"https://drive.google.com/thumbnail?id={match_gd.group(1)}&sz=w1600"
+    return raw_url
 
 
 def login_required(f):
@@ -501,7 +523,7 @@ def proses_sumber_gambar(sumber_tipe: str, file_upload, raw_url: str, prefix: st
         if "instagram.com/" in raw_url:
             hasil_ig = ambil_data_instagram(raw_url)
             return hasil_ig["gambar"], hasil_ig["judul"], hasil_ig["isi_lengkap"]
-        return raw_url, "", ""
+        return normalisasi_url_gambar(raw_url), "", ""
 
     raise ValueError("Pilih salah satu opsi sumber gambar.")
 
@@ -557,7 +579,7 @@ def cari_konten(query: str, data: dict):
         hasil.append({"judul": "Profil Karang Taruna Harapan Jaya", "url": "/profil"})
 
     profil_extra = {
-        "struktur": "struktur organisasi ketua umum wakil ketua umum sekretaris 1 sekretaris 2 bendahara wakil ketua lbh bidang",
+        "struktur": "struktur organisasi ketua sekretaris bendahara wakil ketua lbh",
         "visi-misi": f"visi misi {data['visi_misi']} {' '.join(data['misi_list'])}",
         "tugas-fungsi": f"tugas pokok fungsi {data['latar_belakang']}",
         "sdm": "sumber daya manusia sdm pengurus kader rw",
@@ -779,10 +801,49 @@ def admin_update_pengurus():
         for key in keys:
             if key in request.form:
                 data["pengurus"][key] = request.form.get(key, "").strip()
+        if "sekretaris1" in request.form:
+            data["pengurus"]["sekretaris"] = request.form.get("sekretaris1", "").strip()
         save_data(data)
         flash("Struktur Organisasi berhasil diperbarui!", "success")
     except Exception as e:
         flash(f"Gagal memperbarui pengurus: {e}", "error")
+    return redirect(url_for("admin_panel"))
+
+
+@app.route("/admin/update-prioritas", methods=["POST"])
+@login_required
+def admin_update_prioritas():
+    try:
+        data = load_data()
+        prioritas = data.setdefault("poster_prioritas", {})
+        prioritas["judul"] = request.form.get("judul", "").strip() or DEFAULT_POSTER_PRIORITAS["judul"]
+        prioritas["subjudul"] = request.form.get("subjudul", "").strip() or DEFAULT_POSTER_PRIORITAS["subjudul"]
+        prioritas["keterangan"] = request.form.get("keterangan", "").strip()
+
+        dok = data.setdefault("dokumentasi", [])
+        while len(dok) < 3:
+            dok.append({"gambar": "", "caption": f"Foto Prioritas {len(dok) + 1}"})
+
+        for i in range(3):
+            caption_baru = request.form.get(f"caption_{i}", "").strip()
+            if caption_baru:
+                dok[i]["caption"] = caption_baru
+
+            file_upload = request.files.get(f"foto_file_{i}")
+            url_input = request.form.get(f"foto_url_{i}", "").strip()
+
+            if file_upload and file_upload.filename:
+                if not allowed_file(file_upload.filename):
+                    raise ValueError(f"Format Foto {i + 1} harus JPG, PNG, atau WEBP.")
+                filename = f"prioritas_{i + 1}_{int(time.time())}_{secure_filename(file_upload.filename)}"
+                dok[i]["gambar"] = simpan_media_upload(filename, file_upload.read())
+            elif url_input:
+                dok[i]["gambar"] = normalisasi_url_gambar(url_input)
+
+        save_data(data)
+        flash("Poster Program Prioritas berhasil diperbarui!", "success")
+    except Exception as e:
+        flash(f"Gagal memperbarui Poster Program Prioritas: {e}", "error")
     return redirect(url_for("admin_panel"))
 
 
@@ -825,7 +886,7 @@ def admin_import_ig():
 def admin_tambah_berita():
     try:
         data = load_data()
-        gambar_url = request.form.get("gambar_url", "").strip()
+        gambar_url = normalisasi_url_gambar(request.form.get("gambar_url", "").strip())
 
         file = request.files.get("gambar_file")
         if file and file.filename and allowed_file(file.filename):
