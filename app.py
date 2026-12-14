@@ -3,21 +3,41 @@ import re
 import json
 import time
 import html
+import base64
+import shutil
 import urllib.request
+import urllib.error
 from functools import wraps
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, render_template, request, redirect, url_for, session, flash, send_from_directory
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "katar_harapan_jaya_2026_secret")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DATA_FILE = os.path.join(BASE_DIR, "data.json")
-UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+REPO_DATA_FILE = os.path.join(BASE_DIR, "data.json")
+STATIC_UPLOAD_FOLDER = os.path.join(BASE_DIR, "static", "uploads")
 
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+if IS_VERCEL:
+    DATA_FILE = "/tmp/data.json"
+    TMP_UPLOAD_FOLDER = "/tmp/uploads"
+    os.makedirs(TMP_UPLOAD_FOLDER, exist_ok=True)
+    if not os.path.exists(DATA_FILE) and os.path.exists(REPO_DATA_FILE):
+        shutil.copyfile(REPO_DATA_FILE, DATA_FILE)
+else:
+    DATA_FILE = REPO_DATA_FILE
+    TMP_UPLOAD_FOLDER = STATIC_UPLOAD_FOLDER
+    os.makedirs(TMP_UPLOAD_FOLDER, exist_ok=True)
+
+# Konfigurasi Akun Admin
 ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
 ADMIN_PASS = os.environ.get("ADMIN_PASS", "harapanjaya2026")
+
+# Konfigurasi GitHub Sync (Diisi lewat Environment Variables Vercel)
+GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
+GITHUB_REPO = os.environ.get("GITHUB_REPO", "samudrareksa67-blip/karangtarunaharapanjaya").strip()
+GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
 
 ALLOWED_IMAGE_EXT = {"png", "jpg", "jpeg", "webp", "gif"}
 ALLOWED_VIDEO_EXT = {"mp4", "webm", "ogg", "mov"}
@@ -47,14 +67,64 @@ PROFIL_PAGES = [
 ]
 
 
+def github_commit_file(repo_path: str, content_bytes: bytes, commit_message: str) -> None:
+    """Mengunggah atau memperbarui file langsung ke repository GitHub."""
+    if not GITHUB_TOKEN or not GITHUB_REPO:
+        return
+
+    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{repo_path}"
+    headers = {
+        "Authorization": f"Bearer {GITHUB_TOKEN}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "KarangTarunaHarapanJaya-Web",
+    }
+
+    sha = None
+    try:
+        req_get = urllib.request.Request(f"{api_url}?ref={GITHUB_BRANCH}", headers=headers)
+        with urllib.request.urlopen(req_get, timeout=15) as resp:
+            existing = json.loads(resp.read().decode("utf-8"))
+            sha = existing.get("sha")
+    except urllib.error.HTTPError as e:
+        if e.code != 404:
+            raise RuntimeError(f"GitHub API gagal membaca {repo_path}: HTTP {e.code}")
+
+    payload = {
+        "message": commit_message,
+        "content": base64.b64encode(content_bytes).decode("ascii"),
+        "branch": GITHUB_BRANCH,
+    }
+    if sha:
+        payload["sha"] = sha
+
+    req_put = urllib.request.Request(
+        api_url,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={**headers, "Content-Type": "application/json"},
+        method="PUT",
+    )
+    try:
+        with urllib.request.urlopen(req_put, timeout=20) as resp_put:
+            resp_put.read()
+    except urllib.error.HTTPError as e:
+        detail = e.read().decode("utf-8", errors="ignore")
+        raise RuntimeError(f"GitHub API gagal menyimpan {repo_path}: HTTP {e.code} ({detail[:120]})")
+
+
 def load_data() -> dict:
-    with open(DATA_FILE, "r", encoding="utf-8") as f:
+    target = DATA_FILE if os.path.exists(DATA_FILE) else REPO_DATA_FILE
+    with open(target, "r", encoding="utf-8") as f:
         return json.load(f)
 
 
-def save_data(data: dict) -> None:
+def save_data(data: dict, commit_msg: str = "Update konten web via Panel Admin") -> None:
+    json_str = json.dumps(data, ensure_ascii=False, indent=2)
     with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write(json_str)
+
+    if GITHUB_TOKEN:
+        github_commit_file("data.json", json_str.encode("utf-8"), commit_msg)
 
 
 def allowed_file(filename: str) -> bool:
@@ -66,10 +136,22 @@ def allowed_video(filename: str) -> bool:
 
 
 def simpan_media_upload(filename: str, file_bytes: bytes) -> str:
-    filepath = os.path.join(UPLOAD_FOLDER, filename)
+    filepath = os.path.join(TMP_UPLOAD_FOLDER, filename)
     with open(filepath, "wb") as f:
         f.write(file_bytes)
+
+    if GITHUB_TOKEN:
+        github_commit_file(f"static/uploads/{filename}", file_bytes, f"Upload media: {filename}")
+
     return f"/static/uploads/{filename}"
+
+
+@app.route("/static/uploads/<path:filename>")
+def serve_uploads(filename):
+    tmp_path = os.path.join(TMP_UPLOAD_FOLDER, filename)
+    if os.path.exists(tmp_path):
+        return send_from_directory(TMP_UPLOAD_FOLDER, filename)
+    return send_from_directory(STATIC_UPLOAD_FOLDER, filename)
 
 
 def konversi_youtube_embed(raw_url: str) -> str:
@@ -98,7 +180,6 @@ def login_required(f):
 
 
 def ambil_data_instagram(ig_url: str):
-    """Mengambil foto & caption dari postingan Instagram dengan jalur fallback."""
     match = re.search(r"instagram\.com/(?:p|reel|tv)/([A-Za-z0-9_-]+)", ig_url)
     if not match:
         raise ValueError("Format link Instagram tidak valid. Contoh: https://www.instagram.com/p/C8Q_QOaSfOY/")
@@ -187,7 +268,6 @@ def ambil_data_instagram(ig_url: str):
 
 
 def proses_sumber_gambar(sumber_tipe: str, file_upload, raw_url: str, prefix: str = "img"):
-    """Memproses gambar dari 4 opsi sumber: file upload, link Instagram, link Google Drive, atau URL gambar langsung."""
     raw_url = (raw_url or "").strip()
 
     if sumber_tipe == "file":
@@ -327,8 +407,6 @@ def cari_konten(query: str, data: dict):
     return unik
 
 
-# ================= RUTE PUBLIK =================
-
 @app.route("/")
 def beranda():
     data = load_data()
@@ -406,8 +484,6 @@ def kontak():
     return render_template("index.html", halaman="kontak", data=data)
 
 
-# ================= RUTE ADMIN (EDIT WEB) =================
-
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
@@ -430,7 +506,7 @@ def logout():
 @login_required
 def admin_panel():
     data = load_data()
-    return render_template("admin.html", data=data)
+    return render_template("admin.html", data=data, github_sync=bool(GITHUB_TOKEN))
 
 
 @app.route("/admin/update-video", methods=["POST"])
@@ -462,7 +538,7 @@ def admin_update_video():
                 "judul": judul_video,
             }
 
-        save_data(data)
+        save_data(data, "Update video dokumentasi beranda")
         flash("Video Profil & Dokumentasi Kegiatan di Beranda berhasil diperbarui!", "success")
     except Exception as e:
         flash(f"Gagal memperbarui video: {e}", "error")
@@ -491,7 +567,7 @@ def admin_update_umum():
         sambutan_raw = request.form.get("sambutan", "")
         data["sambutan"] = [line.strip() for line in sambutan_raw.splitlines() if line.strip()]
 
-        save_data(data)
+        save_data(data, "Update informasi umum, sambutan, & visi misi")
         flash("Informasi umum, kontak, sambutan, & visi misi berhasil diperbarui!", "success")
     except Exception as e:
         flash(f"Gagal menyimpan perubahan: {e}", "error")
@@ -529,7 +605,7 @@ def admin_update_pengurus():
         mk_raw = request.form.get("majelis_kehormatan", "")
         pd["majelis_kehormatan"] = [line.strip() for line in mk_raw.splitlines() if line.strip()]
 
-        save_data(data)
+        save_data(data, "Update struktur pengurus, pembina, MPKT, & MK")
         flash("Pembina, MPKT, Majelis Kehormatan, & Struktur Organisasi berhasil diperbarui!", "success")
     except Exception as e:
         flash(f"Gagal memperbarui struktur organisasi: {e}", "error")
@@ -555,22 +631,18 @@ def admin_update_prioritas():
             if caption_baru:
                 dok[i]["caption"] = caption_baru
 
+            sumber_tipe = request.form.get(f"sumber_tipe_{i}", "file").strip()
             file_upload = request.files.get(f"foto_file_{i}")
             url_input = request.form.get(f"foto_url_{i}", "").strip()
 
-            if file_upload and file_upload.filename:
+            if sumber_tipe == "file" and file_upload and file_upload.filename:
                 gambar_baru, _, _ = proses_sumber_gambar("file", file_upload, "", prefix=f"prioritas_{i+1}")
                 dok[i]["gambar"] = gambar_baru
-            elif url_input:
-                if "instagram.com/" in url_input:
-                    gambar_baru, _, _ = proses_sumber_gambar("instagram", None, url_input, prefix=f"prioritas_{i+1}")
-                elif "drive.google.com" in url_input:
-                    gambar_baru, _, _ = proses_sumber_gambar("gdrive", None, url_input, prefix=f"prioritas_{i+1}")
-                else:
-                    gambar_baru, _, _ = proses_sumber_gambar("url", None, url_input, prefix=f"prioritas_{i+1}")
+            elif sumber_tipe != "file" and url_input:
+                gambar_baru, _, _ = proses_sumber_gambar(sumber_tipe, None, url_input, prefix=f"prioritas_{i+1}")
                 dok[i]["gambar"] = gambar_baru
 
-        save_data(data)
+        save_data(data, "Update poster program prioritas")
         flash("Poster Program Prioritas berhasil diperbarui!", "success")
     except Exception as e:
         flash(f"Gagal memperbarui Poster Program Prioritas: {e}", "error")
@@ -583,7 +655,7 @@ def admin_update_prestasi_narasi():
     try:
         data = load_data()
         data["prestasi_narasi"] = request.form.get("prestasi_narasi", "").strip()
-        save_data(data)
+        save_data(data, "Update narasi halaman prestasi")
         flash("Narasi pengantar halaman Prestasi berhasil diperbarui!", "success")
     except Exception as e:
         flash(f"Gagal memperbarui narasi Prestasi: {e}", "error")
@@ -620,7 +692,7 @@ def admin_tambah_prestasi():
             "tahun": tahun or time.strftime("%Y"),
             "gambar": hasil_gambar,
         })
-        save_data(data)
+        save_data(data, f"Tambah prestasi: {judul[:40]}")
         flash("Item Prestasi baru berhasil ditambahkan!", "success")
     except Exception as e:
         flash(f"Gagal menambahkan Prestasi: {e}", "error")
@@ -633,7 +705,7 @@ def admin_hapus_prestasi(prestasi_id):
     try:
         data = load_data()
         data["prestasi_list"] = [p for p in data.get("prestasi_list", []) if p["id"] != prestasi_id]
-        save_data(data)
+        save_data(data, f"Hapus prestasi ID {prestasi_id}")
         flash("Item Prestasi berhasil dihapus.", "success")
     except Exception as e:
         flash(f"Gagal menghapus Prestasi: {e}", "error")
@@ -666,7 +738,7 @@ def admin_import_ig():
             "isi_lengkap": hasil["isi_lengkap"],
             "ig_url": ig_url,
         })
-        save_data(data)
+        save_data(data, f"Import berita IG: {hasil['judul'][:40]}")
         flash("Berita dari Instagram berhasil diambil dan diterbitkan!", "success")
     except Exception as e:
         flash(f"Gagal mengambil otomatis dari Instagram ({e}).", "error")
@@ -679,28 +751,33 @@ def admin_import_ig():
 def admin_tambah_berita():
     try:
         data = load_data()
-        gambar_url = normalisasi_url_gambar(request.form.get("gambar_url", "").strip())
-
+        sumber_tipe = request.form.get("sumber_tipe", "file").strip()
+        gambar_url = request.form.get("gambar_url", "").strip()
         file = request.files.get("gambar_file")
-        if file and file.filename and allowed_file(file.filename):
-            filename = f"{int(time.time())}_{secure_filename(file.filename)}"
-            gambar_url = simpan_media_upload(filename, file.read())
 
-        if not gambar_url:
-            gambar_url = "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=800&q=80"
+        hasil_gambar = ""
+        if sumber_tipe == "file":
+            if file and file.filename:
+                hasil_gambar, _, _ = proses_sumber_gambar("file", file, "", prefix="berita")
+        elif gambar_url:
+            hasil_gambar, _, _ = proses_sumber_gambar(sumber_tipe, None, gambar_url, prefix="berita")
+
+        if not hasil_gambar:
+            hasil_gambar = "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=800&q=80"
 
         new_id = max([b["id"] for b in data["berita"]], default=0) + 1
+        judul = request.form.get("judul", "")
         data["berita"].insert(0, {
             "id": new_id,
             "banner_judul": request.form.get("banner_judul", "").upper(),
-            "judul": request.form.get("judul", ""),
+            "judul": judul,
             "tanggal": request.form.get("tanggal", ""),
             "bidang": request.form.get("bidang", ""),
-            "gambar": gambar_url,
+            "gambar": hasil_gambar,
             "ringkasan": request.form.get("ringkasan", ""),
             "isi_lengkap": request.form.get("isi_lengkap", ""),
         })
-        save_data(data)
+        save_data(data, f"Tambah berita: {judul[:40]}")
         flash("Berita baru berhasil diterbitkan!", "success")
     except Exception as e:
         flash(f"Gagal menerbitkan berita: {e}", "error")
@@ -713,7 +790,7 @@ def admin_hapus_berita(berita_id):
     try:
         data = load_data()
         data["berita"] = [b for b in data["berita"] if b["id"] != berita_id]
-        save_data(data)
+        save_data(data, f"Hapus berita ID {berita_id}")
         flash("Berita berhasil dihapus.", "success")
     except Exception as e:
         flash(f"Gagal menghapus berita: {e}", "error")
@@ -729,9 +806,10 @@ def admin_tambah_proker():
         jp_raw = request.form.get("jangka_pendek", "")
         jm_raw = request.form.get("jangka_menengah", "")
         jpan_raw = request.form.get("jangka_panjang", "")
+        kode = request.form.get("kode", "").upper()
 
         data["program_kerja"].append({
-            "kode": request.form.get("kode", "").upper(),
+            "kode": kode,
             "judul": request.form.get("judul", "").upper(),
             "tugas": request.form.get("tugas", ""),
             "koordinator": request.form.get("koordinator", ""),
@@ -741,7 +819,7 @@ def admin_tambah_proker():
             "jangka_menengah": [line.strip() for line in jm_raw.splitlines() if line.strip()],
             "jangka_panjang": [line.strip() for line in jpan_raw.splitlines() if line.strip()],
         })
-        save_data(data)
+        save_data(data, f"Tambah program kerja: {kode}")
         flash("Bidang Program Kerja baru berhasil ditambahkan!", "success")
     except Exception as e:
         flash(f"Gagal menambahkan program kerja: {e}", "error")
@@ -758,9 +836,10 @@ def admin_edit_proker(idx):
             jp_raw = request.form.get("jangka_pendek", "")
             jm_raw = request.form.get("jangka_menengah", "")
             jpan_raw = request.form.get("jangka_panjang", "")
+            kode = request.form.get("kode", "").upper()
 
             data["program_kerja"][idx] = {
-                "kode": request.form.get("kode", "").upper(),
+                "kode": kode,
                 "judul": request.form.get("judul", "").upper(),
                 "tugas": request.form.get("tugas", ""),
                 "koordinator": request.form.get("koordinator", ""),
@@ -770,8 +849,8 @@ def admin_edit_proker(idx):
                 "jangka_menengah": [line.strip() for line in jm_raw.splitlines() if line.strip()],
                 "jangka_panjang": [line.strip() for line in jpan_raw.splitlines() if line.strip()],
             }
-            save_data(data)
-            flash(f"Perubahan pada {data['program_kerja'][idx]['kode']} berhasil disimpan!", "success")
+            save_data(data, f"Edit program kerja: {kode}")
+            flash(f"Perubahan pada {kode} berhasil disimpan!", "success")
     except Exception as e:
         flash(f"Gagal menyimpan perubahan program kerja: {e}", "error")
     return redirect(url_for("admin_panel"))
@@ -783,8 +862,8 @@ def admin_hapus_proker(idx):
     try:
         data = load_data()
         if 0 <= idx < len(data["program_kerja"]):
-            data["program_kerja"].pop(idx)
-            save_data(data)
+            removed = data["program_kerja"].pop(idx)
+            save_data(data, f"Hapus program kerja: {removed.get('kode', idx)}")
             flash("Program kerja berhasil dihapus.", "success")
     except Exception as e:
         flash(f"Gagal menghapus program kerja: {e}", "error")
@@ -813,7 +892,7 @@ def admin_tambah_poster():
             "judul": judul,
             "gambar": hasil_gambar,
         })
-        save_data(data)
+        save_data(data, f"Tambah poster: {judul[:40]}")
         flash("Poster baru berhasil ditambahkan ke slider Beranda!", "success")
     except Exception as e:
         flash(f"Gagal menambahkan poster: {e}", "error")
@@ -826,7 +905,7 @@ def admin_hapus_poster(poster_id):
     try:
         data = load_data()
         data["posters"] = [p for p in data.get("posters", []) if p["id"] != poster_id]
-        save_data(data)
+        save_data(data, f"Hapus poster ID {poster_id}")
         flash("Poster berhasil dihapus dari slider Beranda.", "success")
     except Exception as e:
         flash(f"Gagal menghapus poster: {e}", "error")
@@ -857,7 +936,7 @@ def admin_tambah_galeri():
             "tanggal": time.strftime("%d %b %Y"),
             "link": gambar_url if sumber_tipe == "instagram" else "",
         })
-        save_data(data)
+        save_data(data, f"Tambah galeri ID {new_id}")
         flash("Foto baru berhasil ditambahkan ke halaman Galeri!", "success")
     except Exception as e:
         flash(f"Gagal menambahkan foto galeri: {e}", "error")
@@ -870,7 +949,7 @@ def admin_hapus_galeri(galeri_id):
     try:
         data = load_data()
         data["galeri"] = [g for g in data.get("galeri", []) if g["id"] != galeri_id]
-        save_data(data)
+        save_data(data, f"Hapus galeri ID {galeri_id}")
         flash("Foto berhasil dihapus dari halaman Galeri.", "success")
     except Exception as e:
         flash(f"Gagal menghapus foto galeri: {e}", "error")
