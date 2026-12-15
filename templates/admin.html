@@ -4,8 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel Admin - {{ data.nama }}</title>
-    <link rel="icon" type="image/jpeg" href="/static/logo.jpeg">
-    <link rel="apple-touch-icon" href="/static/logo.jpeg">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
         body { background-color: #f3f4f6; color: #1f2937; padding-bottom: 50px; }
@@ -30,31 +28,12 @@
         .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
         .form-group { margin-bottom: 14px; }
         .form-group.full { grid-column: 1 / -1; }
-        label { display: block; font-size: 0.85rem; font-weight: 700; color: #374151; margin-bottom: 6px; }
+        label { display: block; font-size: 0.85rem; font-weight: 700; color: #374151; margin-bottom: 5px; }
         input[type="text"], input[type="email"], input[type="url"], select, textarea {
             width: 100%; padding: 9px 12px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 0.9rem;
         }
         input:focus, select:focus, textarea:focus { outline: none; border-color: #b52b22; }
         textarea { min-height: 90px; resize: vertical; }
-
-        .source-radio-group {
-            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
-        }
-        .source-radio-pill {
-            display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
-            border: 1.5px solid #d1d5db; border-radius: 6px; background: #f9fafb;
-            cursor: pointer; font-size: 0.84rem; font-weight: 700; color: #374151;
-            transition: all 0.18s; margin-bottom: 0;
-        }
-        .source-radio-pill:hover { border-color: #b52b22; background: #fff5f5; }
-        .source-radio-pill input[type="radio"] { accent-color: #b52b22; width: 15px; height: 15px; cursor: pointer; }
-        .source-radio-pill.active {
-            border-color: #b52b22; background-color: #fef2f2; color: #b52b22;
-            box-shadow: 0 1px 4px rgba(181, 43, 34, 0.15);
-        }
-        .source-hint {
-            font-size: 0.78rem; color: #6b7280; margin-top: 5px; line-height: 1.4;
-        }
 
         .btn { display: inline-block; padding: 10px 20px; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 0.9rem; color: #fff; }
         .btn-red { background-color: #b52b22; }
@@ -72,16 +51,16 @@
 
         .foto-prioritas-box {
             grid-column: 1 / -1; background: #f9fafb; border: 1px solid #e5e7eb;
-            border-radius: 6px; padding: 16px 18px;
+            border-radius: 6px; padding: 14px 16px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
         }
-        .foto-prioritas-header { display: flex; align-items: center; gap: 12px; font-weight: 700; color: #b52b22; margin-bottom: 12px; }
+        .foto-prioritas-header { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; font-weight: 700; color: #b52b22; }
         .foto-prioritas-header img { width: 72px; height: 50px; object-fit: cover; border-radius: 4px; border: 1px solid #d1d5db; }
 
         details.proker-edit { border: 1px solid #e5e7eb; border-radius: 5px; padding: 12px 14px; margin-bottom: 10px; background: #f9fafb; }
         details.proker-edit summary { font-weight: 700; color: #1f2937; cursor: pointer; }
 
         @media (max-width: 768px) {
-            .form-grid { grid-template-columns: 1fr; }
+            .form-grid, .foto-prioritas-box { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -137,37 +116,29 @@
         <div class="card">
             <h2>2. Kelola Poster Slider Beranda</h2>
             <form action="/admin/tambah-poster" method="post" enctype="multipart/form-data">
-                <div class="form-group">
-                    <label>Judul / Keterangan Poster</label>
-                    <input type="text" name="judul" placeholder="Contoh: Poster Turnamen Futsal 2026">
-                </div>
-
-                <div class="form-group" data-media-picker>
-                    <label>Pilih Sumber Gambar Poster:</label>
-                    <div class="source-radio-group">
-                        <label class="source-radio-pill active">
-                            <input type="radio" name="sumber_tipe" value="file" checked onchange="switchMediaInput(this)"> 📁 Upload File
-                        </label>
-                        <label class="source-radio-pill">
-                            <input type="radio" name="sumber_tipe" value="gdrive" onchange="switchMediaInput(this)"> 🗂️ Link Google Drive
-                        </label>
-                        <label class="source-radio-pill">
-                            <input type="radio" name="sumber_tipe" value="instagram" onchange="switchMediaInput(this)"> 📷 Link Instagram
-                        </label>
-                        <label class="source-radio-pill">
-                            <input type="radio" name="sumber_tipe" value="url" onchange="switchMediaInput(this)"> 🌐 URL Gambar
-                        </label>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Judul / Keterangan Poster</label>
+                        <input type="text" name="judul" placeholder="Contoh: Poster Turnamen Futsal 2026">
                     </div>
-                    <div class="box-file">
+                    <div class="form-group">
+                        <label>Sumber Gambar Poster</label>
+                        <select name="sumber_tipe">
+                            <option value="file">Upload File Gambar (JPG/PNG/WEBP)</option>
+                            <option value="gdrive">Link Google Drive</option>
+                            <option value="url">URL Gambar Langsung (https://...)</option>
+                            <option value="instagram">Link Postingan Instagram</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pilih File Gambar (jika memilih Upload File)</label>
                         <input type="file" name="gambar_file" accept="image/*">
-                        <div class="source-hint">Pilih foto JPG, PNG, atau WEBP langsung dari HP/Laptop.</div>
                     </div>
-                    <div class="box-url" style="display:none;">
+                    <div class="form-group">
+                        <label>Link URL / Google Drive / Instagram (jika tidak upload file)</label>
                         <input type="text" name="gambar_url" placeholder="https://...">
-                        <div class="source-hint hint-text"></div>
                     </div>
                 </div>
-
                 <button type="submit" class="btn btn-green">+ Tambah Poster ke Slider</button>
             </form>
 
@@ -190,35 +161,28 @@
         <div class="card">
             <h2>3. Kelola Galeri Foto Kegiatan</h2>
             <form action="/admin/tambah-galeri" method="post" enctype="multipart/form-data">
-                <div class="form-group" data-media-picker>
-                    <label>Pilih Sumber Foto Galeri:</label>
-                    <div class="source-radio-group">
-                        <label class="source-radio-pill active">
-                            <input type="radio" name="sumber_tipe" value="file" checked onchange="switchMediaInput(this)"> 📁 Upload File
-                        </label>
-                        <label class="source-radio-pill">
-                            <input type="radio" name="sumber_tipe" value="gdrive" onchange="switchMediaInput(this)"> 🗂️ Link Google Drive
-                        </label>
-                        <label class="source-radio-pill">
-                            <input type="radio" name="sumber_tipe" value="instagram" onchange="switchMediaInput(this)"> 📷 Link Instagram
-                        </label>
-                        <label class="source-radio-pill">
-                            <input type="radio" name="sumber_tipe" value="url" onchange="switchMediaInput(this)"> 🌐 URL Gambar
-                        </label>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Sumber Foto Galeri</label>
+                        <select name="sumber_tipe">
+                            <option value="file">Upload File Foto (JPG/PNG/WEBP)</option>
+                            <option value="gdrive">Link Google Drive</option>
+                            <option value="url">URL Gambar Langsung (https://...)</option>
+                            <option value="instagram">Link Postingan Instagram</option>
+                        </select>
                     </div>
-                    <div class="box-file">
+                    <div class="form-group">
+                        <label>Pilih File Foto (jika Upload File)</label>
                         <input type="file" name="gambar_file" accept="image/*">
-                        <div class="source-hint">Pilih foto JPG, PNG, atau WEBP langsung dari HP/Laptop.</div>
                     </div>
-                    <div class="box-url" style="display:none;">
+                    <div class="form-group full">
+                        <label>Link URL / Google Drive / Instagram (jika tidak upload file)</label>
                         <input type="text" name="gambar_url" placeholder="https://...">
-                        <div class="source-hint hint-text"></div>
                     </div>
-                </div>
-
-                <div class="form-group">
-                    <label>Caption / Keterangan Foto (opsional jika dari Instagram)</label>
-                    <textarea name="caption" placeholder="Tulis deskripsi kegiatan..."></textarea>
+                    <div class="form-group full">
+                        <label>Caption / Keterangan Foto</label>
+                        <textarea name="caption" placeholder="Tulis deskripsi kegiatan..."></textarea>
+                    </div>
                 </div>
                 <button type="submit" class="btn btn-green">+ Tambah ke Galeri</button>
             </form>
@@ -440,33 +404,14 @@
                         <label>Bidang Pelaksana</label>
                         <input type="text" name="bidang" placeholder="Bidang 6 - Pemuda & Olahraga" required>
                     </div>
-
-                    <div class="form-group full" data-media-picker>
-                        <label>Pilih Sumber Foto Berita:</label>
-                        <div class="source-radio-group">
-                            <label class="source-radio-pill active">
-                                <input type="radio" name="sumber_tipe" value="file" checked onchange="switchMediaInput(this)"> 📁 Upload File
-                            </label>
-                            <label class="source-radio-pill">
-                                <input type="radio" name="sumber_tipe" value="gdrive" onchange="switchMediaInput(this)"> 🗂️ Link Google Drive
-                            </label>
-                            <label class="source-radio-pill">
-                                <input type="radio" name="sumber_tipe" value="instagram" onchange="switchMediaInput(this)"> 📷 Link Instagram
-                            </label>
-                            <label class="source-radio-pill">
-                                <input type="radio" name="sumber_tipe" value="url" onchange="switchMediaInput(this)"> 🌐 URL Gambar
-                            </label>
-                        </div>
-                        <div class="box-file">
-                            <input type="file" name="gambar_file" accept="image/*">
-                            <div class="source-hint">Pilih foto JPG, PNG, atau WEBP (kosongkan jika ingin memakai foto default).</div>
-                        </div>
-                        <div class="box-url" style="display:none;">
-                            <input type="text" name="gambar_url" placeholder="https://...">
-                            <div class="source-hint hint-text"></div>
-                        </div>
+                    <div class="form-group">
+                        <label>Upload Foto Berita (Opsional)</label>
+                        <input type="file" name="gambar_file" accept="image/*">
                     </div>
-
+                    <div class="form-group">
+                        <label>Atau Masukkan URL Gambar</label>
+                        <input type="text" name="gambar_url" placeholder="https://...">
+                    </div>
                     <div class="form-group full">
                         <label>Ringkasan Berita</label>
                         <input type="text" name="ringkasan" required>
@@ -500,50 +445,6 @@
         <!-- 7. KELOLA PROGRAM KERJA -->
         <div class="card">
             <h2>7. Kelola Program Kerja Bidang</h2>
-
-            <form action="/admin/tambah-proker" method="post" style="margin-bottom: 22px; background: #f9fafb; padding: 18px; border: 1px solid #e5e7eb; border-radius: 6px;">
-                <h3 style="font-size: 1rem; color: #1f2937; margin-bottom: 12px;">+ Tambah Bidang Program Kerja Baru</h3>
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Kode Bidang</label>
-                        <input type="text" name="kode" placeholder="Contoh: BIDANG 3" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Nama Bidang</label>
-                        <input type="text" name="judul" placeholder="Contoh: INOVASI LINGKUNGAN & MITIGASI BENCANA" required>
-                    </div>
-                    <div class="form-group full">
-                        <label>Tugas Pokok</label>
-                        <input type="text" name="tugas" placeholder="Menjaga kelestarian lingkungan dan kesiapsiagaan bencana wilayah..." required>
-                    </div>
-                    <div class="form-group">
-                        <label>Koordinator</label>
-                        <input type="text" name="koordinator" placeholder="Contoh: Fredik Tony (Koord. Waket 3)" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Target KPI (pisahkan dengan koma)</label>
-                        <input type="text" name="kpi" placeholder="Bank sampah aktif di 10 RW, 2x simulasi tanggap darurat">
-                    </div>
-                    <div class="form-group full">
-                        <label>Mitra Strategis</label>
-                        <input type="text" name="mitra" placeholder="DLH Kota Bekasi, BPBD, Kader Posyandu & Pengurus RW">
-                    </div>
-                    <div class="form-group full">
-                        <label>Program Jangka Pendek 0–3 Bulan (1 baris = 1 program)</label>
-                        <textarea name="jangka_pendek" placeholder="Pembentukan tim relawan siaga bencana&#10;Pemetaan titik rawan banjir"></textarea>
-                    </div>
-                    <div class="form-group full">
-                        <label>Program Jangka Menengah 4–12 Bulan (1 baris = 1 program)</label>
-                        <textarea name="jangka_menengah" placeholder="Peluncuran Bank Sampah Unit RW&#10;Penghijauan taman warga"></textarea>
-                    </div>
-                    <div class="form-group full">
-                        <label>Program Jangka Panjang 2027–2031 (1 baris = 1 program)</label>
-                        <textarea name="jangka_panjang" placeholder="Terwujudnya Kelurahan Harapan Jaya Mandiri Sampah"></textarea>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-green">+ Tambah Bidang Baru</button>
-            </form>
-
             {% for item in data.program_kerja %}
             <details class="proker-edit">
                 <summary>{{ loop.index }}. {{ item.kode }} : {{ item.judul }}</summary>
@@ -621,36 +522,17 @@
                             <img src="{{ foto.gambar }}" alt="{{ foto.caption }}">
                             <span>Foto Dokumentasi Prioritas #{{ i + 1 }}</span>
                         </div>
-
                         <div class="form-group">
                             <label>Keterangan / Alt Foto {{ i + 1 }}</label>
                             <input type="text" name="caption_{{ i }}" value="{{ foto.caption }}" placeholder="Contoh: Bazaar UMKM Digital">
                         </div>
-
-                        <div class="form-group" data-media-picker style="margin-bottom:0;">
-                            <label>Ganti Foto {{ i + 1 }} (Kosongkan jika tidak diganti):</label>
-                            <div class="source-radio-group">
-                                <label class="source-radio-pill active">
-                                    <input type="radio" name="sumber_tipe_{{ i }}" value="file" checked onchange="switchMediaInput(this)"> 📁 Upload File
-                                </label>
-                                <label class="source-radio-pill">
-                                    <input type="radio" name="sumber_tipe_{{ i }}" value="gdrive" onchange="switchMediaInput(this)"> 🗂️ Google Drive
-                                </label>
-                                <label class="source-radio-pill">
-                                    <input type="radio" name="sumber_tipe_{{ i }}" value="instagram" onchange="switchMediaInput(this)"> 📷 Instagram
-                                </label>
-                                <label class="source-radio-pill">
-                                    <input type="radio" name="sumber_tipe_{{ i }}" value="url" onchange="switchMediaInput(this)"> 🌐 URL Gambar
-                                </label>
-                            </div>
-                            <div class="box-file">
-                                <input type="file" name="foto_file_{{ i }}" accept="image/*">
-                                <div class="source-hint">Pilih foto baru dari HP/Laptop (kosongkan jika tidak ingin mengganti).</div>
-                            </div>
-                            <div class="box-url" style="display:none;">
-                                <input type="text" name="foto_url_{{ i }}" placeholder="https://...">
-                                <div class="source-hint hint-text"></div>
-                            </div>
+                        <div class="form-group">
+                            <label>Ganti Foto {{ i + 1 }} (Upload File JPG/PNG/WEBP)</label>
+                            <input type="file" name="foto_file_{{ i }}" accept="image/*">
+                        </div>
+                        <div class="form-group full" style="margin-bottom:0;">
+                            <label>Atau Link Instagram / Google Drive / URL Gambar Foto {{ i + 1 }} (kosongkan jika tidak diganti)</label>
+                            <input type="text" name="foto_url_{{ i }}" placeholder="{{ foto.gambar }}">
                         </div>
                     </div>
                     {% endfor %}
@@ -683,33 +565,23 @@
                         <label>Tahun / Waktu Capaian</label>
                         <input type="text" name="tahun" placeholder="2026">
                     </div>
-
-                    <div class="form-group full" data-media-picker>
-                        <label>Pilih Sumber Foto Prestasi:</label>
-                        <div class="source-radio-group">
-                            <label class="source-radio-pill active">
-                                <input type="radio" name="sumber_tipe" value="file" checked onchange="switchMediaInput(this)"> 📁 Upload File
-                            </label>
-                            <label class="source-radio-pill">
-                                <input type="radio" name="sumber_tipe" value="gdrive" onchange="switchMediaInput(this)"> 🗂️ Link Google Drive
-                            </label>
-                            <label class="source-radio-pill">
-                                <input type="radio" name="sumber_tipe" value="instagram" onchange="switchMediaInput(this)"> 📷 Link Instagram
-                            </label>
-                            <label class="source-radio-pill">
-                                <input type="radio" name="sumber_tipe" value="url" onchange="switchMediaInput(this)"> 🌐 URL Gambar
-                            </label>
-                        </div>
-                        <div class="box-file">
-                            <input type="file" name="gambar_file" accept="image/*">
-                            <div class="source-hint">Pilih foto JPG, PNG, atau WEBP langsung dari HP/Laptop.</div>
-                        </div>
-                        <div class="box-url" style="display:none;">
-                            <input type="text" name="gambar_url" placeholder="https://...">
-                            <div class="source-hint hint-text"></div>
-                        </div>
+                    <div class="form-group">
+                        <label>Sumber Foto Prestasi</label>
+                        <select name="sumber_tipe">
+                            <option value="file">Upload File Foto (JPG/PNG/WEBP)</option>
+                            <option value="gdrive">Link Google Drive</option>
+                            <option value="url">URL Gambar Langsung (https://...)</option>
+                            <option value="instagram">Link Postingan Instagram</option>
+                        </select>
                     </div>
-
+                    <div class="form-group">
+                        <label>Pilih File Foto (jika Upload File)</label>
+                        <input type="file" name="gambar_file" accept="image/*">
+                    </div>
+                    <div class="form-group full">
+                        <label>Link URL / Google Drive / Instagram (jika tidak upload file)</label>
+                        <input type="text" name="gambar_url" placeholder="https://...">
+                    </div>
                     <div class="form-group full">
                         <label>Keterangan Prestasi</label>
                         <textarea name="keterangan" placeholder="Jelaskan detail penghargaan, penyelenggara, atau capaian kegiatan..."></textarea>
@@ -735,88 +607,6 @@
                 {% endfor %}
             </div>
         </div>
-
-        <!-- 10. KELOLA OPINI PEMUDA & NEWS UPDATE -->
-        <div class="card">
-            <h2>10. Kelola Opini Pemuda &amp; News Update (Menu Opini &amp; News)</h2>
-            <form action="/admin/tambah-opini" method="post" enctype="multipart/form-data">
-                <div class="form-grid">
-                    <div class="form-group">
-                        <label>Kategori Tulisan</label>
-                        <select name="kategori">
-                            <option value="Opini Pemuda">✍️ Opini Pemuda</option>
-                            <option value="News Update">📰 News Update</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Nama Penulis / Kader</label>
-                        <input type="text" name="penulis" placeholder="Contoh: Renvino Akbar (Kader RW 05)" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Judul Artikel / Opini</label>
-                        <input type="text" name="judul" placeholder="Contoh: Peran Pemuda Harapan Jaya dalam Ekonomi Digital Lokal" required>
-                    </div>
-                    <div class="form-group">
-                        <label>Tanggal Terbit</label>
-                        <input type="text" name="tanggal" placeholder="15 Desember 2026">
-                    </div>
-
-                    <div class="form-group full" data-media-picker>
-                        <label>Pilih Sumber Foto Ilustrasi Artikel:</label>
-                        <div class="source-radio-group">
-                            <label class="source-radio-pill active">
-                                <input type="radio" name="sumber_tipe" value="file" checked onchange="switchMediaInput(this)"> 📁 Upload File
-                            </label>
-                            <label class="source-radio-pill">
-                                <input type="radio" name="sumber_tipe" value="gdrive" onchange="switchMediaInput(this)"> 🗂️ Link Google Drive
-                            </label>
-                            <label class="source-radio-pill">
-                                <input type="radio" name="sumber_tipe" value="instagram" onchange="switchMediaInput(this)"> 📷 Link Instagram
-                            </label>
-                            <label class="source-radio-pill">
-                                <input type="radio" name="sumber_tipe" value="url" onchange="switchMediaInput(this)"> 🌐 URL Gambar
-                            </label>
-                        </div>
-                        <div class="box-file">
-                            <input type="file" name="gambar_file" accept="image/*">
-                            <div class="source-hint">Pilih foto JPG, PNG, atau WEBP (kosongkan jika memakai logo default).</div>
-                        </div>
-                        <div class="box-url" style="display:none;">
-                            <input type="text" name="gambar_url" placeholder="https://...">
-                            <div class="source-hint hint-text"></div>
-                        </div>
-                    </div>
-
-                    <div class="form-group full">
-                        <label>Ringkasan Singkat Artikel</label>
-                        <input type="text" name="ringkasan" placeholder="Tulis 1-2 kalimat pengantar yang menarik pembaca..." required>
-                    </div>
-                    <div class="form-group full">
-                        <label>Isi Lengkap Tulisan Opini / News Update</label>
-                        <textarea name="isi_lengkap" style="min-height: 140px;" placeholder="Tulis isi artikel secara lengkap (pisahkan paragraf dengan Enter)..." required></textarea>
-                    </div>
-                </div>
-                <button type="submit" class="btn btn-green">+ Terbitkan Opini / News Update</button>
-            </form>
-
-            <div class="item-list">
-                {% for op in data.get('opini_list', []) %}
-                <div class="item-row">
-                    <div class="item-row-info">
-                        <img src="{{ op.gambar }}" alt="{{ op.judul }}">
-                        <div>
-                            <span style="display:inline-block; background:{% if op.kategori == 'News Update' %}#b52b22{% else %}#1d70b8{% endif %}; color:#fff; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:12px;">{{ op.kategori }}</span>
-                            <strong style="margin-left:4px;">{{ op.judul }}</strong><br>
-                            <small style="color:#6b7280;">✍️ {{ op.penulis }} • {{ op.tanggal }}</small>
-                        </div>
-                    </div>
-                    <form action="/admin/hapus-opini/{{ op.id }}" method="post">
-                        <button type="submit" class="btn btn-danger">Hapus</button>
-                    </form>
-                </div>
-                {% endfor %}
-            </div>
-        </div>
     </div>
 
     <script>
@@ -826,40 +616,6 @@
             document.getElementById('vidFileBox').style.display = (val === 'file') ? 'block' : 'none';
         }
         toggleVideoSource();
-
-        function switchMediaInput(radioEl) {
-            const picker = radioEl.closest('[data-media-picker]');
-            const pills = picker.querySelectorAll('.source-radio-pill');
-            pills.forEach(p => p.classList.remove('active'));
-            radioEl.closest('.source-radio-pill').classList.add('active');
-
-            const boxFile = picker.querySelector('.box-file');
-            const boxUrl = picker.querySelector('.box-url');
-            const urlInput = boxUrl.querySelector('input[type="text"]');
-            const hintText = boxUrl.querySelector('.hint-text');
-
-            if (radioEl.value === 'file') {
-                boxFile.style.display = 'block';
-                boxUrl.style.display = 'none';
-                urlInput.value = '';
-            } else {
-                boxFile.style.display = 'none';
-                boxUrl.style.display = 'block';
-                const fileInput = boxFile.querySelector('input[type="file"]');
-                if (fileInput) fileInput.value = '';
-
-                if (radioEl.value === 'gdrive') {
-                    urlInput.placeholder = '[https://drive.google.com/file/d/.../view](https://drive.google.com/file/d/.../view)';
-                    hintText.textContent = 'Pastikan akses file Google Drive sudah diatur ke "Siapa saja yang memiliki link" (Anyone with the link).';
-                } else if (radioEl.value === 'instagram') {
-                    urlInput.placeholder = '[https://www.instagram.com/p/C8Q_QOaSfOY/](https://www.instagram.com/p/C8Q_QOaSfOY/)';
-                    hintText.textContent = 'Mendukung postingan 1 foto maupun banyak foto (carousel/slide) langsung dari Instagram tanpa terblokir server.';
-                } else {
-                    urlInput.placeholder = '[https://contoh.com/gambar.jpg](https://contoh.com/gambar.jpg)';
-                    hintText.textContent = 'Masukkan tautan langsung gambar yang berakhiran .jpg, .png, atau .webp.';
-                }
-            }
-        }
     </script>
 
 </body>
