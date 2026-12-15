@@ -85,6 +85,38 @@
         .dot { width: 8px; height: 8px; border-radius: 50%; background-color: #d1d5db; cursor: pointer; }
         .dot.active { background-color: #b52b22; }
 
+        /* EMBED INSTAGRAM CAROUSEL (MULTI-FOTO) */
+        .ig-embed-wrapper {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #ffffff;
+            padding: 8px;
+            overflow-x: auto;
+        }
+        .ig-embed-wrapper blockquote.instagram-media {
+            margin: 0 auto !important;
+            width: 100% !important;
+            max-width: 540px !important;
+            min-width: 280px !important;
+        }
+        .ig-galeri-embed-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            overflow: hidden;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+        .ig-galeri-embed-card blockquote.instagram-media {
+            margin: 0 !important;
+            width: 100% !important;
+            min-width: 100% !important;
+            max-width: 100% !important;
+        }
+
         .welcome-heading { text-align: center; font-size: 2rem; font-weight: 900; color: #1f2937; text-transform: uppercase; letter-spacing: 1.5px; margin: 34px 0 26px 0; }
         .red-pill-bar { background-color: #b52b22; color: #ffffff; text-align: center; font-size: 1.15rem; font-weight: 700; padding: 11px 20px; border-radius: 12px; box-shadow: 0 3px 6px rgba(0,0,0,0.12); margin-bottom: 18px; }
         .red-outlined-box { background-color: #ffffff; border: 2px solid #b52b22; border-radius: 16px; padding: 28px 32px; margin-bottom: 34px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
@@ -438,9 +470,15 @@
         <div class="hero-carousel" id="heroCarousel">
             {% for ps in data.posters %}
             <div class="carousel-slide {% if loop.first %}active{% endif %}">
+                {% if ps.get('ig_url') %}
+                <div class="ig-embed-wrapper">
+                    <blockquote class="instagram-media" data-instgrm-permalink="{{ ps.ig_url }}" data-instgrm-version="14"></blockquote>
+                </div>
+                {% else %}
                 <div class="poster-img-slide">
                     <img src="{{ ps.gambar }}" alt="{{ ps.judul }}">
                 </div>
+                {% endif %}
             </div>
             {% endfor %}
             <div class="carousel-controls">
@@ -541,6 +579,11 @@
     <div class="galeri-feed-wrapper">
         <div class="ig-feed-grid">
             {% for g in data.galeri %}
+            {% if g.get('ig_url') or (g.get('link') and 'instagram.com/' in g.get('link')) %}
+            <div class="ig-galeri-embed-card">
+                <blockquote class="instagram-media" data-instgrm-captioned data-instgrm-permalink="{{ g.get('ig_url') or g.get('link') }}" data-instgrm-version="14"></blockquote>
+            </div>
+            {% else %}
             <a href="{{ g.link if g.link else 'https://instagram.com/' + data.kontak.instagram }}" target="_blank" class="ig-post-card">
                 <img src="{{ g.gambar }}" alt="{{ g.caption[:60] }}">
                 <div class="ig-hover-overlay">
@@ -557,6 +600,7 @@
                     <p class="ig-hover-caption">{{ g.caption }}</p>
                 </div>
             </a>
+            {% endif %}
             {% endfor %}
         </div>
 
@@ -739,7 +783,13 @@
                 <h4>{{ prioritas.get('subjudul', '1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW & TURNAMEN FUTSAL ANTAR RW') }}</h4>
                 <div class="priority-photo-grid">
                     {% for foto in data.dokumentasi %}
+                    {% if foto.get('ig_url') %}
+                    <div class="ig-embed-wrapper" style="border: 2px solid #d1d5db;">
+                        <blockquote class="instagram-media" data-instgrm-permalink="{{ foto.ig_url }}" data-instgrm-version="14"></blockquote>
+                    </div>
+                    {% else %}
                     <img src="{{ foto.gambar }}" alt="{{ foto.caption }}">
+                    {% endif %}
                     {% endfor %}
                 </div>
                 <p style="font-size: 0.9rem; color: #374151; font-weight: 600;">
@@ -1146,12 +1196,18 @@
             <div class="prestasi-grid">
                 {% for pr in data.prestasi_list %}
                 <div class="prestasi-card">
+                    {% if pr.get('ig_url') %}
+                    <div class="ig-embed-wrapper">
+                        <blockquote class="instagram-media" data-instgrm-permalink="{{ pr.ig_url }}" data-instgrm-version="14"></blockquote>
+                    </div>
+                    {% else %}
                     <div class="prestasi-photo-wrap">
                         <img src="{{ pr.gambar }}" alt="{{ pr.judul }}">
                         {% if pr.tahun %}
                         <span class="prestasi-year-badge">{{ pr.tahun }}</span>
                         {% endif %}
                     </div>
+                    {% endif %}
                     <div class="prestasi-body">
                         <h4 class="prestasi-title">{{ pr.judul }}</h4>
                         <p class="prestasi-desc">{{ pr.keterangan }}</p>
@@ -1192,7 +1248,13 @@
             <p style="font-size: 0.85rem; color: #6b7280; margin-bottom: 16px;">
                 📅 {{ berita.tanggal }} &nbsp;|&nbsp; 🏷️ {{ berita.bidang }}
             </p>
+            {% if berita.get('ig_url') %}
+            <div class="ig-embed-wrapper" style="margin-bottom: 20px;">
+                <blockquote class="instagram-media" data-instgrm-captioned data-instgrm-permalink="{{ berita.ig_url }}" data-instgrm-version="14"></blockquote>
+            </div>
+            {% else %}
             <img src="{{ berita.gambar }}" alt="{{ berita.judul }}" style="width: 100%; max-height: 420px; object-fit: cover; border-radius: 4px; margin-bottom: 20px;">
+            {% endif %}
             <p class="text-justify">{{ berita.isi_lengkap }}</p>
             <a href="/" style="display: inline-block; margin-top: 10px; color: #b52b22; font-weight: 700; text-decoration: none;">← Kembali ke Beranda</a>
             {% endif %}
@@ -1281,6 +1343,7 @@
             setInterval(() => { changeSlide(1); }, 5000);
         }
     </script>
+    <script async src="https://www.instagram.com/embed.js"></script>
 
 </body>
 </html>
