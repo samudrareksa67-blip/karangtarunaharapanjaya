@@ -37,9 +37,7 @@
         input:focus, select:focus, textarea:focus { outline: none; border-color: #b52b22; }
         textarea { min-height: 90px; resize: vertical; }
 
-        .source-radio-group {
-            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
-        }
+        .source-radio-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
         .source-radio-pill {
             display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
             border: 1.5px solid #d1d5db; border-radius: 6px; background: #f9fafb;
@@ -52,9 +50,7 @@
             border-color: #b52b22; background-color: #fef2f2; color: #b52b22;
             box-shadow: 0 1px 4px rgba(181, 43, 34, 0.15);
         }
-        .source-hint {
-            font-size: 0.78rem; color: #6b7280; margin-top: 5px; line-height: 1.4;
-        }
+        .source-hint { font-size: 0.78rem; color: #6b7280; margin-top: 5px; line-height: 1.4; }
 
         .btn { display: inline-block; padding: 10px 20px; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 0.9rem; color: #fff; }
         .btn-red { background-color: #b52b22; }
@@ -334,13 +330,17 @@
                         <label>Wakil Ketua Umum</label>
                         <input type="text" name="waketum" value="{{ data.pengurus.get('waketum', 'Aji Sumantri') }}">
                     </div>
-                    <div class="form-group">
-                        <label>Koordinator LBH (Hukum &amp; Advokasi)</label>
-                        <input type="text" name="direktur_lbh" value="{{ data.pengurus.direktur_lbh }}">
+                    <div class="form-group full">
+                        <label>Advisor LBH (Hukum &amp; Advokasi)</label>
+                        <input type="text" name="advisor_lbh" value="{{ data.pengurus.get('advisor_lbh', 'Mahfud Latuconsina, S.H') }}">
                     </div>
                     <div class="form-group">
-                        <label>Anggota LBH</label>
-                        <input type="text" name="anggota_lbh" value="{{ data.pengurus.get('anggota_lbh', 'Faqih') }}">
+                        <label>Koordinator LBH 1</label>
+                        <input type="text" name="direktur_lbh" value="{{ data.pengurus.get('direktur_lbh', 'Ari Wijaya') }}">
+                    </div>
+                    <div class="form-group">
+                        <label>Koordinator LBH 2</label>
+                        <input type="text" name="koordinator_lbh2" value="{{ data.pengurus.get('koordinator_lbh2', data.pengurus.get('anggota_lbh', 'M. Faqih Zuhdy, S.H')) }}">
                     </div>
                     <div class="form-group">
                         <label>Sekretaris 1 (Surat, Proposal, MoU, Legalitas)</label>
@@ -729,6 +729,88 @@
                         </div>
                     </div>
                     <form action="/admin/hapus-prestasi/{{ pr.id }}" method="post">
+                        <button type="submit" class="btn btn-danger">Hapus</button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- 10. KELOLA OPINI PEMUDA & NEWS UPDATE -->
+        <div class="card">
+            <h2>10. Kelola Opini Pemuda &amp; News Update (Menu Opini &amp; News)</h2>
+            <form action="/admin/tambah-opini" method="post" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Kategori Tulisan</label>
+                        <select name="kategori">
+                            <option value="Opini Pemuda">✍️ Opini Pemuda</option>
+                            <option value="News Update">📰 News Update</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Penulis / Kader</label>
+                        <input type="text" name="penulis" placeholder="Contoh: Renvino Akbar (Kader RW 05)" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Judul Artikel / Opini</label>
+                        <input type="text" name="judul" placeholder="Contoh: Peran Pemuda Harapan Jaya dalam Ekonomi Digital Lokal" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Terbit</label>
+                        <input type="text" name="tanggal" placeholder="15 Desember 2026">
+                    </div>
+
+                    <div class="form-group full" data-media-picker>
+                        <label>Pilih Sumber Foto Ilustrasi Artikel:</label>
+                        <div class="source-radio-group">
+                            <label class="source-radio-pill active">
+                                <input type="radio" name="sumber_tipe" value="file" checked onchange="switchMediaInput(this)"> 📁 Upload File
+                            </label>
+                            <label class="source-radio-pill">
+                                <input type="radio" name="sumber_tipe" value="gdrive" onchange="switchMediaInput(this)"> 🗂️ Link Google Drive
+                            </label>
+                            <label class="source-radio-pill">
+                                <input type="radio" name="sumber_tipe" value="instagram" onchange="switchMediaInput(this)"> 📷 Link Instagram
+                            </label>
+                            <label class="source-radio-pill">
+                                <input type="radio" name="sumber_tipe" value="url" onchange="switchMediaInput(this)"> 🌐 URL Gambar
+                            </label>
+                        </div>
+                        <div class="box-file">
+                            <input type="file" name="gambar_file" accept="image/*">
+                            <div class="source-hint">Pilih foto JPG, PNG, atau WEBP (kosongkan jika memakai logo default).</div>
+                        </div>
+                        <div class="box-url" style="display:none;">
+                            <input type="text" name="gambar_url" placeholder="https://...">
+                            <div class="source-hint hint-text"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-group full">
+                        <label>Ringkasan Singkat Artikel</label>
+                        <input type="text" name="ringkasan" placeholder="Tulis 1-2 kalimat pengantar yang menarik pembaca..." required>
+                    </div>
+                    <div class="form-group full">
+                        <label>Isi Lengkap Tulisan Opini / News Update</label>
+                        <textarea name="isi_lengkap" style="min-height: 140px;" placeholder="Tulis isi artikel secara lengkap (pisahkan paragraf dengan Enter)..." required></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-green">+ Terbitkan Opini / News Update</button>
+            </form>
+
+            <div class="item-list">
+                {% for op in data.get('opini_list', []) %}
+                <div class="item-row">
+                    <div class="item-row-info">
+                        <img src="{{ op.gambar }}" alt="{{ op.judul }}">
+                        <div>
+                            <span style="display:inline-block; background:{% if op.kategori == 'News Update' %}#b52b22{% else %}#1d70b8{% endif %}; color:#fff; font-size:0.7rem; font-weight:700; padding:2px 8px; border-radius:12px;">{{ op.kategori }}</span>
+                            <strong style="margin-left:4px;">{{ op.judul }}</strong><br>
+                            <small style="color:#6b7280;">✍️ {{ op.penulis }} • {{ op.tanggal }}</small>
+                        </div>
+                    </div>
+                    <form action="/admin/hapus-opini/{{ op.id }}" method="post">
                         <button type="submit" class="btn btn-danger">Hapus</button>
                     </form>
                 </div>
