@@ -1,20 +1,39 @@
 {
-  "nama": "Karang Taruna Harapan Jaya",
-  "alamat": "Jl. Albahar No.1, RT.004/RW.028, Harapan Jaya, Kec. Bekasi Utara, Kota Bekasi, Jawa Barat 17124",
-  "telepon": "0853-1109-9399",
-  "email": "harapanjayakatar@gmail.com",
+  "nama": "KARANG TARUNA HARAPAN JAYA",
+  "alamat": "Jl. Albahar No.1, RT.004/RW.028, Harapan Jaya, Kec. Bekasi Utara, Kota Bks, Jawa Barat 17124",
+  "telepon": "0812-8899-2026",
+  "email": "karangtaruna.harapanjaya@gmail.com",
   "kontak": {
-    "whatsapp": "6285311099399",
-    "pesan_wa": "Halo Sekretariat / LBH Karang Taruna Harapan Jaya, saya ingin berkonsultasi / mendaftar.",
-    "instagram": "karangtarunaharapanjaya_",
+    "whatsapp": "6281288992026",
+    "pesan_wa": "Halo Pengurus / LBH Karang Taruna Kelurahan Harapan Jaya, saya ingin berkonsultasi / bertanya mengenai...",
+    "instagram": "karangtaruna.harapanjaya",
     "instagram_umkm": "umkm.harapanjaya"
   },
   "sambutan": [
-    "Assalamu'alaikum Warahmatullahi Wabarakatuh. Salam sejahtera dan salam kesetiakawanan sosial bagi kita semua.",
-    "Selamat datang di portal resmi Karang Taruna Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi. Wadah ini kami hadirkan sebagai ruang informasi, kolaborasi, dan pelayanan bagi seluruh pemuda serta warga sekitar.",
-    "Mari bersama-sama menguatkan peran pemuda dalam pemberdayaan UMKM, kepedulian lingkungan, olahraga, seni budaya, serta pendampingan hukum masyarakat."
+    "Assalamu'alaikum Warahmatullahi Wabarakatuh, Salam Kesetiakawanan Sosial, Aditya Karya Mahatva Yodha!",
+    "Puji syukur kita panjatkan ke hadirat Tuhan Yang Maha Esa atas diluncurkannya Portal Resmi Karang Taruna Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi Periode Kepengurusan 2026–2031.",
+    "Website ini hadir sebagai pusat informasi terbuka, layanan konsultasi hukum gratis melalui Badan Otonom LBH, etalase digital UMKM warga, bursa informasi ketenagakerjaan, serta kanal pengaduan dan aspirasi pemuda. Mari bersama-sama mewujudkan Harapan Jaya yang mandiri secara ekonomi, sehat, toleran, peduli lingkungan, dan melek hukum. Kerja Nyata, Transparan, Solid!"
   ],
-  "narasi_proker": "Karang Taruna Kelurahan Harapan Jaya memiliki 40 pengurus. Strukturnya terdiri dari Ketua Umum sebagai pemegang visi dan keputusan tertinggi, Wakil Ketua Umum sebagai pelaksana operasional harian, Sekretaris 1 yang menangani surat menyurat, proposal, MoU, dan legalitas, Sekretaris 2 yang menangani database anggota, data program, dan KPI tiap bidang, Bendahara Umum yang menangani seluruh keuangan secara transparan, 5 Wakil Ketua yang masing-masing mengoordinasikan 2 bidang, 10 bidang sebagai pelaksana program, dan 1 Badan Otonom LBH yang independen dan langsung berada di bawah Ketua Umum.\nAlur koordinasi berjalan secara tertib. Perintah turun dari Ketua Umum ke Wakil Ketua Umum, lalu ke Wakil Ketua, lalu ke Ketua Bidang, baru ke anggota. Laporan naik dari anggota ke Ketua Bidang, ke Wakil Ketua, ke Wakil Ketua Umum, lalu ke Ketua Umum, dan tidak diperkenankan melompati jalur. Permasalahan diselesaikan terlebih dahulu di tingkat Wakil Ketua. Apabila tidak terselesaikan, naik ke Wakil Ketua Umum. Apabila tidak terselesaikan, baru ke Ketua Umum. Ketua Umum adalah pemegang keputusan terakhir.",
+  "visi_misi": "Mewujudkan generasi muda Kelurahan Harapan Jaya yang berkarakter, mandiri secara ekonomi, sehat, peduli lingkungan, toleran, inovatif, dan melek hukum melalui gerakan kepemudaan yang solid dan transparan.",
+  "misi_list": [
+    "Membangun kaderisasi kepemudaan yang tertib administrasi, disiplin, dan berintegritas di seluruh unit RW.",
+    "Mendorong kemandirian ekonomi pemuda dan warga melalui digitalisasi UMKM, koperasi pemuda, dan kemitraan bursa kerja lokal.",
+    "Menggerakkan aksi pelestarian lingkungan hidup, pengelolaan bank sampah digital, dan kesiapsiagaan mitigasi bencana.",
+    "Memperkuat kerukunan umat beragama, pendidikan literasi, serta pencegahan tawuran, narkoba, judi online, dan pinjaman online ilegal.",
+    "Menghadirkan pelayanan sosial, kesehatan masyarakat, pemberdayaan perempuan dan anak, serta bantuan hukum gratis bagi warga."
+  ],
+  "latar_belakang": "Karang Taruna Kelurahan Harapan Jaya merupakan organisasi kepemudaan berbasis wilayah yang dibentuk sebagai wadah pengembangan generasi muda di tingkat kelurahan sesuai Peraturan Menteri Sosial RI dan Peraturan Organisasi (P.O) Pengurus Nasional Karang Taruna (PNKT).",
+  "video_dokumentasi": {
+    "judul": "Video Profil & Dokumentasi Kegiatan Karang Taruna",
+    "tipe": "youtube",
+    "url": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+  },
+  "posters": [
+    {
+      "judul": "Selamat Datang di Portal Resmi Karang Taruna Harapan Jaya 2026-2031",
+      "gambar": "/static/logo.jpeg"
+    }
+  ],
   "pembina_dewan": {
     "pembina_umum": "Lurah Harapan Jaya",
     "pembina_teknis": "Kasie Kesos Kelurahan Harapan Jaya",
@@ -23,43 +42,31 @@
       "Bimaspol"
     ],
     "mpkt": [
-      "Aminullah Zedink",
-      "Ihsan Mansur",
-      "Ahmad Mustopa Kamal, S.I.P., M.I.Pol.",
-      "Ahmad Tamami",
-      "Aldin Sofianur",
-      "Jeyhan Albarry, S.E., M.Tr.Ip",
-      "Mahfud Latuconsina, S.H.",
-      "Hudori"
+      "Ketua MPKT Kelurahan Harapan Jaya",
+      "Perwakilan Tokoh Pemuda & Senior Karang Taruna",
+      "Perwakilan Ketua RW Kelurahan Harapan Jaya"
     ],
     "majelis_kehormatan": [
-      "H. Arif Rahman Hakim, S.H (RW 02)",
-      "Lukman Hakim (RW 18)",
-      "Muhaimin, S.E. (RW 18)",
-      "Wiwit Widjanarko (RW 05)",
-      "Dedi Hanly, S.I.Kom., M.M. (RW 11)",
-      "Alamsyah Purba, ST (RW 21)",
-      "Reenfiel Elesten Sandra (RW 12)",
-      "Faris Ismu Amir Hatala, S.IP., M.Sos. (RW 14)",
-      "Ahmad Sayuti Astari (RW 03)",
-      "Matsahi (RW 16)",
-      "Moch Syafrianto (RW 11)"
+      "Tokoh Masyarakat Kelurahan Harapan Jaya",
+      "Tokoh Agama Kelurahan Harapan Jaya",
+      "Akademisi & Praktisi Hukum Wilayah Bekasi Utara"
     ]
   },
   "pengurus": {
-    "ketua": "Resdi Firmansyah Karim",
+    "ketua": "Ketua Umum Karang Taruna",
     "waketum": "Aji Sumantri",
-    "sekretaris": "Fadli Rabani Assalam",
+    "advisor_lbh": "Mahfud Latuconsina, S.H",
+    "direktur_lbh": "Ari Wijaya",
+    "koordinator_lbh2": "M. Faqih Zuhdy, S.H",
+    "anggota_lbh": "",
     "sekretaris1": "Fadli Rabani Assalam",
     "sekretaris2": "Pupung Dianing Ratri",
-    "bendahara": "Fera Riske Anggita",
-    "waketum1": "Agus Supriyadi",
-    "waketum2": "Wildan Azizi R",
-    "waketum3": "Randha Pramuditya Wiratama",
-    "waketum4": "Moch. Yaser",
-    "waketum5": "Kurniadi",
-    "direktur_lbh": "Ari Wijaya",
-    "anggota_lbh": "Faqih",
+    "bendahara": "Bendahara Umum",
+    "waketum1": "Wakil Ketua 1",
+    "waketum2": "Wakil Ketua 2",
+    "waketum3": "Wakil Ketua 3",
+    "waketum4": "Wakil Ketua 4",
+    "waketum5": "Wakil Ketua 5",
     "bidang1": "Renvino Akbar",
     "bidang2": "Mulia (Bedel)",
     "bidang3": "Fredik Tony",
@@ -71,191 +78,512 @@
     "bidang9": "Rizki Anggraini",
     "bidang10": "Arief"
   },
-  "visi_misi": "Mewujudkan Karang Taruna Kelurahan Harapan Jaya yang solid, adaptif, berdaya saing, dan bermanfaat nyata bagi generasi muda serta warga Kecamatan Bekasi Utara.",
-  "misi_list": [
-    "Memperkuat solidaritas kader pemuda dan kolaborasi lintas unit RW 01–RW 15.",
-    "Mendorong kemandirian ekonomi pemuda melalui UMKM digital, pelatihan keterampilan, dan akses bursa kerja.",
-    "Menjaga kebersihan dan kelestarian lingkungan melalui bank sampah unit RW serta mitigasi bencana.",
-    "Menghadirkan pelayanan sosial, kesehatan, seni budaya, olahraga, dan pendampingan hukum gratis melalui LBH."
-  ],
-  "latar_belakang": "Karang Taruna Kelurahan Harapan Jaya merupakan organisasi sosial kemasyarakatan yang tumbuh dan berkembang atas dasar kesadaran dan tanggung jawab sosial dari, oleh, dan untuk masyarakat, khususnya generasi muda di wilayah Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi.",
-  "berita": [
-    {
-      "id": 6,
-      "banner_judul": "[ BEKASI, 02 MARET 2022 ]",
-      "judul": "[ Bekasi, 02 Maret 2022 ]",
-      "tanggal": "13 December 2026",
-      "bidang": "Kegiatan Pemuda",
-      "gambar": "/static/uploads/ig_CaoVJnOpXeY_1797172368.jpg",
-      "ringkasan": "[ Bekasi, 02 Maret 2022 ]\nㅤ\nKarnaval Seni Budaya Kampung Bali Bekasi ke -1 dan HUT Kota Bekasi ke -25.\nㅤ",
-      "isi_lengkap": "[ Bekasi, 02 Maret 2022 ]\nㅤ\nKarnaval Seni Budaya Kampung Bali Bekasi ke -1 dan HUT Kota Bekasi ke -25.\nㅤ\n#festivalbudaya #kampungbalibekasi #karangtarunaharapanjaya #karangtarunaharapanjayabisa\n#harapanjayabisa #karangtarunabekasiutara #karangtarunakotabekasi #karangtarunajawabarat #karangtarunaindonesia #Indonesia #salamkesetiakawanansosial #pemudaindonesia #pemudabekasi #katarharapanjayabersinergi #humaskotabekasi #humasjawabarat",
-      "ig_url": "https://www.instagram.com/p/CaoVJnOpXeY/?utm_source=ig_web_copy_link&lqvp=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=="
-    },
-    {
-      "id": 5,
-      "banner_judul": "DENGAN PENUH RASA SYUKUR DAN KEBANGGAAN, KAMI MENGUCAPKAN SELAMAT DAN SUKSES KEPADA SAUDARA RES",
-      "judul": "Dengan penuh rasa syukur dan kebanggaan, kami mengucapkan Selamat dan Sukses kepada Saudara Res",
-      "tanggal": "13 December 2026",
-      "bidang": "Kegiatan Pemuda",
-      "gambar": "/static/uploads/ig_DgH8dLQzcsQ_1797172269.jpg",
-      "ringkasan": "Dengan penuh rasa syukur dan kebanggaan, kami mengucapkan Selamat dan Sukses kepada Saudara Resdi Firmansyah Karim\natas terpilihnya sebagai Ketua Karang Ta...",
-      "isi_lengkap": "Dengan penuh rasa syukur dan kebanggaan, kami mengucapkan Selamat dan Sukses kepada Saudara Resdi Firmansyah Karim\natas terpilihnya sebagai Ketua Karang Taruna Kelurahan Harapan Jaya secara aklamasi dalam Musyawarah Warga Karang Taruna (MWKT) yang diselenggarakan pada 22 November 2026 di Aula Kelurahan Harapan Jaya.\n\nKepercayaan yang diberikan secara mufakat ini merupakan amanah mulia. Kami berharap kepemimpinan Saudara senantiasa dilandasi integritas, tanggung jawab, dan pengabdian, demi terwujudnya Karang Taruna yang solid, berdaya guna, serta memberi manfaat nyata bagi masyarakat.",
-      "ig_url": "https://www.instagram.com/p/DgH8dLQzcsQ/?utm_source=ig_web_copy_link&evlk=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=="
-    },
-    {
-      "id": 4,
-      "banner_judul": "[ BEKASI, 23 JULI 2023 ]",
-      "judul": "[ Bekasi, 23 Juli 2023 ]",
-      "tanggal": "13 December 2026",
-      "bidang": "Kegiatan Pemuda",
-      "gambar": "/static/uploads/ig_CvUXhN9yjwL_1797172176.jpg",
-      "ringkasan": "[ Bekasi, 23 Juli 2023 ]\nㅤ\nTurnamen Futsal U-15 antar RW Se-Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi. Dihadiri langsung oleh Bapak Lurah...",
-      "isi_lengkap": "[ Bekasi, 23 Juli 2023 ]\nㅤ\nTurnamen Futsal U-15 antar RW Se-Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi. Dihadiri langsung oleh Bapak Lurah Kelurahan Harapan Jaya (Bapak M. Soleh, S.T.), Pengurus Asosiasi Futsal Kota Bekasi, Perwakilan Pengurus Karang Taruna Kota Bekasi dan Perwakilan Pengurus Karang Taruna Kecamatan Bekasi Utara.\n\nTerimakasih kami ucapkan kepada semua Sponsorship yang terlibat dalam acara turnamen ini.\nㅤ\n#turnamenfutsal #futsalu15 #karangtarunaharapanjaya #karangtarunaharapanjayabisa\n#harapanjayabisa #karangtarunabekasiutara #karangtarunakotabekasi #karangtarunajawabarat #karangtarunaindonesia #Indonesia #salamkesetiakawanansosial #pemudaindonesia #pemudabekasi #katarharapanjayabersinergi #humaskotabekasi #humasjawabarat",
-      "ig_url": "https://www.instagram.com/p/CvUXhN9yjwL/?utm_source=ig_web_copy_link&dmpr=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=="
-    }
-  ],
+  "narasi_proker": "Karang Taruna Kelurahan Harapan Jaya memiliki 40 pengurus yang terbagi ke dalam Pengurus Harian, 5 Wakil Ketua koordinator, 10 Bidang strategis pelaksana program, dan 1 Badan Otonom LBH yang independen langsung di bawah Ketua Umum.\nAlur koordinasi berjalan tertib: perintah turun berjenjang dan laporan naik tanpa melompati jalur, dengan prinsip permasalahan diselesaikan terlebih dahulu di tingkat Wakil Ketua sebelum naik ke Wakil Ketua Umum dan Ketua Umum.",
+  "poster_prioritas": {
+    "judul": "PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026",
+    "subjudul": "1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW, POSKO LBH GRATIS & TURNAMEN FUTSAL ANTAR RW",
+    "keterangan": "Dilaksanakan serentak bersama Pengurus Unit RW & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara."
+  },
   "program_kerja": [
     {
       "kode": "BIDANG 1",
-      "judul": "KADERISASI, KEORGANISASIAN & OLAHRAGA",
-      "tugas": "Pembinaan kader muda, penguatan unit RW, dan pengembangan kegiatan olahraga.",
-      "koordinator": "Wakil Ketua 1 (Agus Supriyadi)",
+      "judul": "ORGANISASI, KADERISASI & KEANGGOTAAN",
+      "tugas": "Rekrutmen, database, AD/ART internal, diklat kader, disiplin, dan regenerasi.",
+      "koordinator": "Wakil Ketua 1",
       "kpi": [
-        "Rutin per triwulan",
-        "Minimal 10 unit RW aktif"
+        "100 anggota aktif terdata",
+        "Kehadiran rapat 90%",
+        "30 kader lulus Sekolah Kader per tahun"
       ],
-      "mitra": "Kelurahan Harapan Jaya & Pengurus RW",
+      "mitra": "Kelurahan, Kecamatan, Karang Taruna Kota Bekasi, RW/RT",
       "jangka_pendek": [
-        "Pendataan aktif pengurus dan kader pemuda per RW.",
-        "Penyelenggaraan kompetisi olahraga persahabatan warga."
+        "Percepatan pembentukan Karang Taruna unit yang belum ter-SK di Kelurahan Harapan Jaya.",
+        "Pendataan ulang anggota per RW melalui form digital dan verifikasi RW.",
+        "Pembentukan grup koordinasi per RW.",
+        "Diklat Dasar Karang Taruna 1 hari dengan materi keorganisasian, leadership, dan AD/ART.",
+        "Pembuatan Kartu Anggota Digital dan database terpusat di Sekretaris 2.",
+        "Pembuatan SOP disiplin dan tata tertib pengurus."
       ],
       "jangka_menengah": [
-        "Pelatihan kepemimpinan dan administrasi organisasi.",
-        "Pembentukan tim olahraga rutin pemuda kelurahan."
+        "Sekolah Kader 3 angkatan yang terdiri dari Basic, Intermediate, dan Leadership.",
+        "Sistem penilaian pengurus berdasarkan kehadiran, kontribusi, dan KPI bidang.",
+        "Rekrutmen 50 anggota baru melalui Open Recruitment dan roadshow RW.",
+        "Pelatihan manajemen organisasi dan public speaking untuk Ketua Bidang."
       ],
       "jangka_panjang": [
-        "Sistem kaderisasi berkelanjutan seluruh RW 01–RW 15.",
-        "Kalender tahunan turnamen olahraga kepemudaan."
+        "200 kader terlatih dan tersertifikasi internal.",
+        "Alumni Sekolah Kader menjadi mentor angkatan baru.",
+        "Harapan Jaya menjadi barometer kaderisasi tingkat Kecamatan Bekasi Utara.",
+        "Penyusunan buku panduan kaderisasi Karang Taruna Harapan Jaya."
       ]
     },
     {
       "kode": "BIDANG 2",
-      "judul": "UMKM, EKONOMI KREATIF & KOPERASI",
-      "tugas": "Pengembangan usaha mikro warga, pemasaran digital, dan kemandirian ekonomi.",
-      "koordinator": "Wakil Ketua 2 (Wildan Azizi R)",
+      "judul": "UMKM & EKONOMI KREATIF (DIGITAL)",
+      "tugas": "Pendataan UMKM, branding, digital marketing, CSR, modal, marketplace, dan koperasi.",
+      "koordinator": "Wakil Ketua 2",
       "kpi": [
-        "Katalog UMKM aktif",
-        "Pelatihan berkala"
+        "50 UMKM terdata",
+        "20 UMKM naik omset",
+        "1 Katalog Digital UMKM aktif"
       ],
-      "mitra": "Pelaku UMKM Lokal & Komunitas Kreatif",
+      "mitra": "Dinas Koperasi & UMKM, Bank / BPR, CSR perusahaan, Marketplace",
       "jangka_pendek": [
-        "Kurasi dan pembaruan katalog UMKM warga.",
-        "Sesi berbagi tips foto produk dan media sosial."
+        "Pendataan UMKM per RW yang meliputi kuliner, fashion, jasa, dan kerajinan.",
+        "Bazaar UMKM Harapan Jaya bulanan di halaman kelurahan atau lapangan.",
+        "Kelas Foto Produk Pakai HP dan Canva dasar.",
+        "Pembuatan Instagram @umkm.harapanjaya."
       ],
       "jangka_menengah": [
-        "Bazaar UMKM tematik pada momentum kegiatan warga.",
-        "Pendampingan perizinan dan kemasan usaha."
+        "Katalog Digital UMKM melalui Google Site, Linktree, dan PDF.",
+        "Pelatihan Digital Marketing 4 kali dengan materi Shopee, TikTok Shop, WA Business, dan Ads.",
+        "Pembukaan Koperasi Pemuda Harapan Jaya untuk simpan pinjam dan pengadaan bersama.",
+        "MoU dengan marketplace dan agregator lokal."
       ],
       "jangka_panjang": [
-        "Ekosistem UMKM digital warga yang terhubung antar-RW.",
-        "Program inkubasi wirausaha muda mandiri."
+        "Pusat Oleh-Oleh Harapan Jaya dengan gerai fisik dan online.",
+        "Brand Kelurahan melalui kemasan seragam, logo, dan cerita produk.",
+        "UMKM menembus pasar Bekasi dan Jakarta.",
+        "Omset UMKM binaan naik 50%."
+      ]
+    },
+    {
+      "kode": "BIDANG 3",
+      "judul": "INOVASI LINGKUNGAN & MITIGASI BENCANA",
+      "tugas": "Kebersihan, bank sampah, penghijauan, edukasi bencana, dan tim siaga.",
+      "koordinator": "Wakil Ketua 3",
+      "kpi": [
+        "1 Bank Sampah aktif",
+        "100 pohon tertanam",
+        "30 relawan bersertifikat BPBD"
+      ],
+      "mitra": "DLH, BPBD, PMI, Puskesmas, Perusahaan CSR",
+      "jangka_pendek": [
+        "Jumat Bersih rutin per RW melalui gotong royong dan pilah sampah.",
+        "Penanaman 100 pohon produktif dan peneduh di titik rawan.",
+        "Sosialisasi pilah sampah 3 jenis yaitu organik, anorganik, dan residu.",
+        "Pembentukan grup relawan siaga per RW."
+      ],
+      "jangka_menengah": [
+        "Bank Sampah Digital dimana sampah ditukar sembako, pulsa, atau saldo.",
+        "Pelatihan Tim Relawan Bencana 30 orang bersama BPBD dengan materi evakuasi, P3K, dan dapur umum.",
+        "Pemetaan titik rawan banjir, longsor, dan kebakaran beserta jalur evakuasi.",
+        "Pembuatan tempat sampah pilah di 10 titik strategis."
+      ],
+      "jangka_panjang": [
+        "Kelurahan Tangguh Bencana dan Kelurahan Hijau percontohan Kota Bekasi.",
+        "Posko Bencana Permanen dan Mobil Siaga.",
+        "Program sedekah pohon dan adopsi pohon oleh perusahaan.",
+        "Kerjasama dengan DLH untuk pengolahan sampah organik menjadi kompos."
+      ]
+    },
+    {
+      "kode": "BIDANG 4",
+      "judul": "KEAGAMAAN",
+      "tugas": "Kegiatan keagamaan semua agama, pembinaan akhlak, toleransi, dan kerjasama rumah ibadah.",
+      "koordinator": "Wakil Ketua 4",
+      "kpi": [
+        "Kegiatan lintas agama 1 kali per bulan",
+        "5 rumah ibadah mitra"
+      ],
+      "mitra": "DKM, Gereja, Pura, Vihara, MUI Kelurahan, FKUB",
+      "jangka_pendek": [
+        "Pengajian rutin pemuda mingguan.",
+        "Bakti sosial lintas agama berupa bersih rumah ibadah dan santunan.",
+        "Pesantren Kilat dan Retret Pemuda bergiliran per agama.",
+        "Pendataan majelis dan komunitas keagamaan pemuda."
+      ],
+      "jangka_menengah": [
+        "Festival Toleransi Harapan Jaya yang terdiri dari bazar lintas agama, pentas seni religi, dan dialog.",
+        "Beasiswa Tahfidz dan Sekolah Minggu untuk pemuda berprestasi.",
+        "Pembentukan Majelis Pemuda Lintas Agama.",
+        "Kajian tematik tentang bahaya narkoba, judi online, dan pinjol dari perspektif agama."
+      ],
+      "jangka_panjang": [
+        "Harapan Jaya sebagai Ikon Kelurahan Toleran.",
+        "Program pembinaan akhlak permanen melalui mentoring pemuda.",
+        "Forum dialog antar tokoh agama pemuda tiap triwulan."
+      ]
+    },
+    {
+      "kode": "BIDANG 5",
+      "judul": "PENDIDIKAN & POLITIK",
+      "tugas": "Pendidikan, literasi, beasiswa, bimbingan belajar, pendidikan politik, demokrasi, dan kepemudaan.",
+      "koordinator": "Wakil Ketua 4",
+      "kpi": [
+        "100 pemuda mengikuti bimbel atau kelas literasi",
+        "50 pemuda mengikuti Sekolah Politik Pemuda",
+        "5 sekolah mitra dan 1 program beasiswa berjalan",
+        "Partisipasi pemuda di Pemilu dan Pilkada meningkat"
+      ],
+      "mitra": "Sekolah SD/SMP/SMA, Kampus, Dinas Pendidikan, KPU / Bawaslu, DPRD, Perpustakaan Daerah, Komunitas Literasi",
+      "jangka_pendek": [
+        "Pendataan pelajar dan mahasiswa per RW beserta kebutuhan beasiswa dan bimbel.",
+        "Bimbel Gratis Matematika, Bahasa Inggris, dan UTBK untuk pelajar Harapan Jaya.",
+        "Kelas Literasi Digital tentang cara cek hoaks, literasi media, dan aman bermedia sosial.",
+        "Sosialisasi Pendidikan Politik Dasar tentang Pemilu, fungsi DPRD, dan hak pilih pemuda.",
+        "Pembentukan Komunitas Belajar Harapan Jaya sebagai ruang belajar bersama."
+      ],
+      "jangka_menengah": [
+        "Sekolah Politik Pemuda 3 angkatan dengan materi demokrasi, kepemimpinan publik, public speaking, dan advokasi kebijakan.",
+        "Program Beasiswa Harapan Jaya untuk prestasi dan kurang mampu melalui kerjasama CSR dan alumni.",
+        "Kelas Persiapan Kerja dan Kuliah tentang SNBP/SNBT, beasiswa KIP Kuliah, dan magang.",
+        "Dialog Publik bersama Lurah, Camat, dan DPRD.",
+        "Lomba Debat, Orasi, dan Karya Tulis Pemuda antar RW."
+      ],
+      "jangka_panjang": [
+        "Pusat Belajar Pemuda Harapan Jaya yang terdiri dari perpustakaan mini, ruang diskusi, dan wifi belajar.",
+        "100 pemuda lolos PTN, beasiswa, atau kerja melalui program bidang ini.",
+        "Harapan Jaya menjadi Kelurahan Melek Politik dimana pemuda paham, kritis, tidak golput, dan anti politik uang.",
+        "Forum Pemuda Harapan Jaya yang bersuara di Musrenbang Kelurahan dan Kecamatan."
+      ]
+    },
+    {
+      "kode": "BIDANG 6",
+      "judul": "PEMUDA, OLAHRAGA, SENI & BUDAYA",
+      "tugas": "Minat bakat pemuda, kompetisi olahraga, pencegahan tawuran dan narkoba, pelestarian budaya Betawi dan daerah, sanggar, event budaya, dan konten digital budaya.",
+      "koordinator": "Wakil Ketua 1",
+      "kpi": [
+        "Liga rutin berjalan dan 100 pemuda aktif berolahraga",
+        "1 sanggar aktif dan 50 anak didik",
+        "1 festival besar per tahun yang menggabungkan olahraga dan seni",
+        "Target Tawuran Nol"
+      ],
+      "mitra": "KONI, Dispora, Dinas Pariwisata & Budaya, Sanggar kota, Sekolah, Komunitas Betawi, Puskesmas, Sponsor olahraga",
+      "jangka_pendek": [
+        "Turnamen Futsal dan Badminton antar RW.",
+        "Senam Pagi Bersama mingguan yang terbuka untuk warga.",
+        "Sosialisasi Anti Narkoba dan Anti Tawuran di sekolah dan RW rawan.",
+        "Lomba Marawis, Tari Tradisional, dan Band Pemuda antar RW.",
+        "Pembentukan Sanggar Harapan Jaya untuk tari, marawis, musik, dan teater.",
+        "Pendataan atlet, pelaku seni, dan budayawan lokal."
+      ],
+      "jangka_menengah": [
+        "Harapan Jaya Cup untuk Futsal, Voli, dan Basket yang dirangkaikan dengan Festival Budaya Harapan Jaya dalam satu event tahunan.",
+        "Sekolah Bola dan E-Sport Academy dengan latihan rutin dan pelatih.",
+        "Sanggar dengan 50 anak didik dan kelas reguler mingguan.",
+        "Dokumentasi budaya melalui YouTube dan TikTok dengan serial Budaya Harapan Jaya.",
+        "Pameran UMKM Budaya seperti batik Betawi dan kuliner khas.",
+        "Kerjasama dengan KONI dan Dispora untuk pembinaan atlet dan liga antar RW berkelanjutan."
+      ],
+      "jangka_panjang": [
+        "Atlet Harapan Jaya menembus PORDA atau Pekan Olahraga Kota.",
+        "Sanggar tampil tingkat kota dan provinsi.",
+        "Lapangan dan Sport Center serta Gedung Seni Kelurahan melalui pengajuan ke Kelurahan dan CSR.",
+        "Target Tawuran Nol melalui mentoring pemuda rawan dan kegiatan positif.",
+        "Kurikulum sanggar terstandar dan pelatih bersertifikat."
+      ]
+    },
+    {
+      "kode": "BIDANG 7",
+      "judul": "PELAYANAN KESEHATAN & KESEJAHTERAAN MASYARAKAT",
+      "tugas": "Cek kesehatan gratis, posyandu, kesehatan mental, bantuan warga sakit dan duka, dan pendataan warga rentan.",
+      "koordinator": "Wakil Ketua 5",
+      "kpi": [
+        "Cek kesehatan 1 kali per bulan",
+        "50 lansia terdata dan terpantau"
+      ],
+      "mitra": "Puskesmas, PMI, Dinas Kesehatan, RS mitra, BPJS Kesehatan",
+      "jangka_pendek": [
+        "Cek tensi dan gula darah gratis keliling RW.",
+        "Donor darah bersama PMI setiap 3 bulan sekali.",
+        "Kunjungan lansia dan warga sakit dengan sembako dan pendampingan.",
+        "Pendataan warga rentan yang meliputi lansia, disabilitas, stunting, dan ibu hamil risiko."
+      ],
+      "jangka_menengah": [
+        "Posko Kesehatan Pemuda dengan jadwal piket dan kotak P3K.",
+        "Kerjasama Puskesmas dan BPJS Keliling untuk pendaftaran dan edukasi.",
+        "Konseling Kesehatan Mental Gratis bersama psikolog mitra secara offline dan online.",
+        "Kelas Parenting dan Gizi untuk ibu balita dalam rangka cegah stunting."
+      ],
+      "jangka_panjang": [
+        "Klinik Pemuda dan Ambulans Siaga Harapan Jaya.",
+        "Penurunan angka stunting di kelurahan.",
+        "Harapan Jaya sebagai Kelurahan Sehat percontohan.",
+        "Dana Sosial Warga berupa iuran sukarela untuk warga sakit dan duka yang dikelola transparan bersama Bendahara."
+      ]
+    },
+    {
+      "kode": "BIDANG 8",
+      "judul": "KOMUNIKASI, INFORMASI & HUBUNGAN ANTAR LEMBAGA",
+      "tugas": "Humas, media sosial, dokumentasi, proposal, dan relasi pemerintah dan perusahaan.",
+      "koordinator": "Wakil Ketua 3",
+      "kpi": [
+        "Posting 3 kali per minggu",
+        "10 MoU kemitraan"
+      ],
+      "mitra": "Kelurahan, Kecamatan, DPRD, Perusahaan, Kampus, Media lokal",
+      "jangka_pendek": [
+        "Pembuatan Instagram dan TikTok @karangtaruna.harapanjaya.",
+        "Rilis Struktur Organisasi resmi ke Kelurahan, Kecamatan, dan RW.",
+        "Peliputan seluruh kegiatan melalui foto, video, dan press release.",
+        "Template desain untuk proposal, surat, feed, dan laporan kegiatan."
+      ],
+      "jangka_menengah": [
+        "Media Center Karang Taruna dengan ruang, tim dokumentasi, dan jadwal piket.",
+        "MoU dengan 10 perusahaan, 5 kampus, dan 3 media lokal.",
+        "Podcast Harapan Jaya bersama pemuda, UMKM, dan tokoh.",
+        "Database kemitraan dan kalender kerjasama tahunan."
+      ],
+      "jangka_panjang": [
+        "Rujukan Karang Taruna se-Kota Bekasi untuk benchmarking dan studi banding.",
+        "Majalah atau Buletin triwulan dan Studio Mini untuk podcast dan konten.",
+        "Website resmi Karang Taruna Harapan Jaya."
+      ]
+    },
+    {
+      "kode": "BIDANG 9",
+      "judul": "PEMBERDAYAAN PEREMPUAN & ANAK",
+      "tugas": "Perlindungan perempuan dan anak, pelatihan keterampilan, parenting, dan pencegahan KDRT dan bullying.",
+      "koordinator": "Wakil Ketua 5",
+      "kpi": [
+        "50 perempuan mengikuti pelatihan",
+        "Nol bullying di sekolah binaan"
+      ],
+      "mitra": "PPA, P2TP2A, Dinas PPPA, Sekolah, LBH, Puskesmas",
+      "jangka_pendek": [
+        "Kelas Make Up, Masak, dan Jahit Gratis mingguan bergiliran RW.",
+        "Sosialisasi Anti Bullying di 5 sekolah SD dan SMP.",
+        "Sosialisasi Pencegahan KDRT dan Pelecehan Anak untuk orang tua dan guru."
+      ],
+      "jangka_menengah": [
+        "Srikandi Preneur: perempuan memiliki usaha melalui pelatihan, modal awal, dan pendampingan (sinergi dengan Bidang 2).",
+        "Rumah Aman Anak dan Perempuan sebagai ruang konsultasi dan pendampingan (sinergi dengan LBH dan PPA).",
+        "Kerjasama dengan PPA, P2TP2A, dan Dinas Pemberdayaan Perempuan.",
+        "Kelas Parenting tentang pola asuh positif dan gawai sehat untuk anak."
+      ],
+      "jangka_panjang": [
+        "100 perempuan mandiri secara ekonomi.",
+        "Harapan Jaya sebagai Kelurahan Ramah Perempuan dan Anak.",
+        "Satgas Anti Bullying dan Perlindungan Anak tingkat RW."
+      ]
+    },
+    {
+      "kode": "BIDANG 10",
+      "judul": "KETENAGAKERJAAN & RELASI INDUSTRI",
+      "tugas": "Pendataan pengangguran, penghubung HRD, pelatihan kerja, advokasi kuota lokal, dan advokasi PHK.",
+      "koordinator": "Wakil Ketua 2",
+      "kpi": [
+        "100 warga mendapatkan kerja atau magang",
+        "20 perusahaan mitra"
+      ],
+      "mitra": "Disnaker, Perusahaan kawasan Bekasi Utara, BLK, Kampus, HRD Forum",
+      "jangka_pendek": [
+        "Pendataan pengangguran per RW yang meliputi usia, pendidikan, skill, dan minat.",
+        "Job Fair Mini Harapan Jaya dengan 5 sampai 10 perusahaan.",
+        "Kelas CV, Interview, dan Etika Kerja 2 kali per bulan."
+      ],
+      "jangka_menengah": [
+        "MoU CSR dan Rekrutmen Lokal dengan 20 perusahaan dengan kuota warga Harapan Jaya.",
+        "Pelatihan Kerja berupa K3, Forklift, Barista, Las, Digital Marketing, dan Administrasi.",
+        "Pembukaan Bursa Kerja Kelurahan berupa papan info, grup WA loker, dan database.",
+        "Program Magang Pemuda 1 sampai 3 bulan di perusahaan mitra."
+      ],
+      "jangka_panjang": [
+        "Job Center Mandiri Harapan Jaya dengan ruang, petugas, dan sistem.",
+        "Pengangguran pemuda turun 50%.",
+        "Perusahaan melaporkan lowongan ke Karang Taruna terlebih dahulu melalui kesepakatan tertulis.",
+        "Dana pelatihan berkelanjutan dari CSR perusahaan."
+      ]
+    },
+    {
+      "kode": "BADAN OTONOM LBH",
+      "judul": "BIDANG HUKUM & ADVOKASI (INDEPENDEN)",
+      "tugas": "(1) Pelayanan hukum gratis, pendampingan warga, dan edukasi hukum. (2) Pendamping legal bagi Karang Taruna dalam sounding, audiensi, review draf surat/MoU, dan negosiasi ke seluruh stakeholder (Dinas, Perusahaan CSR/Rekrutmen, Kelurahan, Kecamatan, DPRD, Kampus) agar aman secara hukum.",
+      "koordinator": "Langsung di Bawah Ketua Umum (Independen)",
+      "kpi": [
+        "Konsultasi hukum warga 1 kali per minggu",
+        "20 kasus warga tertangani per tahun",
+        "100% draf MoU & audiensi stakeholder ter-review secara legal"
+      ],
+      "mitra": "Advokat / PERADI, LBH kota, Pengadilan, Polres, PPA, Kelurahan",
+      "jangka_pendek": [
+        "Posko Konsultasi Hukum Gratis setiap Sabtu di sekretariat atau balai warga.",
+        "Sosialisasi Bahaya Pinjol, Waris, KDRT, dan Sengketa Tanah.",
+        "Pembuatan format pengaduan dan alur pendampingan kasus.",
+        "Review draf surat dan MoU serta pendampingan legal dalam setiap sounding/audiensi organisasi."
+      ],
+      "jangka_menengah": [
+        "LBH resmi berbadan hukum melalui SK Kemenkumham atau Perkumpulan.",
+        "5 advokat mitra untuk pro bono dan pendampingan.",
+        "Pendampingan 20 kasus yang meliputi KDRT, waris, pinjol, sengketa warga, dan ketenagakerjaan.",
+        "Kelas Melek Hukum untuk pengurus dan RW."
+      ],
+      "jangka_panjang": [
+        "LBH menjadi rujukan se-Kecamatan Bekasi Utara.",
+        "Kantor LBH Mandiri dan layanan online.",
+        "Bantuan hukum gratis permanen untuk warga tidak mampu."
       ]
     }
   ],
   "sinergi": [
     {
-      "kolaborasi": "UMKM + Humas & Dokumentasi",
-      "kegiatan": "Publikasi katalog produk warga dan liputan bazaar kegiatan pemuda."
+      "kolaborasi": "Bidang 2 & Bidang 10 (Koord. Wakil Ketua 2)",
+      "kegiatan": "Job Fair dan Bazaar UMKM dalam satu rangkaian event terpadu."
     },
     {
-      "kolaborasi": "Lingkungan + Kaderisasi Unit RW",
-      "kegiatan": "Jumat Bersih terpadu, bank sampah lingkungan, dan kesiapsiagaan bencana."
+      "kolaborasi": "Bidang 3 & Bidang 8 (Koord. Wakil Ketua 3)",
+      "kegiatan": "Dokumentasi dan publikasi kegiatan inovasi lingkungan & mitigasi bencana menjadi konten media."
     },
     {
-      "kolaborasi": "LBH + Sosial & Pelayanan Warga",
-      "kegiatan": "Penyuluhan hukum masyarakat dan rujukan konsultasi warga."
+      "kolaborasi": "Bidang 5 & Bidang 4 (Koord. Wakil Ketua 4)",
+      "kegiatan": "Festival Toleransi Lintas Agama digabung dengan Dialog Publik Pendidikan & Politik Pemuda."
+    },
+    {
+      "kolaborasi": "Bidang 6 & Bidang 2 (Koord. Wakil Ketua 1 & 2)",
+      "kegiatan": "Event turnamen olahraga dan festival budaya menjadi panggung utama Bazaar UMKM warga."
+    },
+    {
+      "kolaborasi": "Bidang 7 & Bidang 9 (Koord. Wakil Ketua 5)",
+      "kegiatan": "Posyandu, Kelas Parenting & Gizi pencegahan stunting, serta Perlindungan Perempuan dan Anak."
+    },
+    {
+      "kolaborasi": "Bidang 1 & Bidang 6 (Koord. Wakil Ketua 1)",
+      "kegiatan": "Rekrutmen anggota dan kaderisasi pemuda melalui turnamen olahraga dan liga rutin antar RW."
+    },
+    {
+      "kolaborasi": "Semua Bidang & Badan Otonom LBH",
+      "kegiatan": "Setiap kegiatan yang bersentuhan dengan hukum, KDRT, atau pinjol wajib melibatkan LBH. Setiap audiensi/sounding ke dinas, perusahaan, atau lembaga yang menyangkut MoU dan kerjasama wajib didampingi LBH dari aspek legal."
     }
   ],
-  "dokumentasi": [
+  "berita": [
     {
-      "gambar": "https://images.unsplash.com/photo-1526676037777-05a232554f77?auto=format&fit=crop&w=600&q=80",
-      "caption": "Bazaar UMKM Digital"
+      "id": 1,
+      "banner_judul": "PELANTIKAN & RAKER PENGURUS 2026-2031",
+      "judul": "Rapat Kerja & Peluncuran 10 Bidang Strategis Karang Taruna Harapan Jaya",
+      "tanggal": "12 Desember 2026",
+      "bidang": "Bidang 1 - Organisasi & Kaderisasi",
+      "ringkasan": "Sebanyak 40 pengurus resmi menyusun peta jalan program kerja jangka pendek, menengah, dan panjang bersama Badan Otonom LBH.",
+      "isi_lengkap": "Karang Taruna Kelurahan Harapan Jaya resmi menetapkan 40 jajaran pengurus inti yang terbagi dalam 10 Bidang Strategis dan 1 Badan Otonom Lembaga Bantuan Hukum (LBH) untuk periode 2026–2031 dengan prinsip kerja nyata, transparan, dan solid.",
+      "gambar": "/static/logo.jpeg"
     },
     {
-      "gambar": "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=600&q=80",
-      "caption": "Bank Sampah Unit RW"
+      "id": 2,
+      "banner_judul": "POSKO KONSULTASI HUKUM GRATIS SETIAP SABTU",
+      "judul": "Badan Otonom LBH Buka Layanan Konsultasi Hukum Gratis untuk Warga",
+      "tanggal": "14 Desember 2026",
+      "bidang": "Badan Otonom LBH - Hukum & Advokasi",
+      "ringkasan": "Warga Kelurahan Harapan Jaya kini dapat berkonsultasi gratis terkait masalah pinjol, waris, KDRT, hingga ketenagakerjaan.",
+      "isi_lengkap": "Melalui Badan Otonom LBH yang dipimpin Advisor Mahfud Latuconsina, S.H bersama Koordinator Ari Wijaya dan M. Faqih Zuhdy, S.H, masyarakat Harapan Jaya mendapatkan layanan konsultasi dan edukasi hukum gratis setiap hari Sabtu di sekretariat.",
+      "gambar": "/static/logo.jpeg"
     },
     {
-      "gambar": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=600&q=80",
-      "caption": "Turnamen Futsal Antar RW"
-    }
-  ],
-  "poster_prioritas": {
-    "judul": "PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026",
-    "subjudul": "1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW & TURNAMEN FUTSAL ANTAR RW",
-    "keterangan": "Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 15 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara."
-  },
-  "prestasi_narasi": "Aktif menyelenggarakan turnamen olahraga antar-RW, bazar UMKM pemuda, gerakan Jumat Bersih & bank sampah, pelatihan keterampilan kerja, serta pendampingan konsultasi hukum gratis bagi warga kurang mampu di Kelurahan Harapan Jaya.",
-  "prestasi_list": [],
-  "posters": [
-    {
-      "id": 7,
-      "judul": "Poster Kegiatan Karang Taruna",
-      "gambar": "/static/uploads/poster_1797203651_poster2_harapanjaya.jpeg"
-    },
-    {
-      "id": 6,
-      "judul": "Selamat dan Sukses abang Mahfuz Rangga Jaya atas terpilihnya Ketua Karang Taruna Kec. Bekasi Ut",
-      "gambar": "/static/uploads/ig_C8Q_QOaSfOY_1797174805.jpg"
+      "id": 3,
+      "banner_judul": "BAZAAR UMKM DIGITAL & JOB FAIR MINI",
+      "judul": "Sinergi Bidang UMKM dan Ketenagakerjaan Dorong Kemandirian Pemuda",
+      "tanggal": "15 Desember 2026",
+      "bidang": "Bidang 2 & Bidang 10",
+      "ringkasan": "Pendataan pelaku UMKM per RW dan pelatihan persiapan kerja digelar untuk membuka peluang usaha dan penyerapan tenaga kerja lokal.",
+      "isi_lengkap": "Bidang 2 (UMKM & Ekonomi Kreatif) berkolaborasi dengan Bidang 10 (Ketenagakerjaan & Relasi Industri) mengadakan pelatihan foto produk, pembuatan katalog digital @umkm.harapanjaya, serta kelas CV dan interview bagi pemuda pencari kerja.",
+      "gambar": "/static/logo.jpeg"
     }
   ],
   "galeri": [
     {
-      "id": 6,
-      "gambar": "/static/uploads/ig_CvHQiCNS8_J_1797209717.jpg",
-      "caption": "[ Bekasi, 23 Juli 2023 ]\nㅤ\nTurnamen Futsal U-15 antar RW Se-Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi. Dihadiri langsung oleh Bapak Lurah Kelurahan Harapan Jaya (Bapak M. Soleh, S.T.), Pengurus Asosiasi Futsal Kota Bekasi, Perwakilan Pengurus Karang Taruna Kota Bekasi dan Perwakilan Pengurus Karang Taruna Kecamatan Bekasi Utara.\n\nTerimakasih kami ucapkan kepada semua Sponsorship yang terlibat dalam acara turnamen ini.\nㅤ\n#turnamenfutsal #futsalu15 #karangtarunaharapanjaya #karangtarunaharapanjayabisa\n#harapanjayabisa #karangtarunabekasiutara #karangtarunakotabekasi #karangtarunajawabarat #karangtarunaindonesia #Indonesia #salamkesetiakawanansosial #pemudaindonesia #pemudabekasi #katarharapanjayabersinergi #humaskotabekasi #humasjawabarat",
-      "tanggal": "14 Dec 2026",
-      "link": "https://www.instagram.com/p/CvHQiCNS8_J/?utm_source=ig_web_copy_link&cnvx=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA=="
+      "gambar": "https://www.instagram.com/p/CvUXhN9yjwL/media/?size=l",
+      "sumber": "instagram",
+      "kategori": "Dokumentasi Kegiatan",
+      "caption": ".",
+      "tanggal": "",
+      "ig_url": "https://www.instagram.com/p/CvUXhN9yjwL/?utm_source=ig_web_copy_link&fqnt=NTc4MTIwNjQ2YQ=="
     },
     {
-      "id": 5,
-      "gambar": "https://drive.google.com/thumbnail?id=1FfulyH7i1R8ioy-Ivmt_X8EZ-AYK-SG0&sz=w1600",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya",
-      "tanggal": "14 Dec 2026",
-      "link": ""
+      "gambar": "/static/logo.jpeg",
+      "caption": "Rapat Koordinasi Pengurus Karang Taruna Kelurahan Harapan Jaya Periode 2026–2031.",
+      "tanggal": "Desember 2026"
     },
     {
-      "id": 4,
-      "gambar": "https://drive.google.com/thumbnail?id=1euCZGVhMGCloCe71RpnBxvMSB42hoRYg&sz=w1600",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya",
-      "tanggal": "14 Dec 2026",
-      "link": ""
+      "gambar": "/static/logo.jpeg",
+      "caption": "Sinergi Pemuda & UMKM Lokal Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.",
+      "tanggal": "Desember 2026"
     },
     {
-      "id": 3,
-      "gambar": "https://drive.google.com/thumbnail?id=1X6h4GEHY9nB48kdQXD2YbfggZ7Q36ec_&sz=w1600",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya",
-      "tanggal": "14 Dec 2026",
-      "link": ""
+      "gambar": "/static/logo.jpeg",
+      "caption": "Aksi Jumat Bersih & Sosialisasi Pilah Sampah Warga RW Harapan Jaya.",
+      "tanggal": "Desember 2026"
+    }
+  ],
+  "dokumentasi": [
+    {
+      "gambar": "/static/logo.jpeg",
+      "caption": "Bazaar UMKM Digital Harapan Jaya"
     },
+    {
+      "gambar": "/static/logo.jpeg",
+      "caption": "Bank Sampah & Penghijauan Unit RW"
+    },
+    {
+      "gambar": "/static/logo.jpeg",
+      "caption": "Turnamen Olahraga & Festival Budaya Pemuda"
+    }
+  ],
+  "prestasi_narasi": "Karang Taruna Kelurahan Harapan Jaya terus berkomitmen mencetak prestasi kepemudaan di tingkat Kecamatan Bekasi Utara maupun Kota Bekasi dalam bidang kewirausahaan digital, olahraga, seni budaya, dan aksi sosial lingkungan.",
+  "prestasi_list": [
+    {
+      "judul": "Pelopor Posko Konsultasi Hukum Gratis Berbasis Kelurahan",
+      "tahun": "2026",
+      "keterangan": "Inisiasi Badan Otonom LBH Karang Taruna untuk pendampingan hukum gratis warga dan review legal kemitraan organisasi.",
+      "gambar": "/static/logo.jpeg"
+    },
+    {
+      "judul": "Digitalisasi Katalog UMKM & Bursa Kerja Pemuda",
+      "tahun": "2026",
+      "keterangan": "Integrasi pendataan UMKM warga per RW dan penghubung rekrutmen tenaga kerja lokal dengan perusahaan mitra.",
+      "gambar": "/static/logo.jpeg"
+    }
+  ],
+  "opini_list": [
     {
       "id": 2,
-      "gambar": "https://drive.google.com/thumbnail?id=10czyaxVn1FhW8M8vMUa8dA-hhGsEs3NG&sz=w1600",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya",
-      "tanggal": "14 Dec 2026",
-      "link": ""
+      "source_komplain_id": 2,
+      "kategori": "Opini Pemuda",
+      "judul": "laporan observasi lsp umy.pdf",
+      "penulis": ".",
+      "tanggal": "15 December 2026",
+      "ringkasan": ".",
+      "isi_lengkap": ".",
+      "gambar": "/static/logo.jpeg",
+      "file_lampiran": "/static/uploads/artikel/1797347562_laporan_observasi_lsp_umy.pdf",
+      "file_nama": "laporan observasi lsp umy.pdf"
     },
     {
       "id": 1,
-      "gambar": "https://drive.google.com/thumbnail?id=1Prk7TzI5Ou8tFY6fVZFCsHR0yc8I-3Ga&sz=w1600",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya",
-      "tanggal": "14 Dec 2026",
-      "link": ""
+      "kategori": "Opini Pemuda",
+      "judul": "Pemuda Melek Hukum & Mandiri Ekonomi: Fondasi Harapan Jaya 2026–2031",
+      "penulis": "Bidang Pendidikan, Politik & LBH",
+      "tanggal": "15 Desember 2026",
+      "ringkasan": "Gerakan pemuda kelurahan tidak cukup hanya mengadakan acara seremonial, tetapi harus hadir menjawab kebutuhan pekerjaan, UMKM, dan perlindungan hukum warga.",
+      "isi_lengkap": "Karang Taruna di era modern dituntut menjadi motor penggerak solusi nyata di tengah masyarakat.\nMelalui kolaborasi 10 bidang strategis dan Badan Otonom LBH, pemuda Kelurahan Harapan Jaya hadir mendampingi pelaku UMKM naik kelas secara digital, menjembatani pencari kerja lokal dengan industri, menjaga lingkungan dari banjir, sekaligus memberikan perlindungan hukum gratis bagi warga."
     }
   ],
-  "video_dokumentasi": {
-    "judul": "Profil & Dokumentasi Video Kegiatan Karang Taruna Harapan Jaya",
-    "tipe": "youtube",
-    "url": "https://www.youtube.com/embed/mTKN8SnEHj0"
-  }
+  "komplain_list": [
+    {
+      "id": 2,
+      "jenis_kiriman": "Komplain / Pengaduan",
+      "nama_pelapor": ".",
+      "kontak_pelapor": "",
+      "rw_wilayah": "",
+      "kategori_bidang": "Umum / Sekretariat",
+      "subjek": ".",
+      "isi_komplain": ".",
+      "file_url": "/static/uploads/artikel/1797347562_laporan_observasi_lsp_umy.pdf",
+      "file_nama": "laporan observasi lsp umy.pdf",
+      "tanggal": "15 December 2026 22:12",
+      "status": "Diterbitkan ke Opini"
+    },
+    {
+      "id": 1,
+      "jenis_kiriman": "Komplain / Pengaduan",
+      "nama_pelapor": "reksa",
+      "kontak_pelapor": "",
+      "rw_wilayah": "",
+      "kategori_bidang": "Umum / Sekretariat",
+      "subjek": "laporan",
+      "isi_komplain": ".",
+      "file_url": "/static/uploads/artikel/1797347502_kelompok_7_kewarganegaraan.docx",
+      "file_nama": "kelompok 7 kewarganegaraan.docx",
+      "tanggal": "15 December 2026 22:11",
+      "status": "Baru"
+    }
+  ]
 }
