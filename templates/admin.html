@@ -500,6 +500,50 @@
         <!-- 7. KELOLA PROGRAM KERJA -->
         <div class="card">
             <h2>7. Kelola Program Kerja Bidang</h2>
+
+            <form action="/admin/tambah-proker" method="post" style="margin-bottom: 22px; background: #f9fafb; padding: 18px; border: 1px solid #e5e7eb; border-radius: 6px;">
+                <h3 style="font-size: 1rem; color: #1f2937; margin-bottom: 12px;">+ Tambah Bidang Program Kerja Baru</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Kode Bidang</label>
+                        <input type="text" name="kode" placeholder="Contoh: BIDANG 3" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Bidang</label>
+                        <input type="text" name="judul" placeholder="Contoh: INOVASI LINGKUNGAN & MITIGASI BENCANA" required>
+                    </div>
+                    <div class="form-group full">
+                        <label>Tugas Pokok</label>
+                        <input type="text" name="tugas" placeholder="Menjaga kelestarian lingkungan dan kesiapsiagaan bencana wilayah..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>Koordinator</label>
+                        <input type="text" name="koordinator" placeholder="Contoh: Fredik Tony (Koord. Waket 3)" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Target KPI (pisahkan dengan koma)</label>
+                        <input type="text" name="kpi" placeholder="Bank sampah aktif di 10 RW, 2x simulasi tanggap darurat">
+                    </div>
+                    <div class="form-group full">
+                        <label>Mitra Strategis</label>
+                        <input type="text" name="mitra" placeholder="DLH Kota Bekasi, BPBD, Kader Posyandu & Pengurus RW">
+                    </div>
+                    <div class="form-group full">
+                        <label>Program Jangka Pendek 0–3 Bulan (1 baris = 1 program)</label>
+                        <textarea name="jangka_pendek" placeholder="Pembentukan tim relawan siaga bencana&#10;Pemetaan titik rawan banjir"></textarea>
+                    </div>
+                    <div class="form-group full">
+                        <label>Program Jangka Menengah 4–12 Bulan (1 baris = 1 program)</label>
+                        <textarea name="jangka_menengah" placeholder="Peluncuran Bank Sampah Unit RW&#10;Penghijauan taman warga"></textarea>
+                    </div>
+                    <div class="form-group full">
+                        <label>Program Jangka Panjang 2027–2031 (1 baris = 1 program)</label>
+                        <textarea name="jangka_panjang" placeholder="Terwujudnya Kelurahan Harapan Jaya Mandiri Sampah"></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-green">+ Tambah Bidang Baru</button>
+            </form>
+
             {% for item in data.program_kerja %}
             <details class="proker-edit">
                 <summary>{{ loop.index }}. {{ item.kode }} : {{ item.judul }}</summary>
