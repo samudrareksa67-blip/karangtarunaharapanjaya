@@ -187,8 +187,9 @@
       "ig_url": "https://www.instagram.com/p/CZSBZdqBUyP/"
     },
     {
-      "gambar": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=600&q=80",
-      "caption": "Turnamen Futsal Antar RW"
+      "gambar": "/static/logo.jpeg",
+      "caption": "Turnamen Futsal Antar RW",
+      "ig_url": "https://www.instagram.com/p/CZR3lpQhzpW/"
     }
   ],
   "poster_prioritas": {
