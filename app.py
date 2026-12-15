@@ -122,6 +122,9 @@ def clean_instagram_url(url):
 
 
 def process_media_input(sumber_tipe, file_obj, url_str, prefix="media"):
+    """
+    Mengembalikan tuple: (gambar_url_atau_path, ig_url_atau_kosong)
+    """
     sumber_tipe = (sumber_tipe or "file").strip()
     url_str = (url_str or "").strip()
 
@@ -192,33 +195,6 @@ def berita_detail(berita_id):
     return render_template("index.html", halaman="berita_detail", data=data, berita=berita)
 
 
-@app.route("/opini")
-def opini():
-    data = load_data()
-    kategori_filter = request.args.get("kategori", "").strip()
-    semua_opini = data.get("opini_list", [])
-    if kategori_filter:
-        daftar_opini = [o for o in semua_opini if o.get("kategori", "").lower() == kategori_filter.lower()]
-    else:
-        daftar_opini = semua_opini
-    return render_template(
-        "index.html",
-        halaman="opini",
-        data=data,
-        daftar_opini=daftar_opini,
-        kategori_filter=kategori_filter
-    )
-
-
-@app.route("/opini/<int:opini_id>")
-def opini_detail(opini_id):
-    data = load_data()
-    item = next((o for o in data.get("opini_list", []) if o.get("id") == opini_id), None)
-    if not item:
-        return redirect(url_for("opini"))
-    return render_template("index.html", halaman="opini_detail", data=data, opini=item)
-
-
 @app.route("/program-kerja")
 def program_kerja():
     data = load_data()
@@ -232,7 +208,6 @@ def program_kerja():
             {"judul": "Hasil Program dan Kegiatan (LKPJ & Sinergi Bidang)", "url": "/program-kerja/lkpj-sinergi", "teks": "lkpj hasil sinergi kolaborasi bidang"},
             {"judul": "Rencana Kegiatan Strategis Tahun 2027–2031", "url": "/program-kerja/rencana-2027-2031", "teks": "rencana strategis jangka panjang 2027 2031"},
             {"judul": "Poster Program Prioritas TA 2026", "url": "/program-kerja/poster-prioritas", "teks": "poster program prioritas bazaar umkm bank sampah futsal"},
-            {"judul": "Opini Pemuda & News Update", "url": "/opini", "teks": "opini pemuda artikel news update berita tulisan kader"},
             {"judul": "Struktur Organisasi Karang Taruna Harapan Jaya", "url": "/profil/struktur", "teks": "struktur organisasi ketua wakil sekretaris bendahara lbh bidang mpkt"},
             {"judul": "Visi & Misi Kepengurusan 2026–2031", "url": "/profil/visi-misi", "teks": "visi misi tujuan organisasi"},
             {"judul": "Tugas dan Fungsi Karang Taruna", "url": "/profil/tugas-fungsi", "teks": "tugas pokok fungsi kesejahteraan sosial"},
@@ -258,14 +233,6 @@ def program_kerja():
                 hasil_cari.append({
                     "judul": f"Berita: {b.get('judul')}",
                     "url": f"/berita/{b.get('id')}"
-                })
-
-        for op in data.get("opini_list", []):
-            gabungan_op = f"{op.get('judul','')} {op.get('penulis','')} {op.get('ringkasan','')} {op.get('isi_lengkap','')}".lower()
-            if ql in gabungan_op:
-                hasil_cari.append({
-                    "judul": f"{op.get('kategori', 'Opini')}: {op.get('judul')}",
-                    "url": f"/opini/{op.get('id')}"
                 })
 
     return render_template("index.html", halaman="proker", data=data, q=q, hasil_cari=hasil_cari)
@@ -539,7 +506,7 @@ def admin_update_pengurus():
 
     pengurus = data.setdefault("pengurus", {})
     fields = [
-        "ketua", "waketum", "advisor_lbh", "direktur_lbh", "koordinator_lbh2",
+        "ketua", "waketum", "direktur_lbh", "anggota_lbh",
         "sekretaris1", "sekretaris2", "bendahara",
         "waketum1", "waketum2", "waketum3", "waketum4", "waketum5",
         "bidang1", "bidang2", "bidang3", "bidang4", "bidang5",
@@ -601,56 +568,6 @@ def admin_hapus_berita(berita_id):
     data["berita"] = [b for b in data.get("berita", []) if b.get("id") != berita_id]
     save_data(data, f"Hapus berita ID {berita_id}")
     flash("Berita berhasil dihapus.", "success")
-    return redirect(url_for("admin_dashboard"))
-
-
-@app.route("/admin/tambah-opini", methods=["POST"])
-@login_required
-def admin_tambah_opini():
-    data = load_data()
-    kategori = request.form.get("kategori", "Opini Pemuda").strip()
-    penulis = request.form.get("penulis", "").strip() or "Kader Karang Taruna"
-    judul = request.form.get("judul", "").strip()
-    tanggal = request.form.get("tanggal", "").strip() or datetime.now().strftime("%d %B %Y")
-    ringkasan = request.form.get("ringkasan", "").strip()
-    isi_lengkap = request.form.get("isi_lengkap", "").strip()
-
-    sumber_tipe = request.form.get("sumber_tipe", "file")
-    gambar_file = request.files.get("gambar_file")
-    gambar_url = request.form.get("gambar_url", "")
-
-    gambar_final, ig_url = process_media_input(sumber_tipe, gambar_file, gambar_url, prefix="opini")
-    if not gambar_final:
-        gambar_final = "/static/logo.jpeg"
-
-    opini_list = data.setdefault("opini_list", [])
-    new_id = max([o.get("id", 0) for o in opini_list], default=0) + 1
-    entry = {
-        "id": new_id,
-        "kategori": kategori,
-        "penulis": penulis,
-        "judul": judul,
-        "tanggal": tanggal,
-        "gambar": gambar_final,
-        "ringkasan": ringkasan,
-        "isi_lengkap": isi_lengkap
-    }
-    if ig_url:
-        entry["ig_url"] = ig_url
-    opini_list.insert(0, entry)
-
-    save_data(data, f"Tambah {kategori}: {judul}")
-    flash(f"Tulisan {kategori} baru berhasil diterbitkan.", "success")
-    return redirect(url_for("admin_dashboard"))
-
-
-@app.route("/admin/hapus-opini/<int:opini_id>", methods=["POST"])
-@login_required
-def admin_hapus_opini(opini_id):
-    data = load_data()
-    data["opini_list"] = [o for o in data.get("opini_list", []) if o.get("id") != opini_id]
-    save_data(data, f"Hapus opini ID {opini_id}")
-    flash("Artikel opini / news update berhasil dihapus.", "success")
     return redirect(url_for("admin_dashboard"))
 
 
