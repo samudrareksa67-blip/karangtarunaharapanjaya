@@ -182,8 +182,9 @@
       "caption": "Bazaar UMKM Digital"
     },
     {
-      "gambar": "https://images.unsplash.com/photo-1593113598332-cd288d649433?auto=format&fit=crop&w=600&q=80",
-      "caption": "Bank Sampah Unit RW"
+      "gambar": "/static/logo.jpeg",
+      "caption": "Bank Sampah Unit RW",
+      "ig_url": "https://www.instagram.com/p/CZSBZdqBUyP/"
     },
     {
       "gambar": "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=600&q=80",
