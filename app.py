@@ -179,12 +179,24 @@ def login_required(f):
     return decorated
 
 
-def ambil_data_instagram(ig_url: str):
-    match = re.search(r"instagram\.com/(?:p|reel|tv)/([A-Za-z0-9_-]+)", ig_url)
+def bersihkan_url_instagram(ig_url: str) -> str:
+    """Mengambil URL bersih Instagram (p, reel, atau tv) tanpa parameter tracking."""
+    match = re.search(r"instagram\.com/(p|reel|tv)/([A-Za-z0-9_-]+)", ig_url)
     if not match:
         raise ValueError("Format link Instagram tidak valid. Contoh: https://www.instagram.com/p/C8Q_QOaSfOY/")
+    tipe, shortcode = match.group(1), match.group(2)
+    return f"https://www.instagram.com/{tipe}/{shortcode}/"
 
-    shortcode = match.group(1)
+
+def ambil_data_instagram(ig_url: str):
+    """
+    Mendukung postingan 1 foto maupun banyak foto (carousel).
+    Jika server Vercel diblokir Instagram, otomatis fallback menggunakan Embed Resmi Instagram
+    sehingga seluruh slide carousel tetap tampil interaktif di browser pengunjung.
+    """
+    clean_url = bersihkan_url_instagram(ig_url)
+    shortcode = re.search(r"instagram\.com/(?:p|reel|tv)/([A-Za-z0-9_-]+)", clean_url).group(1)
+
     headers_browser = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
@@ -197,7 +209,7 @@ def ambil_data_instagram(ig_url: str):
     try:
         embed_url = f"https://www.instagram.com/p/{shortcode}/embed/captioned/"
         req = urllib.request.Request(embed_url, headers=headers_browser)
-        with urllib.request.urlopen(req, timeout=15) as resp:
+        with urllib.request.urlopen(req, timeout=10) as resp:
             embed_html = resp.read().decode("utf-8", errors="ignore")
 
         for pattern in [
@@ -221,38 +233,19 @@ def ambil_data_instagram(ig_url: str):
     except Exception:
         pass
 
-    if not img_url:
+    saved_path = ""
+    if img_url:
         try:
-            main_url = f"https://www.instagram.com/p/{shortcode}/"
-            req2 = urllib.request.Request(main_url, headers=headers_browser)
-            with urllib.request.urlopen(req2, timeout=15) as resp2:
-                main_html = resp2.read().decode("utf-8", errors="ignore")
-
-            m_img = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', main_html, re.I)
-            if m_img:
-                img_url = html.unescape(m_img.group(1))
-
-            if not caption:
-                m_desc = re.search(r'<meta[^>]+property=["\']og:description["\'][^>]+content=["\']([^"\']+)["\']', main_html, re.I)
-                if m_desc:
-                    og_desc = html.unescape(m_desc.group(1))
-                    cap_m = re.search(r':\s*["“](.*)["”]\s*$', og_desc, re.S)
-                    caption = cap_m.group(1).strip() if cap_m else og_desc.strip()
+            filename = f"ig_{shortcode}_{int(time.time())}.jpg"
+            img_req = urllib.request.Request(img_url, headers={"User-Agent": "Mozilla/5.0"})
+            with urllib.request.urlopen(img_req, timeout=10) as img_resp:
+                img_bytes = img_resp.read()
+            saved_path = simpan_media_upload(filename, img_bytes)
         except Exception:
-            pass
-
-    if not img_url:
-        raise ValueError("Instagram memblokir pengambilan otomatis dari server ini. Silakan pilih opsi Upload File atau Link Google Drive / URL Gambar Langsung.")
-
-    filename = f"ig_{shortcode}_{int(time.time())}.jpg"
-    img_req = urllib.request.Request(img_url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(img_req, timeout=15) as img_resp:
-        img_bytes = img_resp.read()
-
-    saved_path = simpan_media_upload(filename, img_bytes)
+            saved_path = ""
 
     baris_bersih = [b.strip() for b in caption.splitlines() if b.strip() and not b.strip().startswith("#")]
-    judul_otomatis = baris_bersih[0][:95] if baris_bersih else f"Kegiatan Karang Taruna ({shortcode})"
+    judul_otomatis = baris_bersih[0][:95] if baris_bersih else f"Postingan Instagram ({shortcode})"
 
     teks_tanpa_tag = re.sub(r"#\S+", "", caption).strip()
     ringkasan_otomatis = (teks_tanpa_tag[:155] + "...") if len(teks_tanpa_tag) > 155 else teks_tanpa_tag
@@ -261,13 +254,18 @@ def ambil_data_instagram(ig_url: str):
         "banner_judul": judul_otomatis.upper(),
         "judul": judul_otomatis,
         "tanggal": time.strftime("%d %B %Y"),
-        "gambar": saved_path,
-        "ringkasan": ringkasan_otomatis or judul_otomatis,
-        "isi_lengkap": caption or judul_otomatis,
+        "gambar": saved_path or "/static/logo.jpeg",
+        "ig_url": clean_url,
+        "ig_embed": True,
+        "ringkasan": ringkasan_otomatis or f"Dokumentasi kegiatan Karang Taruna Harapan Jaya ({clean_url})",
+        "isi_lengkap": caption or f"Lihat dokumentasi selengkapnya pada postingan Instagram: {clean_url}",
     }
 
 
 def proses_sumber_gambar(sumber_tipe: str, file_upload, raw_url: str, prefix: str = "img"):
+    """
+    Mengembalikan tuple: (gambar_path, judul_otomatis, caption_otomatis, ig_embed_url)
+    """
     raw_url = (raw_url or "").strip()
 
     if sumber_tipe == "file":
@@ -275,28 +273,28 @@ def proses_sumber_gambar(sumber_tipe: str, file_upload, raw_url: str, prefix: st
             raise ValueError("Pilih file gambar berformat JPG, PNG, atau WEBP terlebih dahulu.")
         filename = f"{prefix}_{int(time.time())}_{secure_filename(file_upload.filename)}"
         saved_path = simpan_media_upload(filename, file_upload.read())
-        return saved_path, "", ""
+        return saved_path, "", "", ""
 
     if sumber_tipe == "instagram":
         if not raw_url or "instagram.com/" not in raw_url:
             raise ValueError("Masukkan link postingan Instagram yang valid (contoh: https://www.instagram.com/p/C8Q_QOaSfOY/).")
         hasil_ig = ambil_data_instagram(raw_url)
-        return hasil_ig["gambar"], hasil_ig["judul"], hasil_ig["isi_lengkap"]
+        return hasil_ig["gambar"], hasil_ig["judul"], hasil_ig["isi_lengkap"], hasil_ig["ig_url"]
 
     if sumber_tipe == "gdrive":
         match_gd = re.search(r"(?:/d/|id=)([A-Za-z0-9_-]{15,})", raw_url)
         if not match_gd:
             raise ValueError("Format link Google Drive tidak valid. Pastikan memakai link berbagi file (https://drive.google.com/file/d/.../view).")
         file_id = match_gd.group(1)
-        return f"https://drive.google.com/thumbnail?id={file_id}&sz=w1600", "", ""
+        return f"https://drive.google.com/thumbnail?id={file_id}&sz=w1600", "", "", ""
 
     if sumber_tipe == "url":
         if not raw_url.startswith(("http://", "https://", "/static/")):
             raise ValueError("Masukkan URL gambar yang diawali http:// atau https://.")
         if "instagram.com/" in raw_url:
             hasil_ig = ambil_data_instagram(raw_url)
-            return hasil_ig["gambar"], hasil_ig["judul"], hasil_ig["isi_lengkap"]
-        return normalisasi_url_gambar(raw_url), "", ""
+            return hasil_ig["gambar"], hasil_ig["judul"], hasil_ig["isi_lengkap"], hasil_ig["ig_url"]
+        return normalisasi_url_gambar(raw_url), "", "", ""
 
     raise ValueError("Pilih salah satu opsi sumber gambar.")
 
@@ -636,11 +634,13 @@ def admin_update_prioritas():
             url_input = request.form.get(f"foto_url_{i}", "").strip()
 
             if sumber_tipe == "file" and file_upload and file_upload.filename:
-                gambar_baru, _, _ = proses_sumber_gambar("file", file_upload, "", prefix=f"prioritas_{i+1}")
+                gambar_baru, _, _, ig_embed_url = proses_sumber_gambar("file", file_upload, "", prefix=f"prioritas_{i+1}")
                 dok[i]["gambar"] = gambar_baru
+                dok[i]["ig_url"] = ig_embed_url
             elif sumber_tipe != "file" and url_input:
-                gambar_baru, _, _ = proses_sumber_gambar(sumber_tipe, None, url_input, prefix=f"prioritas_{i+1}")
+                gambar_baru, _, _, ig_embed_url = proses_sumber_gambar(sumber_tipe, None, url_input, prefix=f"prioritas_{i+1}")
                 dok[i]["gambar"] = gambar_baru
+                dok[i]["ig_url"] = ig_embed_url
 
         save_data(data, "Update poster program prioritas")
         flash("Poster Program Prioritas berhasil diperbarui!", "success")
@@ -674,7 +674,7 @@ def admin_tambah_prestasi():
         gambar_url = request.form.get("gambar_url", "").strip()
         file = request.files.get("gambar_file")
 
-        hasil_gambar, judul_otomatis, caption_otomatis = proses_sumber_gambar(
+        hasil_gambar, judul_otomatis, caption_otomatis, ig_embed_url = proses_sumber_gambar(
             sumber_tipe, file, gambar_url, prefix="prestasi"
         )
 
@@ -691,6 +691,7 @@ def admin_tambah_prestasi():
             "keterangan": keterangan,
             "tahun": tahun or time.strftime("%Y"),
             "gambar": hasil_gambar,
+            "ig_url": ig_embed_url,
         })
         save_data(data, f"Tambah prestasi: {judul[:40]}")
         flash("Item Prestasi baru berhasil ditambahkan!", "success")
@@ -736,7 +737,7 @@ def admin_import_ig():
             "gambar": hasil["gambar"],
             "ringkasan": hasil["ringkasan"],
             "isi_lengkap": hasil["isi_lengkap"],
-            "ig_url": ig_url,
+            "ig_url": hasil["ig_url"],
         })
         save_data(data, f"Import berita IG: {hasil['judul'][:40]}")
         flash("Berita dari Instagram berhasil diambil dan diterbitkan!", "success")
@@ -756,26 +757,36 @@ def admin_tambah_berita():
         file = request.files.get("gambar_file")
 
         hasil_gambar = ""
+        ig_embed_url = ""
+        judul_otomatis = ""
+        caption_otomatis = ""
         if sumber_tipe == "file":
             if file and file.filename:
-                hasil_gambar, _, _ = proses_sumber_gambar("file", file, "", prefix="berita")
+                hasil_gambar, _, _, _ = proses_sumber_gambar("file", file, "", prefix="berita")
         elif gambar_url:
-            hasil_gambar, _, _ = proses_sumber_gambar(sumber_tipe, None, gambar_url, prefix="berita")
+            hasil_gambar, judul_otomatis, caption_otomatis, ig_embed_url = proses_sumber_gambar(
+                sumber_tipe, None, gambar_url, prefix="berita"
+            )
 
         if not hasil_gambar:
             hasil_gambar = "https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=800&q=80"
 
         new_id = max([b["id"] for b in data["berita"]], default=0) + 1
-        judul = request.form.get("judul", "")
+        judul = request.form.get("judul", "").strip() or judul_otomatis or "Kegiatan Karang Taruna"
+        banner_judul = request.form.get("banner_judul", "").strip() or judul
+        ringkasan = request.form.get("ringkasan", "").strip() or caption_otomatis[:155] or judul
+        isi_lengkap = request.form.get("isi_lengkap", "").strip() or caption_otomatis or ringkasan
+
         data["berita"].insert(0, {
             "id": new_id,
-            "banner_judul": request.form.get("banner_judul", "").upper(),
+            "banner_judul": banner_judul.upper(),
             "judul": judul,
-            "tanggal": request.form.get("tanggal", ""),
-            "bidang": request.form.get("bidang", ""),
+            "tanggal": request.form.get("tanggal", "") or time.strftime("%d %B %Y"),
+            "bidang": request.form.get("bidang", "") or "Kegiatan Pemuda",
             "gambar": hasil_gambar,
-            "ringkasan": request.form.get("ringkasan", ""),
-            "isi_lengkap": request.form.get("isi_lengkap", ""),
+            "ig_url": ig_embed_url,
+            "ringkasan": ringkasan,
+            "isi_lengkap": isi_lengkap,
         })
         save_data(data, f"Tambah berita: {judul[:40]}")
         flash("Berita baru berhasil diterbitkan!", "success")
@@ -880,7 +891,9 @@ def admin_tambah_poster():
         gambar_url = request.form.get("gambar_url", "").strip()
         file = request.files.get("gambar_file")
 
-        hasil_gambar, judul_otomatis, _ = proses_sumber_gambar(sumber_tipe, file, gambar_url, prefix="poster")
+        hasil_gambar, judul_otomatis, _, ig_embed_url = proses_sumber_gambar(
+            sumber_tipe, file, gambar_url, prefix="poster"
+        )
 
         if not judul:
             judul = judul_otomatis or "Poster Kegiatan Karang Taruna"
@@ -891,6 +904,7 @@ def admin_tambah_poster():
             "id": new_id,
             "judul": judul,
             "gambar": hasil_gambar,
+            "ig_url": ig_embed_url,
         })
         save_data(data, f"Tambah poster: {judul[:40]}")
         flash("Poster baru berhasil ditambahkan ke slider Beranda!", "success")
@@ -922,7 +936,9 @@ def admin_tambah_galeri():
         gambar_url = request.form.get("gambar_url", "").strip()
         file = request.files.get("gambar_file")
 
-        hasil_gambar, judul_otomatis, caption_otomatis = proses_sumber_gambar(sumber_tipe, file, gambar_url, prefix="galeri")
+        hasil_gambar, judul_otomatis, caption_otomatis, ig_embed_url = proses_sumber_gambar(
+            sumber_tipe, file, gambar_url, prefix="galeri"
+        )
 
         if not caption:
             caption = caption_otomatis or judul_otomatis or "Dokumentasi Kegiatan Karang Taruna Harapan Jaya #karangtaruna #harapanjaya"
@@ -934,7 +950,8 @@ def admin_tambah_galeri():
             "gambar": hasil_gambar,
             "caption": caption,
             "tanggal": time.strftime("%d %b %Y"),
-            "link": gambar_url if sumber_tipe == "instagram" else "",
+            "link": ig_embed_url or (gambar_url if sumber_tipe == "instagram" else ""),
+            "ig_url": ig_embed_url,
         })
         save_data(data, f"Tambah galeri ID {new_id}")
         flash("Foto baru berhasil ditambahkan ke halaman Galeri!", "success")
