@@ -104,20 +104,27 @@
             max-width: 540px !important;
             min-width: 280px !important;
         }
+
+        /* EMBED INSTAGRAM DI GALERI (KOTAK PERSEGI 1:1 SAMA DENGAN FOTO LAIN) */
         .ig-galeri-embed-card {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            width: 100%;
             background: #ffffff;
             border: 1px solid #e5e7eb;
-            border-radius: 6px;
             overflow: hidden;
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
         }
+        .ig-galeri-embed-card iframe.instagram-media,
         .ig-galeri-embed-card blockquote.instagram-media {
+            position: absolute !important;
+            top: -54px !important;
+            left: 0 !important;
             margin: 0 !important;
             width: 100% !important;
             min-width: 100% !important;
             max-width: 100% !important;
+            border: none !important;
+            box-shadow: none !important;
         }
 
         .welcome-heading { text-align: center; font-size: 2rem; font-weight: 900; color: #1f2937; text-transform: uppercase; letter-spacing: 1.5px; margin: 34px 0 26px 0; }
@@ -586,7 +593,7 @@
             {% for g in data.galeri %}
             {% if g.get('ig_url') or (g.get('link') and 'instagram.com/' in g.get('link')) %}
             <div class="ig-galeri-embed-card">
-                <blockquote class="instagram-media" data-instgrm-captioned data-instgrm-permalink="{{ g.get('ig_url') or g.get('link') }}" data-instgrm-version="14"></blockquote>
+                <blockquote class="instagram-media" data-instgrm-permalink="{{ g.get('ig_url') or g.get('link') }}" data-instgrm-version="14"></blockquote>
             </div>
             {% else %}
             <a href="{{ g.link if g.link else 'https://instagram.com/' + data.kontak.instagram }}" target="_blank" class="ig-post-card">
