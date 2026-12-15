@@ -37,7 +37,9 @@
         input:focus, select:focus, textarea:focus { outline: none; border-color: #b52b22; }
         textarea { min-height: 90px; resize: vertical; }
 
-        .source-radio-group { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .source-radio-group {
+            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+        }
         .source-radio-pill {
             display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px;
             border: 1.5px solid #d1d5db; border-radius: 6px; background: #f9fafb;
@@ -50,7 +52,9 @@
             border-color: #b52b22; background-color: #fef2f2; color: #b52b22;
             box-shadow: 0 1px 4px rgba(181, 43, 34, 0.15);
         }
-        .source-hint { font-size: 0.78rem; color: #6b7280; margin-top: 5px; line-height: 1.4; }
+        .source-hint {
+            font-size: 0.78rem; color: #6b7280; margin-top: 5px; line-height: 1.4;
+        }
 
         .btn { display: inline-block; padding: 10px 20px; border: none; border-radius: 4px; font-weight: 700; cursor: pointer; font-size: 0.9rem; color: #fff; }
         .btn-red { background-color: #b52b22; }
@@ -118,7 +122,7 @@
                     </div>
                     <div class="form-group full" id="ytUrlBox">
                         <label>Link YouTube (watch, youtu.be, shorts, atau embed)</label>
-                        <input type="text" name="youtube_url" value="{{ data.video_dokumentasi.url if data.video_dokumentasi.tipe == 'youtube' else '' }}" placeholder="https://www.youtube.com/watch?v=...">
+                        <input type="text" name="youtube_url" value="{{ data.video_dokumentasi.url if data.video_dokumentasi.tipe == 'youtube' else '' }}" placeholder="[https://www.youtube.com/watch?v=](https://www.youtube.com/watch?v=)...">
                     </div>
                     <div class="form-group full" id="vidFileBox" style="display:none;">
                         <label>Pilih File Video (MP4 / WEBM / MOV)</label>
@@ -330,17 +334,13 @@
                         <label>Wakil Ketua Umum</label>
                         <input type="text" name="waketum" value="{{ data.pengurus.get('waketum', 'Aji Sumantri') }}">
                     </div>
-                    <div class="form-group full">
-                        <label>Advisor LBH (Hukum &amp; Advokasi)</label>
-                        <input type="text" name="advisor_lbh" value="{{ data.pengurus.get('advisor_lbh', 'Mahfud Latuconsina, S.H') }}">
+                    <div class="form-group">
+                        <label>Koordinator LBH (Hukum &amp; Advokasi)</label>
+                        <input type="text" name="direktur_lbh" value="{{ data.pengurus.direktur_lbh }}">
                     </div>
                     <div class="form-group">
-                        <label>Koordinator LBH 1</label>
-                        <input type="text" name="direktur_lbh" value="{{ data.pengurus.get('direktur_lbh', 'Ari Wijaya') }}">
-                    </div>
-                    <div class="form-group">
-                        <label>Koordinator LBH 2</label>
-                        <input type="text" name="koordinator_lbh2" value="{{ data.pengurus.get('koordinator_lbh2', data.pengurus.get('anggota_lbh', 'M. Faqih Zuhdy, S.H')) }}">
+                        <label>Anggota LBH</label>
+                        <input type="text" name="anggota_lbh" value="{{ data.pengurus.get('anggota_lbh', 'Faqih') }}">
                     </div>
                     <div class="form-group">
                         <label>Sekretaris 1 (Surat, Proposal, MoU, Legalitas)</label>
@@ -849,13 +849,13 @@
                 if (fileInput) fileInput.value = '';
 
                 if (radioEl.value === 'gdrive') {
-                    urlInput.placeholder = 'https://drive.google.com/file/d/.../view';
+                    urlInput.placeholder = '[https://drive.google.com/file/d/.../view](https://drive.google.com/file/d/.../view)';
                     hintText.textContent = 'Pastikan akses file Google Drive sudah diatur ke "Siapa saja yang memiliki link" (Anyone with the link).';
                 } else if (radioEl.value === 'instagram') {
-                    urlInput.placeholder = 'https://www.instagram.com/p/C8Q_QOaSfOY/';
+                    urlInput.placeholder = '[https://www.instagram.com/p/C8Q_QOaSfOY/](https://www.instagram.com/p/C8Q_QOaSfOY/)';
                     hintText.textContent = 'Mendukung postingan 1 foto maupun banyak foto (carousel/slide) langsung dari Instagram tanpa terblokir server.';
                 } else {
-                    urlInput.placeholder = 'https://contoh.com/gambar.jpg';
+                    urlInput.placeholder = '[https://contoh.com/gambar.jpg](https://contoh.com/gambar.jpg)';
                     hintText.textContent = 'Masukkan tautan langsung gambar yang berakhiran .jpg, .png, atau .webp.';
                 }
             }
