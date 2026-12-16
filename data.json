@@ -579,20 +579,6 @@
       "file_nama": "Laporan Pengamatan Dormitory UMY.pdf",
       "tanggal": "16 December 2026 09:05",
       "status": "Baru"
-    },
-    {
-      "id": 1,
-      "jenis_kiriman": "Komplain / Pengaduan",
-      "nama_pelapor": ".",
-      "kontak_pelapor": "",
-      "rw_wilayah": "",
-      "kategori_bidang": "Umum / Sekretariat",
-      "subjek": ".",
-      "isi_komplain": "l",
-      "file_url": "/static/uploads/artikel/1797398480_Soal_getaran_kontinyu.pdf",
-      "file_nama": "Soal getaran kontinyu.pdf",
-      "tanggal": "16 December 2026 05:21",
-      "status": "Diterbitkan ke Opini"
     }
   ]
 }
