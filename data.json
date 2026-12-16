@@ -567,6 +567,20 @@
   ],
   "komplain_list": [
     {
+      "id": 2,
+      "jenis_kiriman": "Kirim / Upload Artikel",
+      "nama_pelapor": ".",
+      "kontak_pelapor": "",
+      "rw_wilayah": "",
+      "kategori_bidang": "Umum / Sekretariat",
+      "subjek": ".",
+      "isi_komplain": "m,",
+      "file_url": "/static/uploads/artikel/1797411918_Laporan_Pengamatan_Dormitory_UMY.pdf",
+      "file_nama": "Laporan Pengamatan Dormitory UMY.pdf",
+      "tanggal": "16 December 2026 09:05",
+      "status": "Baru"
+    },
+    {
       "id": 1,
       "jenis_kiriman": "Komplain / Pengaduan",
       "nama_pelapor": ".",
