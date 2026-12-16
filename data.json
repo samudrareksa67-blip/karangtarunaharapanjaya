@@ -550,17 +550,6 @@
       "gambar": "/static/logo.jpeg"
     }
   ],
-  "opini_list": [
-    {
-      "id": 1,
-      "kategori": "Opini Pemuda",
-      "judul": "Pemuda Melek Hukum & Mandiri Ekonomi: Fondasi Harapan Jaya 2026–2031",
-      "penulis": "Bidang Pendidikan, Politik & LBH",
-      "tanggal": "15 Desember 2026",
-      "ringkasan": "Gerakan pemuda kelurahan tidak cukup hanya mengadakan acara seremonial, tetapi harus hadir menjawab kebutuhan pekerjaan, UMKM, dan perlindungan hukum warga.",
-      "isi_lengkap": "Karang Taruna di era modern dituntut menjadi motor penggerak solusi nyata di tengah masyarakat.\nMelalui kolaborasi 10 bidang strategis dan Badan Otonom LBH, pemuda Kelurahan Harapan Jaya hadir mendampingi pelaku UMKM naik kelas secara digital, menjembatani pencari kerja lokal dengan industri, menjaga lingkungan dari banjir, sekaligus memberikan perlindungan hukum gratis bagi warga.",
-      "gambar": "/static/logo.jpeg"
-    }
-  ],
+  "opini_list": [],
   "komplain_list": []
 }
