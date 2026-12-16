@@ -26,10 +26,11 @@
   "video_dokumentasi": {
     "judul": "Video Profil & Dokumentasi Kegiatan Karang Taruna",
     "tipe": "youtube",
-    "url": "https://www.youtube.com/embed/dQw4w9WgXcQ"
+    "url": ""
   },
   "posters": [
     {
+      "id": 1,
       "judul": "Selamat Datang di Portal Resmi Karang Taruna Harapan Jaya 2026-2031",
       "gambar": "/static/logo.jpeg"
     }
@@ -86,6 +87,7 @@
   },
   "program_kerja": [
     {
+      "id": 1,
       "kode": "BIDANG 1",
       "judul": "ORGANISASI, KADERISASI & KEANGGOTAAN",
       "tugas": "Rekrutmen, database, AD/ART internal, diklat kader, disiplin, dan regenerasi.",
@@ -118,6 +120,7 @@
       ]
     },
     {
+      "id": 2,
       "kode": "BIDANG 2",
       "judul": "UMKM & EKONOMI KREATIF (DIGITAL)",
       "tugas": "Pendataan UMKM, branding, digital marketing, CSR, modal, marketplace, dan koperasi.",
@@ -148,6 +151,7 @@
       ]
     },
     {
+      "id": 3,
       "kode": "BIDANG 3",
       "judul": "INOVASI LINGKUNGAN & MITIGASI BENCANA",
       "tugas": "Kebersihan, bank sampah, penghijauan, edukasi bencana, dan tim siaga.",
@@ -178,6 +182,7 @@
       ]
     },
     {
+      "id": 4,
       "kode": "BIDANG 4",
       "judul": "KEAGAMAAN",
       "tugas": "Kegiatan keagamaan semua agama, pembinaan akhlak, toleransi, dan kerjasama rumah ibadah.",
@@ -206,6 +211,7 @@
       ]
     },
     {
+      "id": 5,
       "kode": "BIDANG 5",
       "judul": "PENDIDIKAN & POLITIK",
       "tugas": "Pendidikan, literasi, beasiswa, bimbingan belajar, pendidikan politik, demokrasi, dan kepemudaan.",
@@ -239,6 +245,7 @@
       ]
     },
     {
+      "id": 6,
       "kode": "BIDANG 6",
       "judul": "PEMUDA, OLAHRAGA, SENI & BUDAYA",
       "tugas": "Minat bakat pemuda, kompetisi olahraga, pencegahan tawuran dan narkoba, pelestarian budaya Betawi dan daerah, sanggar, event budaya, dan konten digital budaya.",
@@ -275,6 +282,7 @@
       ]
     },
     {
+      "id": 7,
       "kode": "BIDANG 7",
       "judul": "PELAYANAN KESEHATAN & KESEJAHTERAAN MASYARAKAT",
       "tugas": "Cek kesehatan gratis, posyandu, kesehatan mental, bantuan warga sakit dan duka, dan pendataan warga rentan.",
@@ -304,6 +312,7 @@
       ]
     },
     {
+      "id": 8,
       "kode": "BIDANG 8",
       "judul": "KOMUNIKASI, INFORMASI & HUBUNGAN ANTAR LEMBAGA",
       "tugas": "Humas, media sosial, dokumentasi, proposal, dan relasi pemerintah dan perusahaan.",
@@ -332,6 +341,7 @@
       ]
     },
     {
+      "id": 9,
       "kode": "BIDANG 9",
       "judul": "PEMBERDAYAAN PEREMPUAN & ANAK",
       "tugas": "Perlindungan perempuan dan anak, pelatihan keterampilan, parenting, dan pencegahan KDRT dan bullying.",
@@ -359,6 +369,7 @@
       ]
     },
     {
+      "id": 10,
       "kode": "BIDANG 10",
       "judul": "KETENAGAKERJAAN & RELASI INDUSTRI",
       "tugas": "Pendataan pengangguran, penghubung HRD, pelatihan kerja, advokasi kuota lokal, dan advokasi PHK.",
@@ -387,6 +398,7 @@
       ]
     },
     {
+      "id": 11,
       "kode": "BADAN OTONOM LBH",
       "judul": "BIDANG HUKUM & ADVOKASI (INDEPENDEN)",
       "tugas": "(1) Pelayanan hukum gratis, pendampingan warga, dan edukasi hukum. (2) Pendamping legal bagi Karang Taruna dalam sounding, audiensi, review draf surat/MoU, dan negosiasi ke seluruh stakeholder (Dinas, Perusahaan CSR/Rekrutmen, Kelurahan, Kecamatan, DPRD, Kampus) agar aman secara hukum.",
@@ -480,39 +492,43 @@
   ],
   "galeri": [
     {
-      "gambar": "https://www.instagram.com/p/CvUXhN9yjwL/media/?size=l",
-      "sumber": "instagram",
-      "kategori": "Dokumentasi Kegiatan",
-      "caption": ".",
-      "tanggal": "",
-      "ig_url": "https://www.instagram.com/p/CvUXhN9yjwL/?utm_source=ig_web_copy_link&fqnt=NTc4MTIwNjQ2YQ=="
-    },
-    {
+      "id": 1,
       "gambar": "/static/logo.jpeg",
+      "sumber": "lokal",
+      "kategori": "Dokumentasi Kegiatan",
       "caption": "Rapat Koordinasi Pengurus Karang Taruna Kelurahan Harapan Jaya Periode 2026–2031.",
       "tanggal": "Desember 2026"
     },
     {
+      "id": 2,
       "gambar": "/static/logo.jpeg",
+      "sumber": "lokal",
+      "kategori": "Dokumentasi Kegiatan",
       "caption": "Sinergi Pemuda & UMKM Lokal Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.",
       "tanggal": "Desember 2026"
     },
     {
+      "id": 3,
       "gambar": "/static/logo.jpeg",
+      "sumber": "lokal",
+      "kategori": "Dokumentasi Kegiatan",
       "caption": "Aksi Jumat Bersih & Sosialisasi Pilah Sampah Warga RW Harapan Jaya.",
       "tanggal": "Desember 2026"
     }
   ],
   "dokumentasi": [
     {
+      "id": 1,
       "gambar": "/static/logo.jpeg",
       "caption": "Bazaar UMKM Digital Harapan Jaya"
     },
     {
+      "id": 2,
       "gambar": "/static/logo.jpeg",
       "caption": "Bank Sampah & Penghijauan Unit RW"
     },
     {
+      "id": 3,
       "gambar": "/static/logo.jpeg",
       "caption": "Turnamen Olahraga & Festival Budaya Pemuda"
     }
@@ -520,12 +536,14 @@
   "prestasi_narasi": "Karang Taruna Kelurahan Harapan Jaya terus berkomitmen mencetak prestasi kepemudaan di tingkat Kecamatan Bekasi Utara maupun Kota Bekasi dalam bidang kewirausahaan digital, olahraga, seni budaya, dan aksi sosial lingkungan.",
   "prestasi_list": [
     {
+      "id": 1,
       "judul": "Pelopor Posko Konsultasi Hukum Gratis Berbasis Kelurahan",
       "tahun": "2026",
       "keterangan": "Inisiasi Badan Otonom LBH Karang Taruna untuk pendampingan hukum gratis warga dan review legal kemitraan organisasi.",
       "gambar": "/static/logo.jpeg"
     },
     {
+      "id": 2,
       "judul": "Digitalisasi Katalog UMKM & Bursa Kerja Pemuda",
       "tahun": "2026",
       "keterangan": "Integrasi pendataan UMKM warga per RW dan penghubung rekrutmen tenaga kerja lokal dengan perusahaan mitra.",
@@ -534,56 +552,15 @@
   ],
   "opini_list": [
     {
-      "id": 2,
-      "source_komplain_id": 2,
-      "kategori": "Opini Pemuda",
-      "judul": "laporan observasi lsp umy.pdf",
-      "penulis": ".",
-      "tanggal": "15 December 2026",
-      "ringkasan": ".",
-      "isi_lengkap": ".",
-      "gambar": "/static/logo.jpeg",
-      "file_lampiran": "/static/uploads/artikel/1797347562_laporan_observasi_lsp_umy.pdf",
-      "file_nama": "laporan observasi lsp umy.pdf"
-    },
-    {
       "id": 1,
       "kategori": "Opini Pemuda",
       "judul": "Pemuda Melek Hukum & Mandiri Ekonomi: Fondasi Harapan Jaya 2026–2031",
       "penulis": "Bidang Pendidikan, Politik & LBH",
       "tanggal": "15 Desember 2026",
       "ringkasan": "Gerakan pemuda kelurahan tidak cukup hanya mengadakan acara seremonial, tetapi harus hadir menjawab kebutuhan pekerjaan, UMKM, dan perlindungan hukum warga.",
-      "isi_lengkap": "Karang Taruna di era modern dituntut menjadi motor penggerak solusi nyata di tengah masyarakat.\nMelalui kolaborasi 10 bidang strategis dan Badan Otonom LBH, pemuda Kelurahan Harapan Jaya hadir mendampingi pelaku UMKM naik kelas secara digital, menjembatani pencari kerja lokal dengan industri, menjaga lingkungan dari banjir, sekaligus memberikan perlindungan hukum gratis bagi warga."
+      "isi_lengkap": "Karang Taruna di era modern dituntut menjadi motor penggerak solusi nyata di tengah masyarakat.\nMelalui kolaborasi 10 bidang strategis dan Badan Otonom LBH, pemuda Kelurahan Harapan Jaya hadir mendampingi pelaku UMKM naik kelas secara digital, menjembatani pencari kerja lokal dengan industri, menjaga lingkungan dari banjir, sekaligus memberikan perlindungan hukum gratis bagi warga.",
+      "gambar": "/static/logo.jpeg"
     }
   ],
-  "komplain_list": [
-    {
-      "id": 2,
-      "jenis_kiriman": "Komplain / Pengaduan",
-      "nama_pelapor": ".",
-      "kontak_pelapor": "",
-      "rw_wilayah": "",
-      "kategori_bidang": "Umum / Sekretariat",
-      "subjek": ".",
-      "isi_komplain": ".",
-      "file_url": "/static/uploads/artikel/1797347562_laporan_observasi_lsp_umy.pdf",
-      "file_nama": "laporan observasi lsp umy.pdf",
-      "tanggal": "15 December 2026 22:12",
-      "status": "Diterbitkan ke Opini"
-    },
-    {
-      "id": 1,
-      "jenis_kiriman": "Komplain / Pengaduan",
-      "nama_pelapor": "reksa",
-      "kontak_pelapor": "",
-      "rw_wilayah": "",
-      "kategori_bidang": "Umum / Sekretariat",
-      "subjek": "laporan",
-      "isi_komplain": ".",
-      "file_url": "/static/uploads/artikel/1797347502_kelompok_7_kewarganegaraan.docx",
-      "file_nama": "kelompok 7 kewarganegaraan.docx",
-      "tanggal": "15 December 2026 22:11",
-      "status": "Baru"
-    }
-  ]
+  "komplain_list": []
 }
