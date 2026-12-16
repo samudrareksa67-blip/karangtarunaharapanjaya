@@ -551,5 +551,20 @@
     }
   ],
   "opini_list": [],
-  "komplain_list": []
+  "komplain_list": [
+    {
+      "id": 1,
+      "jenis_kiriman": "Kirim / Upload Artikel",
+      "nama_pelapor": "s",
+      "kontak_pelapor": "",
+      "rw_wilayah": "s",
+      "kategori_bidang": "Umum / Sekretariat",
+      "subjek": "s",
+      "isi_komplain": "s",
+      "file_url": "/static/uploads/artikel/1797415067_Soal_getaran_kontinyu.pdf",
+      "file_nama": "Soal getaran kontinyu.pdf",
+      "tanggal": "16 December 2026 09:57",
+      "status": "Baru"
+    }
+  ]
 }
