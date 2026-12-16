@@ -43,31 +43,18 @@
       "Bimaspol"
     ],
     "mpkt": [
-      "1. Aminullah zedink",
-      "2. ihsan mansur",
-      "3. AHMAD MUSTOPA KAMAL, S.I.P., M.I.Pol.,",
-      "4. Ahmad tamami",
-      "5. Aldin Sofianur",
-      "6. Jeyhan Albarry, S.E., M.Tr.Ip",
-      "7. Mahfud Latuconsina, S.H.",
-      "8. Hudori"
+      "Ketua MPKT Kelurahan Harapan Jaya",
+      "Perwakilan Tokoh Pemuda & Senior Karang Taruna",
+      "Perwakilan Ketua RW Kelurahan Harapan Jaya"
     ],
     "majelis_kehormatan": [
-      "1. H. Arif Rahman Hakim, S.H ( RW 02 )",
-      "2. Lukman Hakim ( RW 18 )",
-      "3. Muhaimin, S.E. ( RW 18 )",
-      "4. Wiwit Widjanarko ( RW 05 )",
-      "5. Dedi Hanly, S.I.Kom., M.M.) ( RW 11 )",
-      "6. Alamsyah Purba, ST ( RW 21 )",
-      "7. Reenfiel Elesten Sandra ( RW 12 )",
-      "8. Faris Ismu Amir Hatala, S.IP., M.Sos.  ( RW 14 )",
-      "9. Ahmad sayuti astari ( RW 03 )",
-      "10. Matsahi ( RW 16 )",
-      "11. Moch Syafrianto ( RW 11 )"
+      "Tokoh Masyarakat Kelurahan Harapan Jaya",
+      "Tokoh Agama Kelurahan Harapan Jaya",
+      "Akademisi & Praktisi Hukum Wilayah Bekasi Utara"
     ]
   },
   "pengurus": {
-    "ketua": "Resdi Firmansyah Karim",
+    "ketua": "Ketua Umum Karang Taruna",
     "waketum": "Aji Sumantri",
     "advisor_lbh": "Mahfud Latuconsina, S.H",
     "direktur_lbh": "Ari Wijaya",
@@ -76,11 +63,11 @@
     "sekretaris1": "Fadli Rabani Assalam",
     "sekretaris2": "Pupung Dianing Ratri",
     "bendahara": "Bendahara Umum",
-    "waketum1": "Agus Supriadi",
-    "waketum2": "Wildan Azizi R",
-    "waketum3": "Randha Tama",
-    "waketum4": "Moch Yaser",
-    "waketum5": "Kurniadi",
+    "waketum1": "Wakil Ketua 1",
+    "waketum2": "Wakil Ketua 2",
+    "waketum3": "Wakil Ketua 3",
+    "waketum4": "Wakil Ketua 4",
+    "waketum5": "Wakil Ketua 5",
     "bidang1": "Renvino Akbar",
     "bidang2": "Mulia (Bedel)",
     "bidang3": "Fredik Tony",
@@ -563,20 +550,6 @@
       "gambar": "/static/logo.jpeg"
     }
   ],
-  "opini_list": [
-    {
-      "id": 1,
-      "source_komplain_id": 1,
-      "kategori": "Opini Pemuda",
-      "judul": "Soal getaran kontinyu.pdf",
-      "penulis": ".",
-      "tanggal": "16 December 2026",
-      "ringkasan": "l",
-      "isi_lengkap": "l",
-      "gambar": "",
-      "file_lampiran": "/static/uploads/artikel/1797398480_Soal_getaran_kontinyu.pdf",
-      "file_nama": "Soal getaran kontinyu.pdf"
-    }
-  ],
+  "opini_list": [],
   "komplain_list": []
 }
