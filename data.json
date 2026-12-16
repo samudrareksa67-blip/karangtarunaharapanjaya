@@ -550,7 +550,21 @@
       "gambar": "/static/logo.jpeg"
     }
   ],
-  "opini_list": [],
+  "opini_list": [
+    {
+      "id": 1,
+      "source_komplain_id": 1,
+      "kategori": "Opini Pemuda",
+      "judul": "Soal getaran kontinyu.pdf",
+      "penulis": ".",
+      "tanggal": "16 December 2026",
+      "ringkasan": "l",
+      "isi_lengkap": "l",
+      "gambar": "",
+      "file_lampiran": "/static/uploads/artikel/1797398480_Soal_getaran_kontinyu.pdf",
+      "file_nama": "Soal getaran kontinyu.pdf"
+    }
+  ],
   "komplain_list": [
     {
       "id": 1,
@@ -564,7 +578,7 @@
       "file_url": "/static/uploads/artikel/1797398480_Soal_getaran_kontinyu.pdf",
       "file_nama": "Soal getaran kontinyu.pdf",
       "tanggal": "16 December 2026 05:21",
-      "status": "Baru"
+      "status": "Diterbitkan ke Opini"
     }
   ]
 }
