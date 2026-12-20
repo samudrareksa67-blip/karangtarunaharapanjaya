@@ -493,14 +493,6 @@
   ],
   "galeri": [
     {
-      "id": 1,
-      "gambar": "/static/logo.jpeg",
-      "sumber": "lokal",
-      "kategori": "Dokumentasi Kegiatan",
-      "caption": "Rapat Koordinasi Pengurus Karang Taruna Kelurahan Harapan Jaya Periode 2026–2031.",
-      "tanggal": "Desember 2026"
-    },
-    {
       "id": 2,
       "gambar": "/static/logo.jpeg",
       "sumber": "lokal",
