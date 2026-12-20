@@ -491,16 +491,7 @@
       "gambar": "/static/logo.jpeg"
     }
   ],
-  "galeri": [
-    {
-      "id": 3,
-      "gambar": "/static/logo.jpeg",
-      "sumber": "lokal",
-      "kategori": "Dokumentasi Kegiatan",
-      "caption": "Aksi Jumat Bersih & Sosialisasi Pilah Sampah Warga RW Harapan Jaya.",
-      "tanggal": "Desember 2026"
-    }
-  ],
+  "galeri": [],
   "dokumentasi": [
     {
       "id": 1,
