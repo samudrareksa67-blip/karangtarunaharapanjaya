@@ -493,14 +493,6 @@
   ],
   "galeri": [
     {
-      "id": 2,
-      "gambar": "/static/logo.jpeg",
-      "sumber": "lokal",
-      "kategori": "Dokumentasi Kegiatan",
-      "caption": "Sinergi Pemuda & UMKM Lokal Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.",
-      "tanggal": "Desember 2026"
-    },
-    {
       "id": 3,
       "gambar": "/static/logo.jpeg",
       "sumber": "lokal",
