@@ -221,14 +221,81 @@
         footer a:hover { color: #fde047; text-decoration: underline; }
         .footer-bottom { text-align: center; padding-top: 18px; font-size: 0.82rem; color: rgba(255,255,255,0.85); }
         @media (max-width: 900px) {
-            .top-bar, .main-header { flex-direction: column; gap: 10px; }
-            .nav-menu { flex-wrap: wrap; justify-content: center; gap: 14px; }
+            html, body { max-width: 100%; overflow-x: hidden; }
+            .top-bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 14px; }
+            .top-left { justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+            .top-item { font-size: 0.76rem; gap: 6px; min-width: 0; }
+            .ig-top-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .top-search { width: 100%; }
+            .top-search input { width: 100%; flex: 1; }
+
+            .main-header { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 14px 0 14px; }
+            .brand-area { width: 100%; justify-content: flex-start; gap: 10px; }
+            .brand-logo-img { width: 46px; height: 46px; }
+            .brand-title-stack .line-1 { font-size: 0.96rem; }
+            .brand-title-stack .line-2 { font-size: 0.94rem; }
+            .brand-title-stack .line-3 { font-size: 0.7rem; }
+
+            .nav-menu {
+                display: flex;
+                flex-direction: row;
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                gap: 6px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                padding: 4px 0 10px 0;
+                width: 100%;
+                white-space: nowrap;
+            }
+            .nav-menu::-webkit-scrollbar { display: none; }
+            .nav-menu li { flex: 0 0 auto; }
+            .nav-menu a {
+                display: inline-block;
+                font-size: 0.84rem;
+                padding: 7px 13px;
+                border-radius: 999px;
+                border-bottom: none;
+                background-color: #f3f4f6;
+                color: #374151;
+            }
+            .nav-menu a:hover, .nav-menu a.active {
+                background-color: #b52b22;
+                color: #ffffff;
+                border-bottom-color: transparent;
+            }
+
+            .yellow-banner { padding: 24px 14px; }
+            .yellow-banner h2 { font-size: 1.45rem; }
+            .beranda-wrapper, .directory-wrapper, .galeri-feed-wrapper, .single-page-container { padding: 0 14px; }
+            .red-outlined-box { padding: 18px 16px; }
+            .welcome-heading { font-size: 1.25rem; margin: 24px 0 18px 0; }
+            .directory-big-heading { font-size: 1.2rem; }
             .layanan-grid, .news-grid, .priority-photo-grid, .prestasi-grid, .komplain-grid, .footer-grid, .org-pembina-grid, .org-level-grid-3, .org-councils-grid, .org-waketum-lbh-row, .org-level-grid-5 { grid-template-columns: 1fr; }
             .ig-feed-grid { grid-template-columns: repeat(2, 1fr); }
-            .directory-box, .doc-sheet-card, .content-card { padding: 24px 20px; }
+            .directory-box, .doc-sheet-card, .content-card { padding: 20px 16px; }
             .org-lbh-branch { border-left: none; border-top: 2px dashed #b52b22; padding-left: 0; padding-top: 12px; }
             .org-chart-header { flex-direction: column; }
-            .org-chart-header h3 { font-size: 1.05rem; }
+            .org-chart-header h3 { font-size: 1.02rem; }
+            .org-person-card { min-width: 0 !important; width: 100%; }
+            .poster-img-slide img { max-height: 360px; }
+
+            footer { padding: 30px 16px 96px 16px; }
+            footer a, footer p, .text-justify, .directory-box a, .content-card a {
+                overflow-wrap: anywhere;
+                word-break: break-word;
+            }
+            .floating-wa {
+                right: 12px;
+                bottom: 14px;
+                padding: 6px 12px 6px 8px;
+                gap: 7px;
+            }
+            .floating-wa-icon { width: 30px; height: 30px; font-size: 1rem; }
+            .floating-wa-text { font-size: 0.64rem; }
+            .floating-wa-text span { font-size: 0.6rem; }
         }
         @media (max-width: 560px) { .ig-feed-grid { grid-template-columns: 1fr; } }
     </style>
@@ -863,9 +930,9 @@
                     </p>
                     <p style="margin-bottom: 8px;">
                         <strong>ALUR KOORDINASI:</strong><br>
-                        - <strong>Perintah Turun:</strong> Ketua Umum ➔ Wakil Ketua Umum ➔ Wakil Ketua ➔ Ketua Bidang ➔ Anggota<br>
-                        - <strong>Laporan Naik:</strong> Anggota ➔ Ketua Bidang ➔ Wakil Ketua ➔ Wakil Ketua Umum ➔ Ketua Umum <em>(Tidak Boleh Lompat Jalur)</em><br>
-                        - <strong>Jalur Khusus LBH:</strong> Warga ➔ LBH ➔ Ketua Umum Langsung &nbsp;|&nbsp; <strong>Sounding / Audiensi:</strong> Bidang + Sekretaris 1 + LBH ➔ Wakil Ketua Umum ➔ Ketua Umum
+- <strong>Perintah Turun:</strong> Ketua Umum ➔ Wakil Ketua Umum ➔ Wakil Ketua ➔ Ketua Bidang ➔ Anggota<br>
+- <strong>Laporan Naik:</strong> Anggota ➔ Ketua Bidang ➔ Wakil Ketua ➔ Wakil Ketua Umum ➔ Ketua Umum <em>(Tidak Boleh Lompat Jalur)</em><br>
+- <strong>Jalur Khusus LBH:</strong> Warga ➔ LBH ➔ Ketua Umum Langsung &nbsp;|&nbsp; <strong>Sounding / Audiensi:</strong> Bidang + Sekretaris 1 + LBH ➔ Wakil Ketua Umum ➔ Ketua Umum
                     </p>
                     <p>
                         <strong>JADWAL RAPAT:</strong> Bidang 1x/Minggu • Wakil Ketua 2x/Bulan • Harian 1x/Bulan • Pleno 1x/3 Bulan<br>
