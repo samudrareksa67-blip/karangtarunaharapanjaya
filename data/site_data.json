@@ -19,7 +19,14 @@
     "sumber": "youtube",
     "url": ""
   },
-  "posters": [],
+  "posters": [
+    {
+      "judul": "Poster Kegiatan",
+      "gambar": "",
+      "sumber": "upload",
+      "ig_url": "https://www.instagram.com/p/C8Q_QOaSfOY"
+    }
+  ],
   "berita": [],
   "galeri": [],
   "dokumentasi": [],
