@@ -52,36 +52,6 @@
         .btn-blue { background-color: #1d70b8; color: #ffffff; border: none; padding: 6px 11px; border-radius: 4px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
         .btn-del { background-color: #dc2626; color: #ffffff; border: none; padding: 6px 11px; border-radius: 4px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
 
-        .poster-preview-box {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 18px;
-            align-items: center;
-            background: #f8fafc;
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 14px;
-            margin-bottom: 18px;
-        }
-        .poster-preview-box img {
-            width: 240px;
-            max-width: 100%;
-            height: 150px;
-            object-fit: contain;
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 6px;
-            padding: 6px;
-        }
-        .poster-preview-meta { flex: 1; min-width: 240px; font-size: 0.88rem; color: #374151; }
-        .poster-preview-meta a { color: #1d70b8; font-weight: 700; text-decoration: none; display: inline-block; margin-top: 8px; }
-
-        .photo-manage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; margin: 12px 0 18px 0; }
-        .photo-manage-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
-        .photo-manage-card img { width: 100%; height: 135px; object-fit: contain; background: #ffffff; border-radius: 6px; border: 1px solid #e5e7eb; padding: 4px; }
-        .photo-manage-card input[type="text"] { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 0.84rem; }
-        .photo-delete-label { display: flex; align-items: center; gap: 6px; font-size: 0.82rem; font-weight: 700; color: #b52b22; cursor: pointer; }
-
         .admin-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.86rem; }
         .admin-table th { background-color: #1f2937; color: #ffffff; text-align: left; padding: 10px 12px; }
         .admin-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
@@ -135,7 +105,7 @@
             <button class="tab-btn active" data-tab="tab-komplain" onclick="openTab(event, 'tab-komplain')">
                 📢 Pengaduan &amp; Artikel Masuk ({{ data.get('komplain_list', []) | length }})
             </button>
-            <button class="tab-btn" data-tab="tab-prioritas" onclick="openTab(event, 'tab-prioritas')">📌 Program Prioritas &amp; Poster</button>
+            <button class="tab-btn" data-tab="tab-prioritas" onclick="openTab(event, 'tab-prioritas')">📌 Program Prioritas</button>
             <button class="tab-btn" data-tab="tab-struktur" onclick="openTab(event, 'tab-struktur')">🏛️ Struktur &amp; LBH</button>
             <button class="tab-btn" data-tab="tab-profil" onclick="openTab(event, 'tab-profil')">📋 Profil, Visi Misi &amp; Sambutan</button>
             <button class="tab-btn" data-tab="tab-proker" onclick="openTab(event, 'tab-proker')">🎯 10 Bidang &amp; Proker</button>
@@ -225,104 +195,86 @@
             {% endif %}
         </div>
 
-        <!-- TAB PROGRAM PRIORITAS & POSTER -->
-        {% set prioritas = data.get('poster_prioritas', {}) %}
-        {% set poster_aktif = resolve_photo_url(prioritas, '/static/logo.jpeg') if resolve_photo_url is defined else (prioritas.get('gambar') or prioritas.get('foto') or '/static/logo.jpeg') %}
+        <!-- TAB PROGRAM PRIORITAS (POLA SEPERTI BERITA & GALERI) -->
         <div id="tab-prioritas" class="tab-panel">
-            <h2 class="panel-title">📌 Program Prioritas &amp; Ubah Foto Poster (TA 2026)</h2>
+            <h2 class="panel-title">📌 Program Prioritas (TA 2026)</h2>
 
-            <div class="poster-preview-box">
-                <img src="{{ poster_aktif }}" alt="Poster Prioritas Saat Ini" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/static/logo.jpeg';">
-                <div class="poster-preview-meta">
-                    <div style="font-weight: 800; color: #111827;">Foto Poster Prioritas Aktif</div>
-                    <div style="font-size: 0.8rem; color: #6b7280; word-break: break-all; margin-top: 4px;">{{ poster_aktif }}</div>
-                    <a href="/program-kerja/poster-prioritas" target="_blank">Buka Halaman Poster Prioritas ↗</a>
-                </div>
-            </div>
-
-            <form action="/admin/program-prioritas" method="post" enctype="multipart/form-data">
+            <div class="sub-title">1. Judul &amp; Keterangan Program Prioritas</div>
+            <form action="/admin/update-prioritas-info" method="post">
+                {% set prioritas = data.get('poster_prioritas', {}) %}
                 <div class="form-grid">
                     <div class="form-group full">
-                        <label>Judul Utama Poster *</label>
-                        <input type="text" name="judul" value="{{ prioritas.get('judul', 'PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026') }}" required>
+                        <label>Judul Utama</label>
+                        <input type="text" name="judul" value="{{ prioritas.get('judul', '') }}" required>
                     </div>
                     <div class="form-group full">
-                        <label>Subjudul / Daftar Program Prioritas *</label>
-                        <input type="text" name="subjudul" value="{{ prioritas.get('subjudul', '1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW, POSKO LBH GRATIS & TURNAMEN FUTSAL ANTAR RW') }}" required>
+                        <label>Subjudul</label>
+                        <input type="text" name="subjudul" value="{{ prioritas.get('subjudul', '') }}" required>
                     </div>
                     <div class="form-group full">
-                        <label>Keterangan Pelaksanaan</label>
-                        <textarea name="keterangan" rows="3">{{ prioritas.get('keterangan', 'Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 21 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.') }}</textarea>
+                        <label>Keterangan</label>
+                        <textarea name="keterangan" rows="2">{{ prioritas.get('keterangan', '') }}</textarea>
                     </div>
+                </div>
+                <button type="submit" class="btn-save">💾 Simpan Judul &amp; Keterangan</button>
+            </form>
 
+            <div class="sub-title">2. Tambah Foto Program Prioritas</div>
+            <form action="/admin/tambah-foto-prioritas" method="post" enctype="multipart/form-data">
+                <div class="form-grid">
                     <div class="form-group">
-                        <label>Sumber Foto Poster Utama</label>
-                        <select name="sumber_poster_prioritas" onchange="toggleMediaSource(this, 'prioritas')">
-                            <option value="upload">📤 Upload File Foto Poster (JPG/PNG/WEBP)</option>
+                        <label>Pilih Sumber Foto</label>
+                        <select name="sumber_prioritas" onchange="toggleMediaSource(this, 'prioritas')">
+                            <option value="upload">📤 Upload File Foto (JPG/PNG/WEBP)</option>
                             <option value="drive">📁 Link Google Drive</option>
                             <option value="instagram">📸 Link Postingan Instagram</option>
-                            <option value="lainnya">🔗 Link / URL Lainnya (/static/... atau https://...)</option>
+                            <option value="lainnya">🔗 Link / URL Lainnya</option>
                         </select>
                     </div>
                     <div class="form-group" id="box-upload-prioritas">
-                        <label>Ganti File Foto Poster Utama</label>
-                        <input type="file" name="foto_poster" accept=".png,.jpg,.jpeg,.webp">
+                        <label>Upload Foto</label>
+                        <input type="file" name="file_prioritas" accept="image/*">
                     </div>
                     <div class="form-group" id="box-link-prioritas" style="display:none;">
-                        <label id="lbl-link-prioritas">Link Foto Poster Utama</label>
-                        <input type="text" name="url_poster_prioritas" id="inp-link-prioritas" value="{{ prioritas.get('gambar', '') }}" placeholder="Tempel link Drive / IG / URL...">
+                        <label id="lbl-link-prioritas">Link Foto</label>
+                        <input type="text" name="url_prioritas" id="inp-link-prioritas" placeholder="Tempel link di sini...">
                         <small class="hint-text" id="hint-link-prioritas"></small>
                     </div>
-                    <div class="form-group full">
-                        <label>Link Postingan Instagram Poster (Opsional)</label>
-                        <input type="url" name="ig_url_poster_prioritas" value="{{ prioritas.get('ig_url', '') }}" placeholder="https://www.instagram.com/p/...">
-                    </div>
-                </div>
-
-                <div class="sub-title">Foto Dokumentasi Program Prioritas Saat Ini</div>
-                {% set dok_list = data.get('dokumentasi', []) %}
-                {% if dok_list %}
-                <div class="photo-manage-grid">
-                    {% for foto in dok_list %}
-                    {% set f_img = resolve_photo_url(foto, '/static/logo.jpeg') if resolve_photo_url is defined else (foto.gambar or '/static/logo.jpeg') %}
-                    <div class="photo-manage-card">
-                        <img src="{{ f_img }}" alt="{{ foto.caption or 'Foto Prioritas' }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
-                        <input type="text" name="caption_{{ loop.index0 }}" value="{{ foto.caption or '' }}" placeholder="Caption foto">
-                        <label class="photo-delete-label">
-                            <input type="checkbox" name="hapus_foto" value="{{ loop.index0 }}"> Centang untuk hapus foto
-                        </label>
-                    </div>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 14px;">Belum ada foto dokumentasi program prioritas.</p>
-                {% endif %}
-
-                <div class="form-grid">
                     <div class="form-group">
-                        <label>Upload Foto Dokumentasi Baru (bisa pilih lebih dari 1)</label>
-                        <input type="file" name="foto_baru" accept=".png,.jpg,.jpeg,.webp" multiple>
+                        <label>Link Instagram (Opsional)</label>
+                        <input type="url" name="ig_url_prioritas" placeholder="https://www.instagram.com/p/...">
                     </div>
                     <div class="form-group">
-                        <label>Sumber Link Dokumentasi Baru</label>
-                        <select name="sumber_dok_link">
-                            <option value="drive">📁 Google Drive</option>
-                            <option value="instagram">📸 Instagram</option>
-                            <option value="lainnya">🔗 URL Langsung</option>
-                        </select>
-                    </div>
-                    <div class="form-group full">
-                        <label>Tambah Foto via Link Google Drive / Instagram (1 link per baris)</label>
-                        <textarea name="url_dok_baru" rows="3" placeholder="https://drive.google.com/file/d/.../view?usp=sharing&#10;https://www.instagram.com/p/.../"></textarea>
-                    </div>
-                    <div class="form-group full">
-                        <label>Caption Foto Baru (opsional)</label>
-                        <input type="text" name="caption_baru" placeholder="Contoh: Rapat Koordinasi Bazaar UMKM RW">
+                        <label>Caption / Keterangan Foto</label>
+                        <input type="text" name="caption_prioritas" placeholder="Contoh: Bazaar UMKM RW">
                     </div>
                 </div>
-
-                <button type="submit" class="btn-save">💾 Simpan Perubahan &amp; Hapus Foto Tercengang</button>
+                <button type="submit" class="btn-save">➕ Posting Foto Prioritas</button>
             </form>
+
+            <table class="admin-table">
+                <thead><tr><th>Foto</th><th>Caption &amp; Sumber</th><th>Aksi</th></tr></thead>
+                <tbody>
+                    {% for foto in data.get('dokumentasi', []) %}
+                    {% set f_img = resolve_photo_url(foto, '/static/logo.jpeg') if resolve_photo_url is defined else (foto.gambar or '/static/logo.jpeg') %}
+                    <tr>
+                        <td><img src="{{ f_img }}" class="thumb-mini" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/static/logo.jpeg'"></td>
+                        <td>
+                            <strong>{{ foto.caption or 'Dokumentasi' }}</strong>
+                            <span class="badge badge-gray" style="margin-left:6px;">{{ (foto.get('sumber') or 'upload') | upper }}</span><br>
+                            <small style="color:#6b7280; word-break:break-all;">{{ f_img }}</small>
+                        </td>
+                        <td>
+                            <form action="/admin/hapus-foto-prioritas/{{ loop.index0 }}" method="post" onsubmit="return confirm('Hapus foto ini?');">
+                                <button type="submit" class="btn-del">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3">Belum ada foto program prioritas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
 
         <!-- TAB 2: STRUKTUR ORGANISASI & LBH -->
