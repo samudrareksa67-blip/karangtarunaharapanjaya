@@ -98,7 +98,7 @@
         .poster-top-strip .org-tag { color: #b52b22; }
         .poster-top-strip .city-tag { color: #16a34a; }
         .poster-headline-box { background-color: #1d70b8; color: #ffffff; text-align: center; font-weight: 800; font-size: 0.85rem; padding: 8px 10px; text-transform: uppercase; letter-spacing: 0.3px; line-height: 1.3; }
-        .poster-photo { width: 100%; height: 185px; object-fit: cover; display: block; }
+        .poster-photo { width: 100%; height: 185px; object-fit: cover; display: block; background-color: #f3f4f6; }
         .poster-bottom-strip { background-color: #111827; color: #f9fafb; font-size: 0.63rem; padding: 5px 10px; display: flex; justify-content: space-between; }
         .news-title { font-size: 1.05rem; font-weight: 800; color: #1f2937; line-height: 1.35; margin-bottom: 8px; }
         .news-card:hover .news-title { color: #b52b22; }
@@ -311,7 +311,8 @@
         <div class="hero-carousel" id="heroCarousel">
             {% for ps in data.posters %}
             {% set is_ig_slide = ps.get('sumber') == 'instagram' or ('instagram.com' in (ps.get('ig_url') or '')) or ('instagram.com' in (ps.get('gambar') or '')) %}
-            {% set ps_img = ps.get('ig_url').rstrip('/') + '/media/?size=l' if ps.get('ig_url') and ps.get('gambar') == '/static/logo.jpeg' else ps.get('gambar', '/static/logo.jpeg') %}
+            {% set raw_ps_ig = (ps.get('ig_url') or '').split('?')[0].rstrip('/') %}
+            {% set ps_img = raw_ps_ig + '/media/?size=l' if (raw_ps_ig and ('instagram.com' in (ps.get('gambar') or '') or ps.get('gambar') == '/static/logo.jpeg' or '.mp4' in (ps.get('gambar') or ''))) else ps.get('gambar', '/static/logo.jpeg') %}
             {% set raw_ps_cap = (ps.get('judul') or '') | trim %}
             {% set ps_caption = raw_ps_cap if raw_ps_cap and raw_ps_cap not in ['.', '-', '_'] else ('Dokumentasi Instagram Karang Taruna Harapan Jaya') %}
             <div class="carousel-slide {% if loop.first %}active{% endif %}">
@@ -396,7 +397,8 @@
         <div class="red-outlined-box">
             <div class="news-grid">
                 {% for b in data.berita %}
-                {% set b_img = b.get('ig_url').rstrip('/') + '/media/?size=l' if b.get('ig_url') and b.get('gambar') == '/static/logo.jpeg' else b.get('gambar', '/static/logo.jpeg') %}
+                {% set raw_ig = (b.get('ig_url') or '').split('?')[0].rstrip('/') %}
+                {% set b_img = raw_ig + '/media/?size=l' if (raw_ig and ('instagram.com' in (b.get('gambar') or '') or b.get('gambar') == '/static/logo.jpeg' or '.mp4' in (b.get('gambar') or ''))) else b.get('gambar', '/static/logo.jpeg') %}
                 <a href="/berita/{{ b.id }}" class="news-card">
                     <div class="poster-frame">
                         <div class="poster-top-strip">
@@ -428,7 +430,8 @@
         <div class="ig-feed-grid">
             {% for g in data.get('galeri', []) %}
             {% set is_ig = g.get('sumber') == 'instagram' or ('instagram.com' in (g.get('ig_url') or '')) or ('instagram.com' in (g.get('gambar') or '')) %}
-            {% set foto_src = g.get('ig_url').rstrip('/') + '/media/?size=l' if g.get('ig_url') and g.get('gambar') == '/static/logo.jpeg' else g.get('gambar', '/static/logo.jpeg') %}
+            {% set raw_g_ig = (g.get('ig_url') or '').split('?')[0].rstrip('/') %}
+            {% set foto_src = raw_g_ig + '/media/?size=l' if (raw_g_ig and ('instagram.com' in (g.get('gambar') or '') or g.get('gambar') == '/static/logo.jpeg' or '.mp4' in (g.get('gambar') or ''))) else g.get('gambar', '/static/logo.jpeg') %}
             {% set raw_cap = (g.get('caption') or '') | trim %}
             {% set tgl_item = (g.get('tanggal') or '') | trim %}
             {% if raw_cap and raw_cap not in ['.', '-', '_'] %}
@@ -621,7 +624,8 @@
                 <h4>{{ prioritas.get('subjudul', '1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW & TURNAMEN FUTSAL ANTAR RW') }}</h4>
                 <div class="priority-photo-grid">
                     {% for foto in data.dokumentasi %}
-                    {% set p_foto = foto.get('ig_url').rstrip('/') + '/media/?size=l' if foto.get('ig_url') and foto.get('gambar') == '/static/logo.jpeg' else foto.get('gambar', '/static/logo.jpeg') %}
+                    {% set p_ig = (foto.get('ig_url') or '').split('?')[0].rstrip('/') %}
+                    {% set p_foto = p_ig + '/media/?size=l' if (p_ig and ('instagram.com' in (foto.get('gambar') or '') or foto.get('gambar') == '/static/logo.jpeg' or '.mp4' in (foto.get('gambar') or ''))) else foto.get('gambar', '/static/logo.jpeg') %}
                     <img src="{{ p_foto }}" alt="{{ foto.caption }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
                     {% endfor %}
                 </div>
@@ -949,7 +953,8 @@
             {% if data.get('prestasi_list') %}
             <div class="prestasi-grid">
                 {% for pr in data.get('prestasi_list', []) %}
-                {% set pr_img = pr.get('ig_url').rstrip('/') + '/media/?size=l' if pr.get('ig_url') and pr.get('gambar') == '/static/logo.jpeg' else pr.get('gambar', '/static/logo.jpeg') %}
+                {% set pr_ig = (pr.get('ig_url') or '').split('?')[0].rstrip('/') %}
+                {% set pr_img = pr_ig + '/media/?size=l' if (pr_ig and ('instagram.com' in (pr.get('gambar') or '') or pr.get('gambar') == '/static/logo.jpeg' or '.mp4' in (pr.get('gambar') or ''))) else pr.get('gambar', '/static/logo.jpeg') %}
                 <div class="prestasi-card">
                     <div class="prestasi-photo-wrap">
                         <img src="{{ pr_img }}" alt="{{ pr.judul }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
@@ -996,11 +1001,19 @@
     <div class="single-page-container">
         <main class="content-card">
             {% if halaman == 'berita_detail' and berita %}
-            {% set bd_img = berita.get('ig_url').rstrip('/') + '/media/?size=l' if berita.get('ig_url') and berita.get('gambar') == '/static/logo.jpeg' else berita.get('gambar', '/static/logo.jpeg') %}
+            {% set raw_bd_ig = (berita.get('ig_url') or '').split('?')[0].rstrip('/') %}
+            {% set bd_img = raw_bd_ig + '/media/?size=l' if (raw_bd_ig and ('instagram.com' in (berita.get('gambar') or '') or berita.get('gambar') == '/static/logo.jpeg' or '.mp4' in (berita.get('gambar') or ''))) else berita.get('gambar', '/static/logo.jpeg') %}
             <h3 class="section-heading">{{ berita.judul }}</h3>
             <p style="font-size: 0.85rem; color: #6b7280; margin-bottom: 16px;">📅 {{ berita.tanggal }} &nbsp;|&nbsp; 🏷️ {{ berita.bidang }}</p>
-            <img src="{{ bd_img }}" alt="{{ berita.judul }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';" style="width: 100%; max-height: 420px; object-fit: cover; border-radius: 4px; margin-bottom: 20px;">
-            <p class="text-justify">{{ berita.isi_lengkap }}</p>
+            <img src="{{ bd_img }}" alt="{{ berita.judul }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';" style="width: 100%; max-height: 460px; object-fit: contain; background-color: #f3f4f6; border-radius: 6px; margin-bottom: 20px;">
+            <p class="text-justify" style="white-space: pre-line;">{{ berita.isi_lengkap }}</p>
+            {% if berita.get('ig_url') %}
+            <div style="margin: 16px 0;">
+                <a href="{{ berita.ig_url }}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 6px; background-color: #1d70b8; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 0.88rem; padding: 9px 16px; border-radius: 5px;">
+                    📷 Lihat Postingan Lengkap di Instagram ↗
+                </a>
+            </div>
+            {% endif %}
             <a href="/" style="display: inline-block; margin-top: 10px; color: #b52b22; font-weight: 700; text-decoration: none;">← Kembali ke Beranda</a>
             {% endif %}
 
@@ -1013,8 +1026,9 @@
             {% if daftar_opini %}
             <div class="prestasi-grid">
                 {% for op in daftar_opini %}
-                {% set has_custom_photo = op.get('gambar') and op.get('gambar') != '/static/logo.jpeg' %}
-                {% set op_img = op.get('ig_url').rstrip('/') + '/media/?size=l' if op.get('ig_url') and not has_custom_photo else op.get('gambar', '') %}
+                {% set raw_op_ig = (op.get('ig_url') or '').split('?')[0].rstrip('/') %}
+                {% set has_custom_photo = op.get('gambar') and op.get('gambar') != '/static/logo.jpeg' and 'instagram.com' not in op.get('gambar') and '.mp4' not in op.get('gambar') %}
+                {% set op_img = raw_op_ig + '/media/?size=l' if (raw_op_ig and not has_custom_photo) else op.get('gambar', '') %}
                 {% set is_pdf = op.get('file_lampiran') and op.get('file_lampiran').lower().endswith('.pdf') %}
                 <div class="prestasi-card">
                     {% if is_pdf %}
@@ -1063,8 +1077,9 @@
             {% endif %}
 
             {% if halaman == 'opini_detail' and opini %}
-            {% set has_custom_photo = opini.get('gambar') and opini.get('gambar') != '/static/logo.jpeg' %}
-            {% set opd_img = opini.get('ig_url').rstrip('/') + '/media/?size=l' if opini.get('ig_url') and not has_custom_photo else opini.get('gambar', '') %}
+            {% set raw_opd_ig = (opini.get('ig_url') or '').split('?')[0].rstrip('/') %}
+            {% set has_custom_photo = opini.get('gambar') and opini.get('gambar') != '/static/logo.jpeg' and 'instagram.com' not in opini.get('gambar') and '.mp4' not in opini.get('gambar') %}
+            {% set opd_img = raw_opd_ig + '/media/?size=l' if (raw_opd_ig and not has_custom_photo) else opini.get('gambar', '') %}
             {% set is_pdf = opini.get('file_lampiran') and opini.get('file_lampiran').lower().endswith('.pdf') %}
             <span style="display:inline-block; background:{% if opini.kategori == 'News Update' %}#b52b22{% else %}#1d70b8{% endif %}; color:#fff; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; margin-bottom:8px;">{{ opini.kategori }}</span>
             <h3 class="section-heading">{{ opini.judul }}</h3>
