@@ -441,6 +441,38 @@ def media_ig_proxy():
     return redirect(url_for('static', filename='logo.jpeg'))
 
 
+@app.route('/api/ig-meta')
+def api_ig_meta():
+    if not session.get('logged_in'):
+        return jsonify({'ok': False, 'error': 'unauthorized'}), 401
+    raw_url = (request.args.get('url') or '').strip()
+    clean_url = raw_url.split('?')[0].rstrip('/')
+    if not clean_url or 'instagram.com' not in clean_url.lower():
+        return jsonify({'ok': False, 'error': 'invalid_url'}), 400
+
+    img_url, caption = fetch_instagram_metadata(clean_url)
+    tanggal_match = re.search(
+        r'\[\s*[^,\]]+,\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s*\]',
+        caption or ''
+    )
+    tanggal_ig = tanggal_match.group(1) if tanggal_match else ''
+
+    first_line = (caption or '').splitlines()[0].strip() if caption else ''
+    judul_ig = re.sub(r'^\[[^\]]+\]\s*', '', first_line).strip()
+    if '.' in judul_ig and len(judul_ig) > 90:
+        judul_ig = judul_ig.split('.', 1)[0].strip()
+    judul_ig = judul_ig[:120]
+
+    return jsonify({
+        'ok': True,
+        'image_url': build_ig_proxy_url(clean_url),
+        'og_image': img_url,
+        'caption': caption,
+        'judul': judul_ig,
+        'tanggal': tanggal_ig
+    })
+
+
 # ==================== HALAMAN PUBLIK ====================
 
 @app.route('/health')
@@ -867,9 +899,9 @@ def admin_tambah_berita():
     if 'berita' not in data:
         data['berita'] = []
 
-    banner_judul = request.form.get('banner_judul', 'KEGIATAN KARANG TARUNA').strip()
+    banner_judul = request.form.get('banner_judul', '').strip() or 'KEGIATAN KARANG TARUNA'
     judul = request.form.get('judul_berita', '').strip()
-    tanggal = request.form.get('tanggal_berita', datetime.now().strftime('%d %B %Y')).strip()
+    tanggal = request.form.get('tanggal_berita', '').strip()
     bidang = request.form.get('bidang_berita', 'Umum').strip()
     ringkasan = request.form.get('ringkasan_berita', '').strip()
     isi_lengkap = request.form.get('isi_berita', '').strip()
@@ -884,8 +916,23 @@ def admin_tambah_berita():
 
     if sumber == 'instagram' and not ig_url:
         ig_url = request.form.get('url_berita', '').strip()
+
+    if not tanggal and auto_caption:
+        m_tgl = re.search(r'\[\s*[^,\]]+,\s*(\d{1,2}\s+[A-Za-z]+\s+\d{4})\s*\]', auto_caption)
+        if m_tgl:
+            tanggal = m_tgl.group(1)
+    if not tanggal:
+        tanggal = datetime.now().strftime('%d %B %Y')
+
+    if not judul:
+        if auto_caption:
+            first_line = auto_caption.splitlines()[0].strip()
+            judul = re.sub(r'^\[[^\]]+\]\s*', '', first_line).strip()[:120]
+        if not judul:
+            judul = f"Kegiatan Karang Taruna ({tanggal})"
+
     if not ringkasan and auto_caption:
-        ringkasan = auto_caption
+        ringkasan = auto_caption[:260]
 
     new_id = max([b.get('id', 0) for b in data['berita']], default=0) + 1
     data['berita'].insert(0, {
@@ -895,7 +942,7 @@ def admin_tambah_berita():
         'tanggal': tanggal,
         'bidang': bidang,
         'ringkasan': ringkasan,
-        'isi_lengkap': isi_lengkap or ringkasan,
+        'isi_lengkap': isi_lengkap or auto_caption or ringkasan,
         'gambar': gambar,
         'sumber': sumber,
         'ig_url': ig_url,
