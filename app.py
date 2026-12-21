@@ -59,9 +59,9 @@ DEFAULT_POSTER_PRIORITAS = {
     "subjudul": "1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW, POSKO LBH GRATIS & TURNAMEN FUTSAL ANTAR RW",
     "keterangan": "Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 21 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.",
     "fotos": [
-        {"gambar": "/static/logo.jpeg", "caption": "Bazaar UMKM Digital Harapan Jaya", "ig_url": ""},
-        {"gambar": "/static/logo.jpeg", "caption": "Bank Sampah & Penghijauan Unit RW", "ig_url": ""},
-        {"gambar": "/static/logo.jpeg", "caption": "Turnamen Olahraga & Festival Budaya Pemuda", "ig_url": ""},
+        {"gambar": "", "caption": "Bazaar UMKM Digital Harapan Jaya", "ig_url": ""},
+        {"gambar": "", "caption": "Bank Sampah & Penghijauan Unit RW", "ig_url": ""},
+        {"gambar": "", "caption": "Turnamen Olahraga & Festival Budaya Pemuda", "ig_url": ""},
     ],
 }
 
@@ -134,14 +134,16 @@ def _extract_drive_id(raw_url: str) -> str | None:
 def _normalize_media_url(raw_url: str, sumber: str = "lainnya", is_video: bool = False) -> str:
     val = (raw_url or "").strip()
     if not val:
-        return "" if is_video else "/static/logo.jpeg"
+        return ""
 
-    if sumber == "drive" or "drive.google.com" in val:
+    if sumber == "drive" or "drive.google.com" in val or "lh3.googleusercontent.com/d/" in val:
         file_id = _extract_drive_id(val)
+        if not file_id and "lh3.googleusercontent.com/d/" in val:
+            file_id = val.split("lh3.googleusercontent.com/d/", 1)[1].split("?")[0].split("/")[0]
         if file_id:
             if is_video:
                 return f"https://drive.google.com/file/d/{file_id}/preview"
-            return f"https://drive.google.com/uc?export=view&id={file_id}"
+            return f"https://drive.google.com/thumbnail?id={file_id}&sz=w1200"
         return val
 
     if is_video and (sumber == "youtube" or "youtube.com" in val or "youtu.be" in val):
@@ -307,7 +309,7 @@ def normalize_data(raw: dict) -> dict:
         for idx in range(3):
             if idx < len(doc_fotos) and isinstance(doc_fotos[idx], dict):
                 fotos.append({
-                    "gambar": doc_fotos[idx].get("gambar") or "/static/logo.jpeg",
+                    "gambar": doc_fotos[idx].get("gambar") or "",
                     "caption": doc_fotos[idx].get("caption") or DEFAULT_POSTER_PRIORITAS["fotos"][idx]["caption"],
                     "ig_url": _clean_ig_url(doc_fotos[idx].get("ig_url") or ""),
                 })
@@ -332,26 +334,22 @@ def _read_json_file(path: str) -> dict | None:
 
 
 def load_data() -> dict:
-    # 1. Supabase (jika dikonfigurasi)
     sb_data = _supabase_fetch_json()
     if sb_data is not None:
         normalized = normalize_data(sb_data)
         save_data(normalized, sync_remote=False)
         return normalized
 
-    # 2. GitHub JSON (jika dikonfigurasi)
     gh_data = _github_fetch_json()
     if gh_data is not None:
         normalized = normalize_data(gh_data)
         save_data(normalized, sync_remote=False)
         return normalized
 
-    # 3. Cache runtime (/tmp di Vercel)
     runtime_data = _read_json_file(DATA_FILE)
     if runtime_data is not None:
         return normalize_data(runtime_data)
 
-    # 4. Seed lokal repo
     for candidate in (
         os.path.join(BASE_DIR, "data", "site_data.json"),
         os.path.join(BASE_DIR, "data.json"),
@@ -419,9 +417,9 @@ def _resolve_gambar_form(req, field_file: str, field_url: str, field_sumber: str
     raw_url = (req.form.get(field_url) or "").strip()
     if raw_url:
         if "instagram.com" in raw_url and sumber == "instagram":
-            return "/static/logo.jpeg", "instagram"
+            return "", "instagram"
         return _normalize_media_url(raw_url, sumber, is_video=False), sumber
-    return "/static/logo.jpeg", sumber
+    return "", sumber
 
 
 def simpan_poster_prioritas(req, data: dict) -> None:
@@ -434,15 +432,15 @@ def simpan_poster_prioritas(req, data: dict) -> None:
 
     fotos_baru = []
     for idx in range(3):
-        prev = existing_fotos[idx] if idx < len(existing_fotos) else {"gambar": "/static/logo.jpeg", "caption": "", "ig_url": ""}
+        prev = existing_fotos[idx] if idx < len(existing_fotos) else {"gambar": "", "caption": "", "ig_url": ""}
         caption = (req.form.get(f"prioritas_caption_{idx}") or prev.get("caption", "")).strip()
         ig_url = _clean_ig_url(req.form.get(f"prioritas_ig_{idx}") or prev.get("ig_url", ""))
-        gambar_raw = (req.form.get(f"prioritas_gambar_url_{idx}") or prev.get("gambar", "/static/logo.jpeg")).strip()
+        gambar_raw = (req.form.get(f"prioritas_gambar_url_{idx}") or prev.get("gambar", "")).strip()
 
         if "instagram.com" in gambar_raw:
             if not ig_url:
                 ig_url = _clean_ig_url(gambar_raw)
-            gambar_url = prev.get("gambar") or "/static/logo.jpeg"
+            gambar_url = prev.get("gambar") or ""
         else:
             gambar_url = _normalize_media_url(gambar_raw, "drive" if "drive.google.com" in gambar_raw else "lainnya")
 
@@ -750,7 +748,7 @@ def admin():
                 "tanggal": (request.form.get("tanggal") or datetime.now().strftime("%d %B %Y")).strip(),
                 "ringkasan": (request.form.get("ringkasan") or "").strip(),
                 "isi_lengkap": (request.form.get("ringkasan") or "").strip(),
-                "gambar": "/static/logo.jpeg",
+                "gambar": "",
                 "sumber": "upload",
             })
             anchor = "#tab-opini"
@@ -1033,7 +1031,7 @@ def admin_terbitkan_artikel(komplain_id):
             "tanggal": datetime.now().strftime("%d %B %Y"),
             "ringkasan": (target.get("isi_komplain") or "")[:180],
             "isi_lengkap": target.get("isi_komplain") or "",
-            "gambar": target.get("file_url") if str(target.get("file_url", "")).startswith(("/uploads/", "/static/", "http")) else "/static/logo.jpeg",
+            "gambar": target.get("file_url") if str(target.get("file_url", "")).startswith(("/uploads/", "/static/", "http")) else "",
             "sumber": "warga",
         })
         synced, detail = save_data(data, sync_remote=True)
