@@ -8,7 +8,7 @@ import mimetypes
 import xml.etree.ElementTree as ET
 import urllib.request
 import urllib.error
-from datetime import datetime
+from datetime import datetime, timezone
 from flask import Flask, render_template, request, redirect, url_for, session, flash
 from werkzeug.utils import secure_filename
 
@@ -20,7 +20,12 @@ ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'harapanjaya2026')
 
 SUPABASE_URL = os.environ.get('SUPABASE_URL', '').rstrip('/')
-SUPABASE_KEY = os.environ.get('SUPABASE_KEY', '')
+SUPABASE_KEY = (
+    os.environ.get('SUPABASE_SERVICE_ROLE_KEY')
+    or os.environ.get('SUPABASE_KEY')
+    or os.environ.get('SUPABASE_ANON_KEY')
+    or ''
+)
 SUPABASE_BUCKET = os.environ.get('SUPABASE_BUCKET', 'uploads')
 SUPABASE_TABLE = 'portal_store'
 PORTAL_ROW_ID = 1
@@ -306,7 +311,7 @@ def save_data(data):
         body = json.dumps({
             'id': PORTAL_ROW_ID,
             'payload': data,
-            'updated_at': datetime.utcnow().isoformat() + 'Z'
+            'updated_at': datetime.now(timezone.utc).isoformat()
         }, ensure_ascii=False).encode('utf-8')
         _supabase_request(
             f"/rest/v1/{SUPABASE_TABLE}?on_conflict=id",
@@ -368,7 +373,6 @@ def resolve_image_input(file_field, sumber_field, link_field, subfolder, ig_fall
     ig_fallback = request.form.get(ig_fallback_field, '').strip() if ig_fallback_field else ''
     file_img = request.files.get(file_field)
 
-    # Jika kolom link utama kosong tapi kolom link IG diisi, gunakan link IG sebagai fallback
     if not raw_link and ig_fallback:
         raw_link = ig_fallback
 
@@ -376,7 +380,6 @@ def resolve_image_input(file_field, sumber_field, link_field, subfolder, ig_fall
         if file_img and file_img.filename != '':
             saved = save_uploaded_asset(file_img, subfolder, ALLOWED_IMAGE_EXT)
             if saved:
-                # Jika user meng-upload foto DAN mengisi link IG, tetap ambil caption dari IG
                 auto_cap = ''
                 if ig_fallback and 'instagram.com' in ig_fallback:
                     _, auto_cap = fetch_instagram_metadata(ig_fallback)
@@ -400,6 +403,65 @@ def resolve_image_input(file_field, sumber_field, link_field, subfolder, ig_fall
 
     resolved = normalize_media_url(raw_link, sumber, is_video=False)
     return resolved, sumber, '', ''
+
+
+def _simpan_kiriman_warga(jenis_default):
+    data = load_data()
+    if 'komplain_list' not in data:
+        data['komplain_list'] = []
+
+    jenis_kiriman = (request.form.get('jenis_kiriman') or jenis_default).strip()
+    nama_pelapor = (request.form.get('nama_pelapor') or request.form.get('nama_penulis') or '').strip()
+    kontak_pelapor = (request.form.get('kontak_pelapor') or request.form.get('kontak_penulis') or '').strip()
+    rw_wilayah = request.form.get('rw_wilayah', '').strip()
+    kategori_bidang = (
+        request.form.get('kategori_bidang')
+        or request.form.get('kategori_artikel')
+        or ('Opini Pemuda' if jenis_kiriman == 'Kirim / Upload Artikel' else 'Umum / Sekretariat')
+    ).strip()
+    subjek = (request.form.get('subjek') or request.form.get('judul_artikel') or '').strip()
+    isi_komplain = (request.form.get('isi_komplain') or request.form.get('isi_artikel') or '').strip()
+
+    if not nama_pelapor or not isi_komplain:
+        flash('Nama lengkap dan uraian isi wajib diisi.', 'error')
+        return redirect(url_for('kirim_artikel') + '#form-artikel' if jenis_default == 'Kirim / Upload Artikel' else '/kontak#form-komplain')
+
+    file_url = ''
+    file_nama = ''
+    uploaded_file = request.files.get('file_artikel') or request.files.get('file_bukti')
+    if uploaded_file and uploaded_file.filename != '':
+        if allowed_file(uploaded_file.filename, ALLOWED_ARTIKEL_EXT):
+            saved_url = save_uploaded_asset(uploaded_file, 'artikel', ALLOWED_ARTIKEL_EXT)
+            if saved_url:
+                file_url = saved_url
+                file_nama = uploaded_file.filename
+        else:
+            flash('Format file tidak didukung. Gunakan PDF, DOC, DOCX, TXT, JPG, PNG, atau WEBP.', 'error')
+            return redirect(url_for('kirim_artikel') + '#form-artikel' if jenis_default == 'Kirim / Upload Artikel' else '/kontak#form-komplain')
+
+    new_id = max([item.get('id', 0) for item in data['komplain_list']], default=0) + 1
+    data['komplain_list'].insert(0, {
+        'id': new_id,
+        'jenis_kiriman': jenis_kiriman,
+        'nama_pelapor': nama_pelapor,
+        'kontak_pelapor': kontak_pelapor,
+        'rw_wilayah': rw_wilayah,
+        'kategori_bidang': kategori_bidang,
+        'subjek': subjek or ('Artikel Pemuda' if jenis_kiriman == 'Kirim / Upload Artikel' else 'Pengaduan Warga'),
+        'isi_komplain': isi_komplain,
+        'file_url': file_url,
+        'file_nama': file_nama,
+        'tanggal': datetime.now().strftime('%d %B %Y %H:%M'),
+        'status': 'Baru'
+    })
+
+    save_data(data)
+    if jenis_kiriman == 'Kirim / Upload Artikel':
+        flash('Terima kasih! Naskah artikel Anda berhasil dikirim & diunggah untuk ditinjau redaksi.', 'success')
+        return redirect(url_for('kirim_artikel') + '#form-artikel')
+
+    flash('Terima kasih! Komplain / pengaduan Anda telah diterima oleh Sekretariat Karang Taruna.', 'success')
+    return redirect('/kontak#form-komplain')
 
 
 # ==================== HALAMAN PUBLIK ====================
@@ -554,59 +616,17 @@ def kontak():
     return render_template('index.html', data=data, halaman='kontak')
 
 
+@app.route('/kirim-artikel', methods=['GET', 'POST'])
+def kirim_artikel():
+    if request.method == 'POST':
+        return _simpan_kiriman_warga('Kirim / Upload Artikel')
+    data = load_data()
+    return render_template('index.html', data=data, halaman='kirim_artikel')
+
+
 @app.route('/kirim-komplain', methods=['POST'])
 def kirim_komplain():
-    data = load_data()
-    if 'komplain_list' not in data:
-        data['komplain_list'] = []
-
-    jenis_kiriman = request.form.get('jenis_kiriman', 'Komplain / Pengaduan').strip()
-    nama_pelapor = request.form.get('nama_pelapor', '').strip()
-    kontak_pelapor = request.form.get('kontak_pelapor', '').strip()
-    rw_wilayah = request.form.get('rw_wilayah', '').strip()
-    kategori_bidang = request.form.get('kategori_bidang', 'Umum / Sekretariat').strip()
-    subjek = request.form.get('subjek', '').strip()
-    isi_komplain = request.form.get('isi_komplain', '').strip()
-
-    if not nama_pelapor or not isi_komplain:
-        flash('Nama lengkap dan uraian isi wajib diisi.', 'error')
-        return redirect('/kontak#form-komplain')
-
-    file_url = ''
-    file_nama = ''
-    uploaded_file = request.files.get('file_artikel')
-    if uploaded_file and uploaded_file.filename != '':
-        if allowed_file(uploaded_file.filename, ALLOWED_ARTIKEL_EXT):
-            saved_url = save_uploaded_asset(uploaded_file, 'artikel', ALLOWED_ARTIKEL_EXT)
-            if saved_url:
-                file_url = saved_url
-                file_nama = uploaded_file.filename
-        else:
-            flash('Format file tidak didukung. Gunakan PDF, DOC, DOCX, TXT, JPG, PNG, atau WEBP.', 'error')
-            return redirect('/kontak#form-komplain')
-
-    new_id = max([item.get('id', 0) for item in data['komplain_list']], default=0) + 1
-    data['komplain_list'].insert(0, {
-        'id': new_id,
-        'jenis_kiriman': jenis_kiriman,
-        'nama_pelapor': nama_pelapor,
-        'kontak_pelapor': kontak_pelapor,
-        'rw_wilayah': rw_wilayah,
-        'kategori_bidang': kategori_bidang,
-        'subjek': subjek or ('Artikel Pemuda' if jenis_kiriman == 'Kirim / Upload Artikel' else 'Pengaduan Warga'),
-        'isi_komplain': isi_komplain,
-        'file_url': file_url,
-        'file_nama': file_nama,
-        'tanggal': datetime.now().strftime('%d %B %Y %H:%M'),
-        'status': 'Baru'
-    })
-
-    save_data(data)
-    if jenis_kiriman == 'Kirim / Upload Artikel':
-        flash('Terima kasih! Naskah artikel Anda berhasil dikirim & diunggah untuk ditinjau redaksi.', 'success')
-    else:
-        flash('Terima kasih! Komplain / pengaduan Anda telah diterima oleh Sekretariat Karang Taruna.', 'success')
-    return redirect('/kontak#form-komplain')
+    return _simpan_kiriman_warga('Komplain / Pengaduan')
 
 
 # ==================== AUTENTIKASI & PANEL ADMIN ====================
