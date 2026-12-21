@@ -24,6 +24,7 @@
   "video_dokumentasi": {
     "judul": "Video Dokumentasi Kegiatan",
     "tipe": "embed",
+    "sumber": "youtube",
     "url": "https://www.youtube.com/embed/dQw4w9WgXcQ"
   },
   "posters": [
@@ -47,15 +48,7 @@
       "ig_url": ""
     }
   ],
-  "galeri": [
-    {
-      "gambar": "/static/logo.jpeg",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya",
-      "tanggal": "2026",
-      "sumber": "lokal",
-      "ig_url": ""
-    }
-  ],
+  "galeri": [],
   "dokumentasi": [
     {
       "gambar": "/static/logo.jpeg",
