@@ -58,7 +58,7 @@
         .video-container { position: relative; width: 100%; max-width: 820px; margin: 0 auto; aspect-ratio: 16 / 9; background-color: #000000; border-radius: 6px; overflow: hidden; }
         .video-container iframe, .video-container video { width: 100%; height: 100%; border: none; display: block; }
 
-        /* BERITA & KEGIATAN TERBARU (FOTO AWAL SAJA, PAS 4:5 TANPA TERPOTONG) */
+        /* BERITA & KEGIATAN TERBARU */
         .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
         .news-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.05); transition: transform 0.2s ease, box-shadow 0.2s ease; }
         .news-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
@@ -115,7 +115,15 @@
         .priority-poster-body h4 { color: #111827; font-size: 1.15rem; font-weight: 800; margin-bottom: 22px; }
         .priority-photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
         .priority-photo-grid img { width: 100%; height: 200px; object-fit: cover; border: 2px solid #d1d5db; border-radius: 4px; }
-        .org-chart-poster { background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #f1f5f9 100%); border: 2px solid #cbd5e1; border-radius: 8px; padding: 28px 20px; overflow-x: auto; }
+
+        /* STRUKTUR ORGANISASI */
+        .org-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .org-toolbar-hint { font-size: 0.82rem; color: #4b5563; font-weight: 600; }
+        .org-mode-switch { display: inline-flex; border: 1.5px solid #b52b22; border-radius: 6px; overflow: hidden; background: #ffffff; }
+        .org-mode-btn { border: none; background: transparent; color: #b52b22; padding: 7px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+        .org-mode-btn.active { background: #b52b22; color: #ffffff; }
+        .org-chart-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; }
+        .org-chart-poster { background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #f1f5f9 100%); border: 2px solid #cbd5e1; border-radius: 8px; padding: 28px 20px; min-width: 940px; }
         .org-chart-header { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 22px; text-align: center; }
         .org-chart-logo-img { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2.5px solid #e6b800; box-shadow: 0 3px 8px rgba(0,0,0,0.18); flex-shrink: 0; }
         .org-chart-header h3 { color: #b52b22; font-size: 1.35rem; font-weight: 900; line-height: 1.3; text-transform: uppercase; }
@@ -151,6 +159,17 @@
         .org-info-banner { margin-top: 20px; background-color: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid #b52b22; border-radius: 6px; padding: 14px 18px; font-size: 0.8rem; color: #374151; line-height: 1.55; }
         .org-info-banner strong { color: #111827; }
         .org-dasar-hukum { margin-top: 18px; font-size: 0.82rem; font-weight: 800; color: #1f2937; border-top: 1px solid #cbd5e1; padding-top: 12px; }
+
+        /* Mode Daftar Vertikal (otomatis aktif di HP bila dipilih) */
+        .org-mobile-list { display: none; background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 40%, #f1f5f9 100%); border: 2px solid #cbd5e1; border-radius: 8px; padding: 16px 14px; }
+        .org-mobile-group { margin-bottom: 16px; }
+        .org-mobile-group-title { background: #b52b22; color: #ffffff; font-size: 0.78rem; font-weight: 800; padding: 7px 12px; border-radius: 6px; margin-bottom: 10px; text-transform: uppercase; }
+        .org-mobile-card { background: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid #ea580c; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
+        .org-mobile-card.lbh { border-left-color: #b52b22; }
+        .org-mobile-role { font-size: 0.72rem; font-weight: 800; color: #b52b22; text-transform: uppercase; }
+        .org-mobile-name { font-size: 0.92rem; font-weight: 800; color: #111827; margin-top: 2px; }
+        .org-mobile-desc { font-size: 0.78rem; color: #4b5563; margin-top: 2px; }
+
         .circle-nav-row { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 26px; }
         .circle-nav-btn { width: 38px; height: 38px; border-radius: 50%; background-color: #ffffff; border: 1px solid #d1d5db; color: #4b5563; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 0.95rem; box-shadow: 0 2px 5px rgba(0,0,0,0.06); transition: all 0.2s; }
         .circle-nav-btn:hover { background-color: #b52b22; color: #ffffff; border-color: #b52b22; }
@@ -220,6 +239,7 @@
         footer p, footer a { font-size: 0.88rem; color: #f3f4f6; text-decoration: none; display: block; margin-bottom: 7px; }
         footer a:hover { color: #fde047; text-decoration: underline; }
         .footer-bottom { text-align: center; padding-top: 18px; font-size: 0.82rem; color: rgba(255,255,255,0.85); }
+
         @media (max-width: 900px) {
             html, body { max-width: 100%; overflow-x: hidden; }
             .top-bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 14px; }
@@ -270,29 +290,32 @@
             .yellow-banner { padding: 24px 14px; }
             .yellow-banner h2 { font-size: 1.45rem; }
             .beranda-wrapper, .directory-wrapper, .galeri-feed-wrapper, .single-page-container { padding: 0 14px; }
-            .red-outlined-box { padding: 18px 16px; }
+            .red-outlined-box { padding: 18px 14px; }
             .welcome-heading { font-size: 1.25rem; margin: 24px 0 18px 0; }
             .directory-big-heading { font-size: 1.2rem; }
-            .layanan-grid, .news-grid, .priority-photo-grid, .prestasi-grid, .komplain-grid, .footer-grid, .org-pembina-grid, .org-level-grid-3, .org-councils-grid, .org-waketum-lbh-row, .org-level-grid-5 { grid-template-columns: 1fr; }
+
+            .layanan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+            .layanan-item { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 10px; justify-content: center; }
+            .layanan-circle { width: 58px; height: 58px; font-size: 1.45rem; margin-bottom: 8px; }
+            .layanan-label { font-size: 0.8rem; }
+
+            .news-grid, .priority-photo-grid, .prestasi-grid, .komplain-grid { grid-template-columns: 1fr; }
             .ig-feed-grid { grid-template-columns: repeat(2, 1fr); }
-            .directory-box, .doc-sheet-card, .content-card { padding: 20px 16px; }
-            .org-lbh-branch { border-left: none; border-top: 2px dashed #b52b22; padding-left: 0; padding-top: 12px; }
-            .org-chart-header { flex-direction: column; }
-            .org-chart-header h3 { font-size: 1.02rem; }
-            .org-person-card { min-width: 0 !important; width: 100%; }
+            .directory-box, .doc-sheet-card, .content-card { padding: 18px 14px; }
             .poster-img-slide img { max-height: 360px; }
 
-            footer { padding: 30px 16px 96px 16px; }
-            footer a, footer p, .text-justify, .directory-box a, .content-card a {
-                overflow-wrap: anywhere;
-                word-break: break-word;
-            }
-            .floating-wa {
-                right: 12px;
-                bottom: 14px;
-                padding: 6px 12px 6px 8px;
-                gap: 7px;
-            }
+            /* Struktur Organisasi di HP: default Mode Daftar rapi, Mode Bagan bisa di-scroll */
+            .org-mobile-list.is-active { display: block; }
+            .org-chart-scroll.is-hidden { display: none; }
+            .org-councils-grid { grid-template-columns: 1fr; }
+
+            footer { padding: 26px 16px 92px 16px; }
+            .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; padding-bottom: 18px; }
+            .footer-grid > div:first-child { grid-column: 1 / -1; }
+            footer h4 { font-size: 0.88rem; margin-bottom: 8px; }
+            footer p, footer a { font-size: 0.82rem; margin-bottom: 5px; line-height: 1.4; overflow-wrap: anywhere; word-break: break-word; }
+            .text-justify, .directory-box a, .content-card a { overflow-wrap: anywhere; word-break: break-word; }
+            .floating-wa { right: 12px; bottom: 14px; padding: 6px 12px 6px 8px; gap: 7px; }
             .floating-wa-icon { width: 30px; height: 30px; font-size: 1rem; }
             .floating-wa-text { font-size: 0.64rem; }
             .floating-wa-text span { font-size: 0.6rem; }
@@ -347,7 +370,6 @@
 
     {% if halaman == 'beranda' %}
     <div class="beranda-wrapper">
-        <!-- SLIDER POSTER BERANDA -->
         <div class="hero-carousel" id="heroCarousel">
             {% for ps in data.posters %}
             {% set is_ig_slide = ps.get('sumber') == 'instagram' or ('instagram.com' in (ps.get('ig_url') or '')) or ('instagram.com' in (ps.get('gambar') or '')) %}
@@ -379,7 +401,6 @@
 
         <h2 class="welcome-heading">SELAMAT DATANG DI WEBSITE<br>KARANG TARUNA HARAPAN JAYA</h2>
 
-        <!-- LAYANAN KARANG TARUNA -->
         <div class="red-pill-bar">Layanan Karang Taruna</div>
         <div class="red-outlined-box">
             <h3 class="layanan-subjudul">Layanan Karang Taruna Kelurahan Harapan Jaya Kota Bekasi</h3>
@@ -403,7 +424,6 @@
             </div>
         </div>
 
-        <!-- SAMBUTAN KETUA -->
         <div class="red-pill-bar">Sambutan Ketua Karang Taruna</div>
         <div class="red-outlined-box sambutan-box">
             <h4>Sambutan Ketua Karang Taruna Kelurahan Harapan Jaya</h4>
@@ -413,7 +433,6 @@
             <div class="sambutan-ttd">Pengurus Karang Taruna Harapan Jaya (Periode 2026–2031)</div>
         </div>
 
-        <!-- VIDEO DOKUMENTASI -->
         <div class="red-pill-bar">{{ data.video_dokumentasi.judul }}</div>
         <div class="red-outlined-box">
             <div class="video-container">
@@ -428,7 +447,6 @@
             </div>
         </div>
 
-        <!-- BERITA & KEGIATAN TERBARU (FOTO AWAL SAJA, TANPA VIDEO) -->
         <div class="red-pill-bar">Berita &amp; Kegiatan Terbaru</div>
         <div class="red-outlined-box">
             <div class="news-grid">
@@ -728,182 +746,56 @@
         <div class="doc-sheet-card">
             {% if bagian == 'struktur' %}
             {% set pd = data.get('pembina_dewan', {}) %}
-            <div class="org-chart-poster">
-                <div class="org-chart-header">
+
+            <div class="org-toolbar">
+                <span class="org-toolbar-hint" id="orgHintText">Mode Daftar (nyaman di HP) • Pilih Mode Bagan untuk geser penuh ala laptop</span>
+                <div class="org-mode-switch" role="group" aria-label="Mode Tampilan Struktur">
+                    <button type="button" class="org-mode-btn active" id="btnOrgList" onclick="setOrgMode('list')">📋 Mode Daftar</button>
+                    <button type="button" class="org-mode-btn" id="btnOrgChart" onclick="setOrgMode('chart')">🗂️ Mode Bagan</button>
+                </div>
+            </div>
+
+            <!-- MODE DAFTAR VERTIKAL (RAPI DI HP) -->
+            <div class="org-mobile-list is-active" id="orgMobileList">
+                <div class="org-chart-header" style="margin-bottom: 14px;">
                     <img src="/static/logo.jpeg" alt="Logo Karang Taruna" class="org-chart-logo-img">
                     <div>
-                        <h3>STRUKTUR ORGANISASI KARANG TARUNA HARAPAN JAYA<br>KECAMATAN BEKASI UTARA KOTA BEKASI PERIODE 2026-2031</h3>
-                        <div class="org-chart-subtitle">BAGAN STRUKTUR ORGANISASI • PERIODE 2026–2031 • 40 PENGURUS</div>
+                        <h3 style="font-size: 1.05rem;">STRUKTUR ORGANISASI KARANG TARUNA HARAPAN JAYA</h3>
+                        <div class="org-chart-subtitle">PERIODE 2026–2031 • 40 PENGURUS</div>
                     </div>
                 </div>
 
-                <div class="org-pembina-grid">
-                    <div class="org-pembina-box">
-                        <div class="org-pembina-role">Pembina Umum</div>
-                        <div class="org-pembina-name">{{ pd.get('pembina_umum', 'Lurah Harapan Jaya') }}</div>
-                    </div>
-                    <div class="org-pembina-box">
-                        <div class="org-pembina-role">Pembina Teknis</div>
-                        <div class="org-pembina-name">{{ pd.get('pembina_teknis', 'Kasie Kesos Kelurahan Harapan Jaya') }}</div>
-                    </div>
-                    <div class="org-pembina-box">
-                        <div class="org-pembina-role">Pembina</div>
-                        <div class="org-pembina-name">
-                            {% for p_aman in pd.get('pembina_keamanan', ['Babinkamtibmas', 'Bimaspol']) %}
-                            <div>{{ p_aman }}</div>
-                            {% endfor %}
-                        </div>
-                    </div>
-                </div>
-                <div class="org-dashed-vline"></div>
-
-                <div class="org-level-top">
-                    <div class="org-person-card" style="min-width: 310px;">
-                        <div class="org-avatar">👤</div>
-                        <div class="org-orange-plate">
-                            KETUA UMUM
-                            <span>{{ data.pengurus.ketua }}</span>
-                            <small>Pemegang Visi &amp; Keputusan Tertinggi</small>
-                        </div>
-                    </div>
+                <div class="org-mobile-group">
+                    <div class="org-mobile-group-title">Pembina</div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Pembina Umum</div><div class="org-mobile-name">{{ pd.get('pembina_umum', 'Lurah Harapan Jaya') }}</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Pembina Teknis</div><div class="org-mobile-name">{{ pd.get('pembina_teknis', 'Kasie Kesos Kelurahan Harapan Jaya') }}</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Pembina Keamanan</div><div class="org-mobile-name">{{ pd.get('pembina_keamanan', ['Babinkamtibmas', 'Bimaspol']) | join(' • ') }}</div></div>
                 </div>
 
-                <div class="org-vline"></div>
-
-                <div class="org-waketum-lbh-row">
-                    <div></div>
-                    <div class="org-person-card">
-                        <div class="org-avatar">👤</div>
-                        <div class="org-orange-plate">
-                            WAKIL KETUA UMUM
-                            <span>{{ data.pengurus.get('waketum', 'Aji Sumantri') }}</span>
-                            <small>Pelaksana Operasional Harian</small>
-                        </div>
+                <div class="org-mobile-group">
+                    <div class="org-mobile-group-title">Pimpinan &amp; Kesekretariatan</div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Ketua Umum</div><div class="org-mobile-name">{{ data.pengurus.ketua }}</div><div class="org-mobile-desc">Pemegang Visi &amp; Keputusan Tertinggi</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua Umum</div><div class="org-mobile-name">{{ data.pengurus.get('waketum', 'Aji Sumantri') }}</div><div class="org-mobile-desc">Pelaksana Operasional Harian</div></div>
+                    <div class="org-mobile-card lbh">
+                        <div class="org-mobile-role">Badan Otonom LBH</div>
+                        <div class="org-mobile-name">Advisor: {{ data.pengurus.get('advisor_lbh') or 'Mahfud Latuconsina, S.H' }}</div>
+                        <div class="org-mobile-desc">Koordinator: {{ data.pengurus.direktur_lbh or 'Ari Wijaya' }} • {{ data.pengurus.get('koordinator_lbh2') or data.pengurus.get('anggota_lbh') or 'M. Faqih Zuhdy, S.H' }}</div>
                     </div>
-                    <div class="org-lbh-branch">
-                        <div class="org-person-card">
-                            <div class="org-avatar">⚖️</div>
-                            <div class="org-orange-plate">
-                                BADAN OTONOM LBH
-                                <small style="margin-top: 5px;"><strong>Advisor:</strong> {{ data.pengurus.get('advisor_lbh') or 'Mahfud Latuconsina, S.H' }}</small>
-                                <small><strong>Koordinator:</strong> {{ data.pengurus.direktur_lbh or 'Ari Wijaya' }}</small>
-                                <small><strong>Koordinator:</strong> {{ data.pengurus.get('koordinator_lbh2') or data.pengurus.get('anggota_lbh') or 'M. Faqih Zuhdy, S.H' }}</small>
-                            </div>
-                        </div>
-                        <div class="org-lbh-note">▲ Badan Otonom Independen — Langsung di bawah Ketua Umum</div>
-                    </div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Sekretaris 1</div><div class="org-mobile-name">{{ data.pengurus.get('sekretaris1', data.pengurus.get('sekretaris', 'Fadli Rabani Assalam')) }}</div><div class="org-mobile-desc">Surat, Proposal, MoU, Legalitas</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Sekretaris 2</div><div class="org-mobile-name">{{ data.pengurus.get('sekretaris2', 'Pupung Dianing Ratri') }}</div><div class="org-mobile-desc">Database, Data, KPI</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Bendahara Umum</div><div class="org-mobile-name">{{ data.pengurus.bendahara }}</div><div class="org-mobile-desc">Keuangan &amp; Aset</div></div>
                 </div>
 
-                <div class="org-vline"></div>
-
-                <div class="org-level-grid-3">
-                    <div class="org-person-card">
-                        <div class="org-avatar">👤</div>
-                        <div class="org-orange-plate">
-                            SEKRETARIS 1
-                            <span>{{ data.pengurus.get('sekretaris1', data.pengurus.get('sekretaris', 'Fadli Rabani Assalam')) }}</span>
-                            <small>Surat, Proposal, MoU, Legalitas</small>
-                        </div>
-                    </div>
-                    <div class="org-person-card">
-                        <div class="org-avatar">👤</div>
-                        <div class="org-orange-plate">
-                            SEKRETARIS 2
-                            <span>{{ data.pengurus.get('sekretaris2', 'Pupung Dianing Ratri') }}</span>
-                            <small>Database, Data, KPI</small>
-                        </div>
-                    </div>
-                    <div class="org-person-card">
-                        <div class="org-avatar">👤</div>
-                        <div class="org-orange-plate">
-                            BENDAHARA UMUM
-                            <span>{{ data.pengurus.bendahara }}</span>
-                            <small>Keuangan &amp; Aset</small>
-                        </div>
-                    </div>
+                <div class="org-mobile-group">
+                    <div class="org-mobile-group-title">5 Wakil Ketua &amp; 10 Bidang</div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua 1 • {{ data.pengurus.waketum1 }}</div><div class="org-mobile-name">Bidang 1: {{ data.pengurus.get('bidang1', 'Renvino Akbar') }} | Bidang 6: {{ data.pengurus.get('bidang6', 'Rizky M') }}</div><div class="org-mobile-desc">Organisasi &amp; Kaderisasi • Pemuda, Olahraga, Seni &amp; Budaya</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua 2 • {{ data.pengurus.waketum2 }}</div><div class="org-mobile-name">Bidang 2: {{ data.pengurus.get('bidang2', 'Mulia (Bedel)') }} | Bidang 10: {{ data.pengurus.get('bidang10', 'Arief') }}</div><div class="org-mobile-desc">UMKM &amp; Ekonomi Kreatif • Ketenagakerjaan &amp; Relasi Industri</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua 3 • {{ data.pengurus.waketum3 }}</div><div class="org-mobile-name">Bidang 3: {{ data.pengurus.get('bidang3', 'Fredik Tony') }} | Bidang 8: {{ data.pengurus.get('bidang8', 'Indra Bayu') }}</div><div class="org-mobile-desc">Lingkungan &amp; Mitigasi Bencana • Kominfo &amp; Hub. Antar Lembaga</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua 4 • {{ data.pengurus.waketum4 }}</div><div class="org-mobile-name">Bidang 4: {{ data.pengurus.get('bidang4', 'Akmal Faiz') }} | Bidang 5: {{ data.pengurus.get('bidang5', 'M. Firman') }}</div><div class="org-mobile-desc">Keagamaan • Pendidikan &amp; Politik</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua 5 • {{ data.pengurus.waketum5 }}</div><div class="org-mobile-name">Bidang 7: {{ data.pengurus.get('bidang7', 'Rabiatul Adawiyah') }} | Bidang 9: {{ data.pengurus.get('bidang9', 'Rizki Anggraini') }}</div><div class="org-mobile-desc">Kesehatan &amp; Kesejahteraan • Pemberdayaan Perempuan &amp; Anak</div></div>
                 </div>
 
-                <div class="org-vline"></div>
-                <div class="org-section-pill">5 Wakil Ketua — Masing-masing Koordinasi 2 Bidang</div>
-
-                <div class="org-level-grid-5">
-                    <div>
-                        <div class="org-person-card compact">
-                            <div class="org-avatar">👤</div>
-                            <div class="org-orange-plate">WAKIL KETUA 1<span>{{ data.pengurus.waketum1 }}</span><small>Bidang 1 &amp; 6</small></div>
-                        </div>
-                        <div class="org-bidang-vconnector"></div>
-                        <div class="org-person-card compact">
-                            <div class="org-orange-plate">BIDANG 1<span>{{ data.pengurus.get('bidang1', 'Renvino Akbar') }}</span><small>Organisasi, Kaderisasi &amp; Keanggotaan</small></div>
-                        </div>
-                        <div class="org-bidang-vconnector"></div>
-                        <div class="org-person-card compact">
-                            <div class="org-orange-plate">BIDANG 6<span>{{ data.pengurus.get('bidang6', 'Rizky M') }}</span><small>Pemuda, Olahraga, Seni &amp; Budaya</small></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="org-person-card compact">
-                            <div class="org-avatar">👤</div>
-                            <div class="org-orange-plate">WAKIL KETUA 2<span>{{ data.pengurus.waketum2 }}</span><small>Bidang 2 &amp; 10</small></div>
-                        </div>
-                        <div class="org-bidang-vconnector"></div>
-                        <div class="org-person-card compact">
-                            <div class="org-orange-plate">BIDANG 2<span>{{ data.pengurus.get('bidang2', 'Mulia (Bedel)') }}</span><small>UMKM &amp; Ekonomi Kreatif (Digital)</small></div>
-                        </div>
-                        <div class="org-bidang-vconnector"></div>
-                        <div class="org-person-card compact">
-                            <div class="org-orange-plate">BIDANG 10<span>{{ data.pengurus.get('bidang10', 'Arief') }}</span><small>Ketenagakerjaan &amp; Relasi Industri</small></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="org-person-card compact">
-                            <div class="org-avatar">👤</div>
-                            <div class="org-orange-plate">WAKIL KETUA 3<span>{{ data.pengurus.waketum3 }}</span><small>Bidang 3 &amp; 8</small></div>
-                        </div>
-                        <div class="org-bidang-vconnector"></div>
-                        <div class="org-person-card compact">
-                            <div class="org-orange-plate">BIDANG 3<span>{{ data.pengurus.get('bidang3', 'Fredik Tony') }}</span><small>Inovasi Lingkungan &amp; Mitigasi Bencana</small></div>
-                        </div>
-                        <div class="org-bidang-vconnector"></div>
-                        <div class="org-person-card compact">
-                            <div class="org-orange-plate">BIDANG 8<span>{{ data.pengurus.get('bidang8', 'Indra Bayu') }}</span><small>Kominfo &amp; Hub. Antar Lembaga</small></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="org-person-card compact">
-                            <div class="org-avatar">👤</div>
-                            <div class="org-orange-plate">WAKIL KETUA 4<span>{{ data.pengurus.waketum4 }}</span><small>Bidang 4 &amp; 5</small></div>
-                        </div>
-                        <div class="org-bidang-vconnector"></div>
-                        <div class="org-person-card compact">
-                            <div class="org-orange-plate">BIDANG 4<span>{{ data.pengurus.get('bidang4', 'Akmal Faiz') }}</span><small>Keagamaan</small></div>
-                        </div>
-                        <div class="org-bidang-vconnector"></div>
-                        <div class="org-person-card compact">
-                            <div class="org-orange-plate">BIDANG 5<span>{{ data.pengurus.get('bidang5', 'M. Firman') }}</span><small>Pendidikan &amp; Politik</small></div>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div class="org-person-card compact">
-                            <div class="org-avatar">👤</div>
-                            <div class="org-orange-plate">WAKIL KETUA 5<span>{{ data.pengurus.waketum5 }}</span><small>Bidang 7 &amp; 9</small></div>
-                        </div>
-                        <div class="org-bidang-vconnector"></div>
-                        <div class="org-person-card compact">
-                            <div class="org-orange-plate">BIDANG 7<span>{{ data.pengurus.get('bidang7', 'Rabiatul Adawiyah') }}</span><small>Kesehatan &amp; Kesejahteraan Masyarakat</small></div>
-                        </div>
-                        <div class="org-bidang-vconnector"></div>
-                        <div class="org-person-card compact">
-                            <div class="org-orange-plate">BIDANG 9<span>{{ data.pengurus.get('bidang9', 'Rizki Anggraini') }}</span><small>Pemberdayaan Perempuan &amp; Anak</small></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="org-councils-grid">
+                <div class="org-councils-grid" style="margin-top: 12px;">
                     <div class="org-council-card">
                         <h4>MPKT Kelurahan Harapan Jaya</h4>
                         <ol>
@@ -913,7 +805,7 @@
                         </ol>
                     </div>
                     <div class="org-council-card">
-                        <h4>Majelis Kehormatan Karang Taruna Kelurahan Harapan Jaya</h4>
+                        <h4>Majelis Kehormatan Karang Taruna</h4>
                         <ol>
                             {% for anggota_mk in pd.get('majelis_kehormatan', []) %}
                             <li>{{ anggota_mk }}</li>
@@ -922,28 +814,231 @@
                     </div>
                 </div>
 
-                <div class="org-info-banner">
-                    <p style="margin-bottom: 8px;">
-                        <strong>BADAN OTONOM: LBH — HUKUM &amp; ADVOKASI (Independen, Langsung di Bawah Ketua Umum)</strong><br>
-                        1) <em>Pelayanan Hukum Warga:</em> Konsultasi Gratis tiap Sabtu, Pendampingan 20 Kasus/Tahun, Edukasi Pinjol / Waris / KDRT / Sengketa Tanah.<br>
-                        2) <em>Pendamping Legal Karang Taruna:</em> Mendampingi SOUNDING ke Semua Stakeholder — Audiensi ke Dinas-Dinas, Perusahaan (CSR / Rekrutmen / Sponsorship), Kelurahan, Kecamatan, DPRD, Kampus &amp; Lembaga Lain — Review Draf Surat &amp; MoU, Hadir Saat Negosiasi, Jaga Agar Kesepakatan Aman Secara Hukum.
-                    </p>
-                    <p style="margin-bottom: 8px;">
-                        <strong>ALUR KOORDINASI:</strong><br>
+                <div class="org-info-banner" style="margin-top: 12px;">
+                    <strong>LBH (Independen):</strong> Konsultasi Gratis tiap Sabtu, Pendampingan 20 Kasus/Tahun, &amp; Pendamping Legal Karang Taruna.<br>
+                    <strong>Dasar:</strong> Permensos &amp; P.O PNKT • Periode 2026–2031
+                </div>
+            </div>
+
+            <!-- MODE BAGAN UTUH (SCROLL HORIZONTAL ALA LAPTOP) -->
+            <div class="org-chart-scroll is-hidden" id="orgChartScroll">
+                <div class="org-chart-poster">
+                    <div class="org-chart-header">
+                        <img src="/static/logo.jpeg" alt="Logo Karang Taruna" class="org-chart-logo-img">
+                        <div>
+                            <h3>STRUKTUR ORGANISASI KARANG TARUNA HARAPAN JAYA<br>KECAMATAN BEKASI UTARA KOTA BEKASI PERIODE 2026-2031</h3>
+                            <div class="org-chart-subtitle">BAGAN STRUKTUR ORGANISASI • PERIODE 2026–2031 • 40 PENGURUS</div>
+                        </div>
+                    </div>
+
+                    <div class="org-pembina-grid">
+                        <div class="org-pembina-box">
+                            <div class="org-pembina-role">Pembina Umum</div>
+                            <div class="org-pembina-name">{{ pd.get('pembina_umum', 'Lurah Harapan Jaya') }}</div>
+                        </div>
+                        <div class="org-pembina-box">
+                            <div class="org-pembina-role">Pembina Teknis</div>
+                            <div class="org-pembina-name">{{ pd.get('pembina_teknis', 'Kasie Kesos Kelurahan Harapan Jaya') }}</div>
+                        </div>
+                        <div class="org-pembina-box">
+                            <div class="org-pembina-role">Pembina</div>
+                            <div class="org-pembina-name">
+                                {% for p_aman in pd.get('pembina_keamanan', ['Babinkamtibmas', 'Bimaspol']) %}
+                                <div>{{ p_aman }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="org-dashed-vline"></div>
+
+                    <div class="org-level-top">
+                        <div class="org-person-card" style="min-width: 310px;">
+                            <div class="org-avatar">👤</div>
+                            <div class="org-orange-plate">
+                                KETUA UMUM
+                                <span>{{ data.pengurus.ketua }}</span>
+                                <small>Pemegang Visi &amp; Keputusan Tertinggi</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="org-vline"></div>
+
+                    <div class="org-waketum-lbh-row">
+                        <div></div>
+                        <div class="org-person-card">
+                            <div class="org-avatar">👤</div>
+                            <div class="org-orange-plate">
+                                WAKIL KETUA UMUM
+                                <span>{{ data.pengurus.get('waketum', 'Aji Sumantri') }}</span>
+                                <small>Pelaksana Operasional Harian</small>
+                            </div>
+                        </div>
+                        <div class="org-lbh-branch">
+                            <div class="org-person-card">
+                                <div class="org-avatar">⚖️</div>
+                                <div class="org-orange-plate">
+                                    BADAN OTONOM LBH
+                                    <small style="margin-top: 5px;"><strong>Advisor:</strong> {{ data.pengurus.get('advisor_lbh') or 'Mahfud Latuconsina, S.H' }}</small>
+                                    <small><strong>Koordinator:</strong> {{ data.pengurus.direktur_lbh or 'Ari Wijaya' }}</small>
+                                    <small><strong>Koordinator:</strong> {{ data.pengurus.get('koordinator_lbh2') or data.pengurus.get('anggota_lbh') or 'M. Faqih Zuhdy, S.H' }}</small>
+                                </div>
+                            </div>
+                            <div class="org-lbh-note">▲ Badan Otonom Independen — Langsung di bawah Ketua Umum</div>
+                        </div>
+                    </div>
+
+                    <div class="org-vline"></div>
+
+                    <div class="org-level-grid-3">
+                        <div class="org-person-card">
+                            <div class="org-avatar">👤</div>
+                            <div class="org-orange-plate">
+                                SEKRETARIS 1
+                                <span>{{ data.pengurus.get('sekretaris1', data.pengurus.get('sekretaris', 'Fadli Rabani Assalam')) }}</span>
+                                <small>Surat, Proposal, MoU, Legalitas</small>
+                            </div>
+                        </div>
+                        <div class="org-person-card">
+                            <div class="org-avatar">👤</div>
+                            <div class="org-orange-plate">
+                                SEKRETARIS 2
+                                <span>{{ data.pengurus.get('sekretaris2', 'Pupung Dianing Ratri') }}</span>
+                                <small>Database, Data, KPI</small>
+                            </div>
+                        </div>
+                        <div class="org-person-card">
+                            <div class="org-avatar">👤</div>
+                            <div class="org-orange-plate">
+                                BENDAHARA UMUM
+                                <span>{{ data.pengurus.bendahara }}</span>
+                                <small>Keuangan &amp; Aset</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="org-vline"></div>
+                    <div class="org-section-pill">5 Wakil Ketua — Masing-masing Koordinasi 2 Bidang</div>
+
+                    <div class="org-level-grid-5">
+                        <div>
+                            <div class="org-person-card compact">
+                                <div class="org-avatar">👤</div>
+                                <div class="org-orange-plate">WAKIL KETUA 1<span>{{ data.pengurus.waketum1 }}</span><small>Bidang 1 &amp; 6</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 1<span>{{ data.pengurus.get('bidang1', 'Renvino Akbar') }}</span><small>Organisasi, Kaderisasi &amp; Keanggotaan</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 6<span>{{ data.pengurus.get('bidang6', 'Rizky M') }}</span><small>Pemuda, Olahraga, Seni &amp; Budaya</small></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="org-person-card compact">
+                                <div class="org-avatar">👤</div>
+                                <div class="org-orange-plate">WAKIL KETUA 2<span>{{ data.pengurus.waketum2 }}</span><small>Bidang 2 &amp; 10</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 2<span>{{ data.pengurus.get('bidang2', 'Mulia (Bedel)') }}</span><small>UMKM &amp; Ekonomi Kreatif (Digital)</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 10<span>{{ data.pengurus.get('bidang10', 'Arief') }}</span><small>Ketenagakerjaan &amp; Relasi Industri</small></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="org-person-card compact">
+                                <div class="org-avatar">👤</div>
+                                <div class="org-orange-plate">WAKIL KETUA 3<span>{{ data.pengurus.waketum3 }}</span><small>Bidang 3 &amp; 8</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 3<span>{{ data.pengurus.get('bidang3', 'Fredik Tony') }}</span><small>Inovasi Lingkungan &amp; Mitigasi Bencana</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 8<span>{{ data.pengurus.get('bidang8', 'Indra Bayu') }}</span><small>Kominfo &amp; Hub. Antar Lembaga</small></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="org-person-card compact">
+                                <div class="org-avatar">👤</div>
+                                <div class="org-orange-plate">WAKIL KETUA 4<span>{{ data.pengurus.waketum4 }}</span><small>Bidang 4 &amp; 5</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 4<span>{{ data.pengurus.get('bidang4', 'Akmal Faiz') }}</span><small>Keagamaan</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 5<span>{{ data.pengurus.get('bidang5', 'M. Firman') }}</span><small>Pendidikan &amp; Politik</small></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="org-person-card compact">
+                                <div class="org-avatar">👤</div>
+                                <div class="org-orange-plate">WAKIL KETUA 5<span>{{ data.pengurus.waketum5 }}</span><small>Bidang 7 &amp; 9</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 7<span>{{ data.pengurus.get('bidang7', 'Rabiatul Adawiyah') }}</span><small>Kesehatan &amp; Kesejahteraan Masyarakat</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 9<span>{{ data.pengurus.get('bidang9', 'Rizki Anggraini') }}</span><small>Pemberdayaan Perempuan &amp; Anak</small></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="org-councils-grid">
+                        <div class="org-council-card">
+                            <h4>MPKT Kelurahan Harapan Jaya</h4>
+                            <ol>
+                                {% for anggota_mpkt in pd.get('mpkt', []) %}
+                                <li>{{ anggota_mpkt }}</li>
+                                {% endfor %}
+                            </ol>
+                        </div>
+                        <div class="org-council-card">
+                            <h4>Majelis Kehormatan Karang Taruna Kelurahan Harapan Jaya</h4>
+                            <ol>
+                                {% for anggota_mk in pd.get('majelis_kehormatan', []) %}
+                                <li>{{ anggota_mk }}</li>
+                                {% endfor %}
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="org-info-banner">
+                        <p style="margin-bottom: 8px;">
+                            <strong>BADAN OTONOM: LBH — HUKUM &amp; ADVOKASI (Independen, Langsung di Bawah Ketua Umum)</strong><br>
+                            1) <em>Pelayanan Hukum Warga:</em> Konsultasi Gratis tiap Sabtu, Pendampingan 20 Kasus/Tahun, Edukasi Pinjol / Waris / KDRT / Sengketa Tanah.<br>
+                            2) <em>Pendamping Legal Karang Taruna:</em> Mendampingi SOUNDING ke Semua Stakeholder — Audiensi ke Dinas-Dinas, Perusahaan (CSR / Rekrutmen / Sponsorship), Kelurahan, Kecamatan, DPRD, Kampus &amp; Lembaga Lain — Review Draf Surat &amp; MoU, Hadir Saat Negosiasi, Jaga Agar Kesepakatan Aman Secara Hukum.
+                        </p>
+                        <p style="margin-bottom: 8px;">
+                            <strong>ALUR KOORDINASI:</strong><br>
 - <strong>Perintah Turun:</strong> Ketua Umum ➔ Wakil Ketua Umum ➔ Wakil Ketua ➔ Ketua Bidang ➔ Anggota<br>
 - <strong>Laporan Naik:</strong> Anggota ➔ Ketua Bidang ➔ Wakil Ketua ➔ Wakil Ketua Umum ➔ Ketua Umum <em>(Tidak Boleh Lompat Jalur)</em><br>
 - <strong>Jalur Khusus LBH:</strong> Warga ➔ LBH ➔ Ketua Umum Langsung &nbsp;|&nbsp; <strong>Sounding / Audiensi:</strong> Bidang + Sekretaris 1 + LBH ➔ Wakil Ketua Umum ➔ Ketua Umum
-                    </p>
-                    <p>
-                        <strong>JADWAL RAPAT:</strong> Bidang 1x/Minggu • Wakil Ketua 2x/Bulan • Harian 1x/Bulan • Pleno 1x/3 Bulan<br>
-                        <strong>TOTAL 40 PENGURUS:</strong> Ketua Umum (1) + Wakil Ketua Umum (1) + Sekretaris 1 &amp; 2 (2) + Bendahara Umum (1) + 5 Wakil Ketua + 10 Ketua Bidang + 10 Anggota Bidang + LBH (Advisor + 2 Koordinator) + Anggota Lainnya<br>
-                        <strong>PRINSIP:</strong> Masalah Selesai di Waket Dulu ➔ Naik ke Wakil Ketua Umum ➔ Terakhir ke Ketua Umum • Ketua Umum Pemegang Keputusan Terakhir
-                    </p>
-                </div>
+                        </p>
+                        <p>
+                            <strong>JADWAL RAPAT:</strong> Bidang 1x/Minggu • Wakil Ketua 2x/Bulan • Harian 1x/Bulan • Pleno 1x/3 Bulan<br>
+                            <strong>TOTAL 40 PENGURUS:</strong> Ketua Umum (1) + Wakil Ketua Umum (1) + Sekretaris 1 &amp; 2 (2) + Bendahara Umum (1) + 5 Wakil Ketua + 10 Ketua Bidang + 10 Anggota Bidang + LBH (Advisor + 2 Koordinator) + Anggota Lainnya<br>
+                            <strong>PRINSIP:</strong> Masalah Selesai di Waket Dulu ➔ Naik ke Wakil Ketua Umum ➔ Terakhir ke Ketua Umum • Ketua Umum Pemegang Keputusan Terakhir
+                        </p>
+                    </div>
 
-                <div class="org-dasar-hukum">
-                    DASAR &nbsp;&nbsp;: PERATURAN MENTERI SOSIAL &amp; PERATURAN ORGANISASI (P.O) PENGURUS NASIONAL KARANG TARUNA (PNKT)<br>
-                    PERIODE : 2026 - 2031 • KERJA NYATA • TRANSPARAN • SOLID
+                    <div class="org-dasar-hukum">
+                        DASAR &nbsp;&nbsp;: PERATURAN MENTERI SOSIAL &amp; PERATURAN ORGANISASI (P.O) PENGURUS NASIONAL KARANG TARUNA (PNKT)<br>
+                        PERIODE : 2026 - 2031 • KERJA NYATA • TRANSPARAN • SOLID
+                    </div>
                 </div>
             </div>
 
@@ -1285,6 +1380,40 @@
         function changeSlide(step) { showSlide(currentSlide + step); }
         function goToSlide(index) { showSlide(index); }
         if (slides.length > 0) { setInterval(() => { changeSlide(1); }, 5000); }
+
+        function setOrgMode(mode) {
+            const listEl = document.getElementById('orgMobileList');
+            const chartEl = document.getElementById('orgChartScroll');
+            const btnList = document.getElementById('btnOrgList');
+            const btnChart = document.getElementById('btnOrgChart');
+            const hintEl = document.getElementById('orgHintText');
+            if (!listEl || !chartEl) return;
+
+            if (mode === 'chart') {
+                listEl.classList.remove('is-active');
+                chartEl.classList.remove('is-hidden');
+                btnList.classList.remove('active');
+                btnChart.classList.add('active');
+                if (hintEl) hintEl.textContent = 'Mode Bagan Penuh • Geser ke kiri/kanan untuk melihat seluruh bagan';
+            } else {
+                listEl.classList.add('is-active');
+                chartEl.classList.add('is-hidden');
+                btnList.classList.add('active');
+                btnChart.classList.remove('active');
+                if (hintEl) hintEl.textContent = 'Mode Daftar (nyaman di HP) • Pilih Mode Bagan untuk geser penuh ala laptop';
+            }
+        }
+
+        function syncOrgModeByViewport() {
+            if (!document.getElementById('orgMobileList')) return;
+            if (window.innerWidth > 900) {
+                setOrgMode('chart');
+            } else {
+                setOrgMode('list');
+            }
+        }
+        window.addEventListener('DOMContentLoaded', syncOrgModeByViewport);
+        window.addEventListener('resize', syncOrgModeByViewport);
 
         function toggleFormArtikel() {
             const jenis = document.getElementById('jenisKiriman').value;
