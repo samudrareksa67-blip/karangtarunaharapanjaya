@@ -270,8 +270,12 @@
                     </div>
                     <div class="form-group" id="box-link-prioritas" style="display:none;">
                         <label id="lbl-link-prioritas">Link Foto Poster Utama</label>
-                        <input type="text" name="url_poster_prioritas" id="inp-link-prioritas" value="{{ prioritas.get('gambar', '') }}" placeholder="Tempel link di sini...">
+                        <input type="text" name="url_poster_prioritas" id="inp-link-prioritas" value="{{ prioritas.get('gambar', '') }}" placeholder="Tempel link Drive / IG / URL...">
                         <small class="hint-text" id="hint-link-prioritas"></small>
+                    </div>
+                    <div class="form-group full">
+                        <label>Link Postingan Instagram Poster (Opsional)</label>
+                        <input type="url" name="ig_url_poster_prioritas" value="{{ prioritas.get('ig_url', '') }}" placeholder="https://www.instagram.com/p/...">
                     </div>
                 </div>
 
@@ -285,7 +289,7 @@
                         <img src="{{ f_img }}" alt="{{ foto.caption or 'Foto Prioritas' }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
                         <input type="text" name="caption_{{ loop.index0 }}" value="{{ foto.caption or '' }}" placeholder="Caption foto">
                         <label class="photo-delete-label">
-                            <input type="checkbox" name="hapus_foto" value="{{ loop.index0 }}"> Hapus foto ini
+                            <input type="checkbox" name="hapus_foto" value="{{ loop.index0 }}"> Centang untuk hapus foto
                         </label>
                     </div>
                     {% endfor %}
@@ -296,16 +300,28 @@
 
                 <div class="form-grid">
                     <div class="form-group">
-                        <label>Tambah Foto Dokumentasi Baru (bisa pilih lebih dari 1)</label>
+                        <label>Upload Foto Dokumentasi Baru (bisa pilih lebih dari 1)</label>
                         <input type="file" name="foto_baru" accept=".png,.jpg,.jpeg,.webp" multiple>
                     </div>
                     <div class="form-group">
+                        <label>Sumber Link Dokumentasi Baru</label>
+                        <select name="sumber_dok_link">
+                            <option value="drive">📁 Google Drive</option>
+                            <option value="instagram">📸 Instagram</option>
+                            <option value="lainnya">🔗 URL Langsung</option>
+                        </select>
+                    </div>
+                    <div class="form-group full">
+                        <label>Tambah Foto via Link Google Drive / Instagram (1 link per baris)</label>
+                        <textarea name="url_dok_baru" rows="3" placeholder="https://drive.google.com/file/d/.../view?usp=sharing&#10;https://www.instagram.com/p/.../"></textarea>
+                    </div>
+                    <div class="form-group full">
                         <label>Caption Foto Baru (opsional)</label>
                         <input type="text" name="caption_baru" placeholder="Contoh: Rapat Koordinasi Bazaar UMKM RW">
                     </div>
                 </div>
 
-                <button type="submit" class="btn-save">💾 Simpan Program Prioritas &amp; Poster</button>
+                <button type="submit" class="btn-save">💾 Simpan Perubahan &amp; Hapus Foto Tercengang</button>
             </form>
         </div>
 
