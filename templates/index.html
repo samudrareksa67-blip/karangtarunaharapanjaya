@@ -3,475 +3,1424 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel - {{ data.nama }}</title>
+    <title>{{ data.nama }} - Portal Resmi</title>
     <link rel="icon" type="image/jpeg" href="/static/logo.jpeg">
+    <link rel="apple-touch-icon" href="/static/logo.jpeg">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        body { background-color: #f3f4f6; color: #1f2937; min-height: 100vh; }
+        body { background-color: #ffffff; color: #1f2937; line-height: 1.65; }
+        .top-bar { background-color: #b52b22; color: #ffffff; padding: 7px 6%; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.12); }
+        .top-left { display: flex; align-items: center; gap: 18px; }
+        .top-item { display: flex; align-items: center; gap: 8px; color: #ffffff; text-decoration: none; font-weight: 600; }
+        .top-icon-box { background-color: #ffffff; color: #b52b22; width: 24px; height: 24px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold; }
+        .top-search { display: flex; align-items: center; background-color: #ffffff; border-radius: 3px; overflow: hidden; height: 29px; }
+        .top-search input { border: none; padding: 0 11px; font-size: 0.82rem; color: #374151; outline: none; width: 190px; }
+        .top-search button { background-color: #b52b22; color: #ffffff; border: 1px solid #ffffff; border-left: none; height: 100%; padding: 0 10px; cursor: pointer; font-size: 0.82rem; }
+        .main-header { background-color: #ffffff; padding: 12px 6%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.07); position: sticky; top: 0; z-index: 1000; }
+        .brand-area { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+        .brand-logo-img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #e6b800; box-shadow: 0 2px 6px rgba(0,0,0,0.12); flex-shrink: 0; }
+        .brand-title-stack { display: flex; flex-direction: column; line-height: 1.05; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; }
+        .brand-title-stack .line-1 { color: #b52b22; font-size: 1.08rem; }
+        .brand-title-stack .line-2 { color: #1f2937; font-size: 1.05rem; }
+        .brand-title-stack .line-3 { color: #d97706; font-size: 0.8rem; letter-spacing: 1px; margin-top: 2px; }
+        .nav-menu { list-style: none; display: flex; gap: 20px; align-items: center; }
+        .nav-menu a { text-decoration: none; color: #374151; font-weight: 600; font-size: 0.9rem; padding: 6px 2px; border-bottom: 2.5px solid transparent; transition: all 0.2s; }
+        .nav-menu a:hover, .nav-menu a.active { color: #b52b22; border-bottom-color: #b52b22; }
+        .beranda-wrapper { max-width: 1120px; margin: 24px auto 45px auto; padding: 0 5%; }
+        .hero-carousel { position: relative; width: 100%; background-color: #f3f4f6; border-radius: 6px; overflow: hidden; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
+        .carousel-slide { display: none; position: relative; }
+        .carousel-slide.active { display: block; animation: fadeIn 0.45s ease; }
+        @keyframes fadeIn { from { opacity: 0.5; } to { opacity: 1; } }
+        .poster-img-slide { position: relative; width: 100%; background-color: #111827; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        .poster-img-slide img { width: 100%; max-height: 460px; object-fit: contain; display: block; }
+        .slide-hover-caption { position: absolute; inset: 0; background: linear-gradient(to top, rgba(17, 24, 39, 0.92) 0%, rgba(17, 24, 39, 0.65) 55%, rgba(17, 24, 39, 0.25) 100%); color: #ffffff; opacity: 0; transition: opacity 0.25s ease; padding: 24px 28px 60px 28px; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
+        .poster-img-slide:hover .slide-hover-caption { opacity: 1; }
+        .slide-ig-badge { display: inline-flex; align-items: center; gap: 6px; background-color: #b52b22; color: #fde047; font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; width: fit-content; margin-bottom: 8px; }
+        .slide-hover-text { font-size: 0.95rem; line-height: 1.5; color: #f9fafb; max-width: 820px; white-space: pre-line; }
+        .carousel-controls { position: absolute; bottom: 14px; right: 18px; display: flex; align-items: center; gap: 8px; z-index: 20; }
+        .carousel-dots { display: flex; gap: 6px; margin-right: 6px; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; background-color: rgba(255,255,255,0.5); cursor: pointer; border: 1px solid rgba(0,0,0,0.3); }
+        .dot.active { background-color: #e6b800; transform: scale(1.2); }
+        .carousel-btn { background-color: rgba(17, 24, 39, 0.72); color: #ffffff; border: none; width: 34px; height: 34px; border-radius: 4px; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .carousel-btn:hover { background-color: #b52b22; }
+        .welcome-heading { text-align: center; color: #b52b22; font-size: 1.55rem; font-weight: 800; letter-spacing: 0.4px; margin: 34px 0 26px 0; line-height: 1.35; text-transform: uppercase; }
+        .red-pill-bar { background-color: #b52b22; color: #ffffff; text-align: center; font-weight: 700; font-size: 1.05rem; padding: 11px 20px; border-radius: 50px; margin-top: 28px; box-shadow: 0 3px 8px rgba(181, 43, 34, 0.22); }
+        .red-outlined-box { border: 1.5px solid #b52b22; border-radius: 8px; background-color: #ffffff; padding: 28px 32px; margin-top: 12px; }
+        .layanan-subjudul { text-align: center; color: #b52b22; font-size: 1.15rem; font-weight: 800; margin-bottom: 24px; }
+        .layanan-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center; }
+        .layanan-item { text-decoration: none; color: #1f2937; display: flex; flex-direction: column; align-items: center; transition: transform 0.2s; }
+        .layanan-item:hover { transform: translateY(-4px); color: #b52b22; }
+        .layanan-circle { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
+        .layanan-label { font-weight: 700; font-size: 0.9rem; line-height: 1.35; }
+        .sambutan-box h4 { font-size: 1.15rem; font-weight: 800; color: #111827; margin-bottom: 14px; }
+        .sambutan-box p { color: #374151; font-size: 0.95rem; text-align: justify; margin-bottom: 12px; }
+        .sambutan-ttd { margin-top: 16px; font-weight: 800; color: #111827; font-size: 0.95rem; }
+        .video-container { position: relative; width: 100%; max-width: 820px; margin: 0 auto; aspect-ratio: 16 / 9; background-color: #000000; border-radius: 6px; overflow: hidden; }
+        .video-container iframe, .video-container video { width: 100%; height: 100%; border: none; display: block; }
 
-        .admin-topbar {
-            background-color: #111827;
-            color: #ffffff;
-            padding: 12px 24px;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
-        }
-        .admin-brand { display: flex; align-items: center; gap: 10px; }
-        .admin-brand img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 2px solid #e6b800; }
-        .admin-brand-title { font-weight: 800; font-size: 1rem; color: #fde047; }
-        .admin-brand-sub { font-size: 0.76rem; color: #d1d5db; }
-        .admin-top-actions { display: flex; gap: 10px; flex-wrap: wrap; }
-        .btn-top {
-            text-decoration: none;
-            font-size: 0.84rem;
-            font-weight: 700;
-            padding: 7px 14px;
-            border-radius: 6px;
-            border: none;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .btn-portal { background-color: #2563eb; color: #ffffff; }
-        .btn-logout { background-color: #b52b22; color: #ffffff; }
+        .news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: stretch; }
+        .news-card { text-decoration: none; color: inherit; display: flex; flex-direction: column; background: #ffffff; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.05); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .news-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .poster-frame { background-color: #ffffff; border-bottom: 1px solid #e5e7eb; position: relative; }
+        .poster-top-strip { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 12px; font-size: 0.68rem; font-weight: 800; background-color: #ffffff; border-bottom: 1px solid #e5e7eb; }
+        .poster-top-strip .org-tag { color: #b52b22; }
+        .poster-top-strip .city-tag { color: #16a34a; white-space: nowrap; }
+        .poster-headline-box { background-color: #1d70b8; color: #ffffff; text-align: center; font-weight: 800; font-size: 0.82rem; padding: 8px 12px; text-transform: uppercase; letter-spacing: 0.4px; line-height: 1.3; }
+        .poster-media-wrap { position: relative; width: 100%; aspect-ratio: 4 / 5; background-color: #f8fafc; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .poster-photo { width: 100%; height: 100%; object-fit: contain; object-position: center; display: block; }
+        .poster-bottom-strip { background-color: #111827; color: #f9fafb; font-size: 0.68rem; padding: 6px 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .poster-bottom-strip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .news-body { padding: 16px 18px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+        .news-meta { font-size: 0.76rem; color: #6b7280; font-weight: 600; margin-bottom: 6px; }
+        .news-title { font-size: 1rem; font-weight: 800; color: #111827; line-height: 1.35; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .news-card:hover .news-title { color: #b52b22; }
+        .news-excerpt { font-size: 0.86rem; color: #4b5563; line-height: 1.55; text-align: left; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 14px; }
+        .news-read-more { margin-top: auto; font-size: 0.82rem; font-weight: 700; color: #b52b22; }
 
-        .admin-shell {
-            max-width: 1280px;
-            margin: 24px auto;
-            padding: 0 18px 48px 18px;
-            display: grid;
-            grid-template-columns: 240px minmax(0, 1fr);
-            gap: 20px;
-            align-items: start;
-        }
+        .yellow-banner { background-color: #e6b800; padding: 34px 6%; text-align: center; }
+        .yellow-banner h2 { font-size: 1.9rem; font-weight: 800; color: #1f2937; margin-bottom: 6px; }
+        .yellow-breadcrumb { font-size: 0.88rem; color: #4b5563; font-weight: 500; }
+        .yellow-breadcrumb a { color: #374151; text-decoration: none; }
+        .yellow-breadcrumb a:hover { text-decoration: underline; }
+        .directory-wrapper { max-width: 1120px; margin: 34px auto 45px auto; padding: 0 5%; }
+        .directory-box, .doc-sheet-card { background-color: #ffffff; border: 1px solid #d1d5db; padding: 36px 46px; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+        .directory-big-heading { font-size: 1.55rem; font-weight: 700; color: #374151; line-height: 1.4; margin-bottom: 24px; text-transform: uppercase; }
+        .red-directory-list { padding-left: 26px; }
+        .red-directory-list > li { color: #b52b22; font-size: 1.12rem; font-weight: 500; margin-bottom: 12px; }
+        .red-directory-list > li > a, .red-sub-list li a { color: #b52b22; text-decoration: none; }
+        .red-directory-list > li > a:hover, .red-sub-list li a:hover { text-decoration: underline; font-weight: 600; }
+        .red-sub-list { list-style-type: disc; padding-left: 28px; margin-top: 8px; }
+        .red-sub-list li { color: #b52b22; font-size: 1.05rem; margin-bottom: 7px; }
+        .doc-sheet-title { text-align: center; font-size: 1.25rem; font-weight: 800; color: #111827; margin-bottom: 4px; text-transform: uppercase; }
+        .doc-sheet-subtitle { text-align: center; font-size: 1.05rem; font-weight: 700; color: #1f2937; margin-bottom: 28px; text-transform: uppercase; }
+        .doc-program-block { margin-bottom: 28px; padding-bottom: 22px; border-bottom: 1px dashed #d1d5db; }
+        .doc-program-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .doc-program-heading { font-size: 1.05rem; font-weight: 700; color: #1f2937; margin-bottom: 12px; text-transform: uppercase; }
+        .doc-meta-list { list-style-type: disc; padding-left: 24px; margin-bottom: 14px; }
+        .doc-meta-list li { font-size: 0.94rem; color: #374151; margin-bottom: 5px; }
+        .doc-sub-section-title { font-weight: 700; color: #111827; font-size: 0.96rem; margin: 12px 0 6px 0; }
+        .doc-item-list { padding-left: 24px; margin-bottom: 12px; }
+        .doc-item-list li { font-size: 0.94rem; color: #374151; margin-bottom: 6px; text-align: justify; }
+        .doc-poster-link { display: inline-block; margin-top: 8px; color: #b52b22; font-weight: 700; text-decoration: none; font-size: 0.95rem; }
+        .doc-poster-link:hover { text-decoration: underline; }
+        .city-banner-box { border: 1px solid #d1d5db; background-color: #ffffff; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .city-skyline-top { background: linear-gradient(180deg, #bae6fd 0%, #e0f2fe 70%, #9ca3af 100%); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #b52b22; }
+        .city-skyline-label { font-weight: 800; color: #1e3a8a; font-size: 0.9rem; letter-spacing: 0.5px; }
+        .yellow-square-controls { display: flex; gap: 6px; }
+        .yellow-sq-btn { background-color: #e6b800; color: #ffffff; width: 32px; height: 32px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-weight: 800; font-size: 0.95rem; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+        .yellow-sq-btn:hover { background-color: #b52b22; }
+        .priority-poster-body { padding: 28px 32px; text-align: center; }
+        .priority-poster-body h3 { color: #b52b22; font-size: 1.35rem; font-weight: 800; margin-bottom: 12px; text-transform: uppercase; }
+        .priority-poster-body h4 { color: #111827; font-size: 1.1rem; font-weight: 800; margin-bottom: 20px; }
+        .priority-photo-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .priority-photo-card { background: #f8fafc; border: 1.5px solid #d1d5db; border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; }
+        .priority-photo-card img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #ffffff; padding: 8px; display: block; }
+        .priority-photo-caption { padding: 7px 10px; font-size: 0.78rem; font-weight: 600; color: #374151; border-top: 1px solid #e5e7eb; background: #ffffff; }
 
-        .admin-sidebar {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 12px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-            position: sticky;
-            top: 76px;
-        }
-        .tab-btn {
-            width: 100%;
-            text-align: left;
-            background: transparent;
-            border: none;
-            padding: 11px 14px;
-            border-radius: 7px;
-            font-size: 0.9rem;
-            font-weight: 700;
-            color: #374151;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 4px;
-            transition: all 0.15s ease;
-        }
-        .tab-btn:hover { background-color: #f3f4f6; color: #b52b22; }
-        .tab-btn.active { background-color: #b52b22; color: #ffffff; }
+        /* STRUKTUR ORGANISASI */
+        .org-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .org-toolbar-hint { font-size: 0.82rem; color: #4b5563; font-weight: 600; }
+        .org-mode-switch { display: inline-flex; border: 1.5px solid #b52b22; border-radius: 6px; overflow: hidden; background: #ffffff; }
+        .org-mode-btn { border: none; background: transparent; color: #b52b22; padding: 7px 14px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+        .org-mode-btn.active { background: #b52b22; color: #ffffff; }
+        .org-chart-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; }
+        .org-chart-scroll.is-hidden { display: none; }
+        .org-chart-poster { background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #f1f5f9 100%); border: 2px solid #cbd5e1; border-radius: 8px; padding: 28px 20px; min-width: 940px; }
+        .org-chart-header { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 22px; text-align: center; }
+        .org-chart-logo-img { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2.5px solid #e6b800; box-shadow: 0 3px 8px rgba(0,0,0,0.18); flex-shrink: 0; }
+        .org-chart-header h3 { color: #b52b22; font-size: 1.35rem; font-weight: 900; line-height: 1.3; text-transform: uppercase; }
+        .org-chart-subtitle { font-size: 0.85rem; font-weight: 700; color: #374151; margin-top: 4px; }
+        .org-pembina-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; max-width: 780px; margin: 0 auto 8px auto; }
+        .org-pembina-box { background-color: #ffffff; border: 1.5px solid #94a3b8; border-top: 4px solid #b52b22; border-radius: 6px; padding: 10px 12px; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+        .org-pembina-role { font-size: 0.72rem; font-weight: 800; color: #b52b22; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 3px; }
+        .org-pembina-name { font-size: 0.84rem; font-weight: 700; color: #1f2937; line-height: 1.35; }
+        .org-dashed-vline { width: 0; height: 20px; border-left: 2px dashed #64748b; margin: 0 auto; }
+        .org-level-top { display: flex; justify-content: center; margin-bottom: 10px; }
+        .org-waketum-lbh-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; max-width: 960px; margin: 0 auto 10px auto; }
+        .org-lbh-branch { position: relative; padding-left: 22px; border-left: 2.5px dashed #b52b22; }
+        .org-lbh-note { font-size: 0.68rem; font-weight: 800; color: #b52b22; margin-top: 4px; text-align: center; }
+        .org-level-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 820px; margin: 0 auto 14px auto; }
+        .org-level-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 10px; }
+        .org-person-card { display: flex; flex-direction: column; align-items: center; text-align: center; }
+        .org-avatar { width: 58px; height: 58px; border-radius: 50%; background-color: #ffffff; border: 3px solid #9ca3af; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; color: #4b5563; margin-bottom: -10px; z-index: 2; box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+        .org-orange-plate { background: linear-gradient(180deg, #f97316 0%, #ea580c 100%); color: #ffffff; padding: 13px 10px 8px 10px; border-radius: 6px; width: 100%; font-weight: 800; font-size: 0.72rem; line-height: 1.25; box-shadow: 0 3px 6px rgba(234, 88, 12, 0.25); text-transform: uppercase; }
+        .org-orange-plate span { display: block; font-weight: 700; font-size: 0.76rem; color: #fef08a; margin-top: 3px; text-transform: none; }
+        .org-orange-plate small { display: block; font-weight: 500; font-size: 0.66rem; color: #ffffff; margin-top: 2px; text-transform: none; opacity: 0.95; }
+        .org-person-card.compact .org-avatar { width: 44px; height: 44px; font-size: 1.15rem; margin-bottom: -8px; }
+        .org-person-card.compact .org-orange-plate { padding: 10px 6px 6px 6px; font-size: 0.65rem; }
+        .org-person-card.compact .org-orange-plate span { font-size: 0.7rem; }
+        .org-person-card.compact .org-orange-plate small { font-size: 0.62rem; }
+        .org-vline { width: 2px; height: 18px; background-color: #9ca3af; margin: 0 auto; }
+        .org-bidang-vconnector { width: 2px; height: 10px; background-color: #9ca3af; margin: 0 auto; }
+        .org-section-pill { background-color: #b52b22; color: #ffffff; text-align: center; font-size: 0.78rem; font-weight: 800; padding: 6px 14px; border-radius: 20px; max-width: 480px; margin: 6px auto 12px auto; text-transform: uppercase; letter-spacing: 0.4px; }
+        .org-councils-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 22px; }
+        .org-council-card { background-color: #ffffff; border: 1.5px solid #cbd5e1; border-top: 4px solid #e6b800; border-radius: 6px; padding: 16px 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        .org-council-card h4 { color: #b52b22; font-size: 0.9rem; font-weight: 800; text-transform: uppercase; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb; }
+        .org-council-card ol { padding-left: 20px; font-size: 0.83rem; color: #1f2937; font-weight: 600; }
+        .org-council-card ol li { margin-bottom: 4px; }
+        .org-info-banner { margin-top: 20px; background-color: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid #b52b22; border-radius: 6px; padding: 14px 18px; font-size: 0.8rem; color: #374151; line-height: 1.55; }
+        .org-info-banner strong { color: #111827; }
+        .org-dasar-hukum { margin-top: 18px; font-size: 0.82rem; font-weight: 800; color: #1f2937; border-top: 1px solid #cbd5e1; padding-top: 12px; }
 
-        .admin-main {
-            background: #ffffff;
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            padding: 24px 28px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
-        }
-        .admin-section { display: none; }
-        .admin-section.active { display: block; }
-        .section-title {
-            font-size: 1.25rem;
-            font-weight: 800;
-            color: #111827;
-            padding-bottom: 10px;
-            margin-bottom: 18px;
-            border-bottom: 2px solid #e6b800;
-        }
+        .org-mobile-list { display: none; background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 40%, #f1f5f9 100%); border: 2px solid #cbd5e1; border-radius: 8px; padding: 16px 14px; }
+        .org-mobile-list.is-active { display: block; }
+        .org-mobile-group { margin-bottom: 16px; }
+        .org-mobile-group-title { background: #b52b22; color: #ffffff; font-size: 0.78rem; font-weight: 800; padding: 7px 12px; border-radius: 6px; margin-bottom: 10px; text-transform: uppercase; }
+        .org-mobile-card { background: #ffffff; border: 1px solid #cbd5e1; border-left: 4px solid #ea580c; border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.04); }
+        .org-mobile-card.lbh { border-left-color: #b52b22; }
+        .org-mobile-role { font-size: 0.72rem; font-weight: 800; color: #b52b22; text-transform: uppercase; }
+        .org-mobile-name { font-size: 0.92rem; font-weight: 800; color: #111827; margin-top: 2px; }
+        .org-mobile-desc { font-size: 0.78rem; color: #4b5563; margin-top: 2px; }
 
-        .flash-msg {
-            padding: 12px 16px;
-            border-radius: 6px;
-            margin-bottom: 18px;
-            font-weight: 700;
-            font-size: 0.9rem;
-        }
-        .flash-msg.success { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
-        .flash-msg.error { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .circle-nav-row { display: flex; justify-content: center; align-items: center; gap: 16px; margin-top: 26px; }
+        .circle-nav-btn { width: 38px; height: 38px; border-radius: 50%; background-color: #ffffff; border: 1px solid #d1d5db; color: #4b5563; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; font-size: 0.95rem; box-shadow: 0 2px 5px rgba(0,0,0,0.06); transition: all 0.2s; }
+        .circle-nav-btn:hover { background-color: #b52b22; color: #ffffff; border-color: #b52b22; }
 
-        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-        .form-group { display: flex; flex-direction: column; margin-bottom: 14px; }
-        .form-group.full { grid-column: 1 / -1; }
-        .form-group label { font-size: 0.85rem; font-weight: 700; color: #374151; margin-bottom: 6px; }
-        .form-group input[type="text"],
-        .form-group input[type="email"],
-        .form-group input[type="url"],
-        .form-group select,
-        .form-group textarea {
-            padding: 10px 12px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 0.92rem;
-            background: #ffffff;
-            color: #111827;
-        }
-        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
-            outline: none;
-            border-color: #b52b22;
-        }
+        /* GALERI RAPI (2 KOLOM DI HP, 3 KOLOM DI DESKTOP) */
+        .galeri-feed-wrapper, .single-page-container { max-width: 1050px; margin: 34px auto 45px auto; padding: 0 5%; }
+        .ig-feed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+        .ig-post-card { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background-color: #111827; display: block; text-decoration: none; border-radius: 8px; border: 1px solid #e5e7eb; box-shadow: 0 3px 10px rgba(0,0,0,0.08); }
+        .ig-post-card img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; transition: transform 0.35s ease; }
+        .ig-post-card:hover img { transform: scale(1.05); }
+        .ig-hover-overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(17, 24, 39, 0.95) 0%, rgba(17, 24, 39, 0.8) 65%, rgba(17, 24, 39, 0.5) 100%); color: #ffffff; opacity: 0; transition: opacity 0.25s ease; padding: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; z-index: 5; }
+        .ig-post-card:hover .ig-hover-overlay, .ig-post-card:focus-visible .ig-hover-overlay { opacity: 1; }
+        .ig-hover-header { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-width: 0; }
+        .ig-hover-user { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+        .ig-hover-avatar { width: 30px; height: 30px; border-radius: 50%; background-color: #b52b22; border: 1.5px solid #e6b800; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.7rem; flex-shrink: 0; }
+        .ig-hover-meta { min-width: 0; }
+        .ig-hover-username { font-weight: 700; font-size: 0.78rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ig-hover-time { font-size: 0.68rem; color: #fde047; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ig-source-pill { background-color: #b52b22; color: #fde047; font-size: 0.66rem; font-weight: 800; padding: 3px 7px; border-radius: 10px; white-space: nowrap; flex-shrink: 0; }
+        .ig-hover-caption { font-size: 0.84rem; line-height: 1.45; color: #ffffff; font-weight: 500; white-space: pre-line; overflow-y: auto; max-height: 72%; padding-right: 2px; }
+        .ig-follow-cta { text-align: center; margin-top: 26px; }
+        .ig-follow-btn { display: inline-flex; align-items: center; gap: 8px; background-color: #1d70b8; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 0.9rem; padding: 10px 22px; border-radius: 5px; box-shadow: 0 3px 8px rgba(29, 112, 184, 0.25); }
+        .ig-follow-btn:hover { background-color: #165994; }
 
-        .btn-save {
-            background-color: #b52b22;
-            color: #ffffff;
-            border: none;
-            padding: 11px 22px;
-            border-radius: 6px;
-            font-weight: 800;
-            font-size: 0.92rem;
-            cursor: pointer;
-        }
-        .btn-save:hover { background-color: #8f1d16; }
-
-        .photo-manage-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 14px;
-            margin: 12px 0 20px 0;
-        }
-        .photo-manage-card {
-            border: 1px solid #cbd5e1;
-            border-radius: 8px;
-            padding: 10px;
-            background: #f8fafc;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-        .photo-manage-card img {
-            width: 100%;
-            height: 135px;
-            object-fit: contain;
-            background: #ffffff;
-            border-radius: 6px;
-            border: 1px solid #e5e7eb;
-            padding: 4px;
-        }
-        .photo-delete-label {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            font-size: 0.84rem;
-            font-weight: 700;
-            color: #b52b22;
-            cursor: pointer;
-        }
-
-        .admin-table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin-top: 12px; }
-        .admin-table th { background: #1f2937; color: #ffffff; text-align: left; padding: 10px 12px; }
-        .admin-table td { padding: 10px 12px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
-        .btn-del {
-            background: #fee2e2;
-            color: #991b1b;
-            border: 1px solid #fca5a5;
-            padding: 5px 10px;
-            border-radius: 5px;
-            font-size: 0.8rem;
-            font-weight: 700;
-            cursor: pointer;
-        }
+        .content-card { background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 4px; padding: 34px 40px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+        .section-heading { font-size: 1.4rem; font-weight: 700; color: #1f2937; margin-bottom: 18px; padding-bottom: 10px; border-bottom: 2px solid #e6b800; }
+        .text-justify { text-align: justify; color: #4b5563; font-size: 0.96rem; margin-bottom: 16px; }
+        .visi-box { background-color: #fffbeb; border-left: 5px solid #e6b800; padding: 20px 24px; font-style: italic; font-size: 1.06rem; color: #1f2937; font-weight: 500; margin-bottom: 24px; }
+        .misi-list { padding-left: 22px; color: #4b5563; font-size: 0.96rem; }
+        .misi-list li { margin-bottom: 11px; text-align: justify; }
+        .portal-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.92rem; }
+        .portal-table th { background-color: #b52b22; color: #ffffff; text-align: left; padding: 12px 14px; font-weight: 600; }
+        .portal-table td { padding: 12px 14px; border-bottom: 1px solid #e5e7eb; color: #374151; vertical-align: top; }
+        .portal-table tr:nth-child(even) { background-color: #f9fafb; }
+        .btn-action-full { display: block; text-align: center; padding: 11px 16px; border-radius: 4px; font-weight: 700; font-size: 0.9rem; text-decoration: none; margin-bottom: 10px; color: #ffffff; transition: opacity 0.2s; }
+        .btn-action-full:hover { opacity: 0.9; }
+        .btn-wa { background-color: #16a34a; }
+        .btn-ig { background-color: #b52b22; }
+        .btn-umkm { background-color: #d97706; }
+        .prestasi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; margin-top: 20px; }
+        .prestasi-card { border: 1px solid #e5e7eb; border-radius: 6px; overflow: hidden; background-color: #ffffff; box-shadow: 0 3px 10px rgba(0,0,0,0.05); display: flex; flex-direction: column; }
+        .prestasi-photo-wrap { position: relative; width: 100%; height: 220px; background-color: #111827; }
+        .prestasi-photo-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .prestasi-year-badge { position: absolute; top: 10px; right: 10px; background-color: #b52b22; color: #ffffff; font-size: 0.76rem; font-weight: 800; padding: 4px 10px; border-radius: 20px; box-shadow: 0 2px 6px rgba(0,0,0,0.25); }
+        .prestasi-body { padding: 16px 18px; flex: 1; display: flex; flex-direction: column; }
+        .prestasi-title { font-size: 1.05rem; font-weight: 800; color: #1f2937; margin-bottom: 8px; }
+        .prestasi-desc { font-size: 0.9rem; color: #4b5563; text-align: justify; }
+        .komplain-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
+        .komplain-group { display: flex; flex-direction: column; }
+        .komplain-group.full { grid-column: 1 / -1; }
+        .komplain-group label { font-size: 0.85rem; font-weight: 700; color: #374151; margin-bottom: 5px; }
+        .komplain-group input, .komplain-group select, .komplain-group textarea { padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 0.92rem; background-color: #ffffff; }
+        .komplain-group input:focus, .komplain-group select:focus, .komplain-group textarea:focus { outline: none; border-color: #b52b22; }
+        .file-upload-box { border: 1.5px dashed #cbd5e1; background-color: #f8fafc; padding: 14px; border-radius: 6px; }
+        .btn-submit-komplain { background-color: #b52b22; color: #ffffff; border: none; padding: 12px 24px; border-radius: 4px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 14px; transition: background-color 0.2s; }
+        .btn-submit-komplain:hover { background-color: #8f1d16; }
+        .flash-public { padding: 12px 16px; border-radius: 4px; margin-bottom: 18px; font-weight: 700; font-size: 0.92rem; }
+        .flash-public.success { background-color: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .flash-public.error { background-color: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .floating-wa { position: fixed; bottom: 24px; right: 24px; background-color: #1f2937; color: #ffffff; text-decoration: none; border-radius: 50px; padding: 8px 18px 8px 10px; display: flex; align-items: center; gap: 10px; box-shadow: 0 6px 18px rgba(0,0,0,0.28); z-index: 999; border: 2px solid #25d366; transition: transform 0.2s; }
+        .floating-wa:hover { transform: scale(1.04); }
+        .floating-wa-icon { width: 36px; height: 36px; border-radius: 50%; background-color: #25d366; color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .floating-wa-text { font-size: 0.72rem; line-height: 1.2; font-weight: 800; letter-spacing: 0.4px; }
+        .floating-wa-text span { display: block; color: #4ade80; font-size: 0.68rem; }
+        footer { background-color: #b52b22; color: #ffffff; padding: 40px 6% 24px 6%; margin-top: 30px; }
+        .footer-grid { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; padding-bottom: 26px; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        footer h4 { font-size: 1rem; margin-bottom: 12px; color: #fde047; text-transform: uppercase; letter-spacing: 0.5px; }
+        footer p, footer a { font-size: 0.88rem; color: #f3f4f6; text-decoration: none; display: block; margin-bottom: 7px; }
+        footer a:hover { color: #fde047; text-decoration: underline; }
+        .footer-bottom { text-align: center; padding-top: 18px; font-size: 0.82rem; color: rgba(255,255,255,0.85); }
 
         @media (max-width: 900px) {
-            .admin-shell { grid-template-columns: 1fr; padding: 0 12px 36px 12px; }
-            .admin-sidebar {
-                position: static;
-                display: flex;
-                flex-direction: row;
-                overflow-x: auto;
-                gap: 6px;
-                padding: 8px;
-            }
-            .tab-btn { width: auto; flex: 0 0 auto; margin-bottom: 0; white-space: nowrap; }
-            .admin-main { padding: 18px 14px; }
-            .form-grid { grid-template-columns: 1fr; }
+            html, body { max-width: 100%; overflow-x: hidden; }
+            .top-bar { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px 14px; }
+            .top-left { justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
+            .top-item { font-size: 0.76rem; gap: 6px; min-width: 0; }
+            .ig-top-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            .top-search { width: 100%; }
+            .top-search input { width: 100%; flex: 1; }
+
+            .main-header { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px 14px 0 14px; }
+            .brand-area { width: 100%; justify-content: flex-start; gap: 10px; }
+            .brand-logo-img { width: 46px; height: 46px; }
+            .brand-title-stack .line-1 { font-size: 0.96rem; }
+            .brand-title-stack .line-2 { font-size: 0.94rem; }
+            .brand-title-stack .line-3 { font-size: 0.7rem; }
+
+            .nav-menu { display: flex; flex-direction: row; flex-wrap: nowrap; justify-content: flex-start; gap: 6px; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 4px 0 10px 0; width: 100%; white-space: nowrap; }
+            .nav-menu::-webkit-scrollbar { display: none; }
+            .nav-menu li { flex: 0 0 auto; }
+            .nav-menu a { display: inline-block; font-size: 0.84rem; padding: 7px 13px; border-radius: 999px; border-bottom: none; background-color: #f3f4f6; color: #374151; }
+            .nav-menu a:hover, .nav-menu a.active { background-color: #b52b22; color: #ffffff; border-bottom-color: transparent; }
+
+            .yellow-banner { padding: 24px 14px; }
+            .yellow-banner h2 { font-size: 1.45rem; }
+            .beranda-wrapper, .directory-wrapper, .galeri-feed-wrapper, .single-page-container { padding: 0 14px; }
+            .red-outlined-box { padding: 18px 14px; }
+            .welcome-heading { font-size: 1.25rem; margin: 24px 0 18px 0; }
+            .directory-big-heading { font-size: 1.2rem; }
+
+            .layanan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+            .layanan-item { background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 10px; justify-content: center; }
+            .layanan-circle { width: 58px; height: 58px; font-size: 1.45rem; margin-bottom: 8px; }
+            .layanan-label { font-size: 0.8rem; }
+
+            .news-grid, .prestasi-grid, .komplain-grid { grid-template-columns: 1fr; }
+            .priority-poster-body { padding: 20px 14px; }
+            .priority-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .ig-feed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+            .directory-box, .doc-sheet-card, .content-card { padding: 18px 14px; }
+            .poster-img-slide img { max-height: 360px; }
+            .org-councils-grid { grid-template-columns: 1fr; }
+
+            footer { padding: 26px 16px 92px 16px; }
+            .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 16px; padding-bottom: 18px; }
+            .footer-grid > div:first-child { grid-column: 1 / -1; }
+            footer h4 { font-size: 0.88rem; margin-bottom: 8px; }
+            footer p, footer a { font-size: 0.82rem; margin-bottom: 5px; line-height: 1.4; overflow-wrap: anywhere; word-break: break-word; }
+            .text-justify, .directory-box a, .content-card a { overflow-wrap: anywhere; word-break: break-word; }
+            .floating-wa { right: 12px; bottom: 14px; padding: 6px 12px 6px 8px; gap: 7px; }
+            .floating-wa-icon { width: 30px; height: 30px; font-size: 1rem; }
+            .floating-wa-text { font-size: 0.64rem; }
+            .floating-wa-text span { font-size: 0.6rem; }
         }
     </style>
 </head>
 <body>
-    <header class="admin-topbar">
-        <div class="admin-brand">
-            <img src="/static/logo.jpeg" alt="Logo">
-            <div>
-                <div class="admin-brand-title">PANEL ADMIN — {{ data.nama }}</div>
-                <div class="admin-brand-sub">Kelola Konten, Program Prioritas, Berita &amp; Galeri</div>
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="top-left">
+            <a href="tel:{{ data.telepon }}" class="top-item">
+                <span class="top-icon-box">📞</span>
+                <span>{{ data.telepon }}</span>
+            </a>
+            <a href="https://instagram.com/{{ data.kontak.instagram }}" target="_blank" class="top-item" title="Instagram Resmi Karang Taruna">
+                <span class="top-icon-box">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b52b22" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </span>
+                <span class="ig-top-label">@{{ data.kontak.instagram }}</span>
+            </a>
+        </div>
+        <form class="top-search" action="/program-kerja" method="get">
+            <input type="text" name="q" value="{{ q or '' }}" placeholder="Search">
+            <button type="submit" aria-label="Cari">🔍</button>
+        </form>
+    </div>
+
+    <!-- HEADER & MENU NAVIGASI -->
+    <header class="main-header">
+        <a href="/" class="brand-area">
+            <img src="/static/logo.jpeg" alt="Logo Karang Taruna Harapan Jaya" class="brand-logo-img">
+            <div class="brand-title-stack">
+                <span class="line-1">KARANG TARUNA</span>
+                <span class="line-2">HARAPAN JAYA</span>
+                <span class="line-3">KOTA BEKASI</span>
             </div>
-        </div>
-        <div class="admin-top-actions">
-            <a href="/program-kerja/poster-prioritas" target="_blank" class="btn-top btn-portal">📌 Lihat Poster Prioritas</a>
-            <a href="/" target="_blank" class="btn-top btn-portal">🌐 Lihat Portal</a>
-            <a href="/logout" class="btn-top btn-logout">Keluar</a>
-        </div>
+        </a>
+        <ul class="nav-menu">
+            <li><a href="/" class="{% if halaman == 'beranda' or halaman == 'berita_detail' %}active{% endif %}">Beranda</a></li>
+            <li><a href="/program-kerja" class="{% if halaman == 'proker' or halaman == 'proker_detail' %}active{% endif %}">Program &amp; Kegiatan</a></li>
+            <li><a href="/profil" class="{% if halaman == 'profil' or halaman == 'profil_detail' or halaman == 'visi_misi' %}active{% endif %}">Profil</a></li>
+            <li><a href="/opini" class="{% if halaman == 'opini' or halaman == 'opini_detail' %}active{% endif %}">Opini &amp; News</a></li>
+            <li><a href="/galeri" class="{% if halaman == 'galeri' %}active{% endif %}">Galeri</a></li>
+            <li><a href="/kontak" class="{% if halaman == 'kontak' %}active{% endif %}">Kontak &amp; Komplain</a></li>
+        </ul>
     </header>
 
-    <div class="admin-shell">
-        <aside class="admin-sidebar">
-            <button type="button" class="tab-btn active" data-tab="umum" onclick="switchTab('umum')">⚙️ Info Umum</button>
-            <button type="button" class="tab-btn" data-tab="prioritas" onclick="switchTab('prioritas')">📌 Edit Program Prioritas</button>
-            <button type="button" class="tab-btn" data-tab="berita" onclick="switchTab('berita')">📰 Berita &amp; Kegiatan</button>
-            <button type="button" class="tab-btn" data-tab="galeri" onclick="switchTab('galeri')">🖼️ Galeri</button>
-            <button type="button" class="tab-btn" data-tab="komplain" onclick="switchTab('komplain')">📢 Komplain &amp; Artikel</button>
-        </aside>
+    {% if halaman == 'beranda' %}
+    <div class="beranda-wrapper">
+        <div class="hero-carousel" id="heroCarousel">
+            {% for ps in data.posters %}
+            {% set is_ig_slide = ps.get('sumber') == 'instagram' or ('instagram.com' in (ps.get('ig_url') or '')) or ('instagram.com' in (ps.get('gambar') or '')) %}
+            {% set ps_img = resolve_photo_url(ps, '/static/logo.jpeg') %}
+            {% set raw_ps_cap = (ps.get('judul') or '') | trim %}
+            {% set ps_caption = raw_ps_cap if raw_ps_cap and raw_ps_cap not in ['.', '-', '_'] else ('Dokumentasi Instagram Karang Taruna Harapan Jaya') %}
+            <div class="carousel-slide {% if loop.first %}active{% endif %}">
+                <div class="poster-img-slide">
+                    <img src="{{ ps_img }}" alt="{{ ps_caption }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
+                    <div class="slide-hover-caption">
+                        {% if is_ig_slide %}
+                        <span class="slide-ig-badge">📸 Link Instagram • @{{ data.kontak.instagram }}</span>
+                        {% endif %}
+                        <div class="slide-hover-text">{{ ps_caption }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            <div class="carousel-controls">
+                <div class="carousel-dots">
+                    {% for ps in data.posters %}
+                    <span class="dot {% if loop.first %}active{% endif %}" onclick="goToSlide({{ loop.index0 }})"></span>
+                    {% endfor %}
+                </div>
+                <button class="carousel-btn" onclick="changeSlide(-1)" title="Poster Sebelumnya">&#10094;</button>
+                <button class="carousel-btn" onclick="changeSlide(1)" title="Poster Berikutnya">&#10095;</button>
+            </div>
+        </div>
 
-        <main class="admin-main">
+        <h2 class="welcome-heading">SELAMAT DATANG DI WEBSITE<br>KARANG TARUNA HARAPAN JAYA</h2>
+
+        <div class="red-pill-bar">Layanan Karang Taruna</div>
+        <div class="red-outlined-box">
+            <h3 class="layanan-subjudul">Layanan Karang Taruna Kelurahan Harapan Jaya Kota Bekasi</h3>
+            <div class="layanan-grid">
+                <a href="https://wa.me/{{ data.kontak.whatsapp }}?text={{ data.kontak.pesan_wa | urlencode }}" target="_blank" class="layanan-item">
+                    <div class="layanan-circle">⚖️</div>
+                    <span class="layanan-label">Konsultasi LBH Gratis</span>
+                </a>
+                <a href="https://instagram.com/{{ data.kontak.instagram_umkm }}" target="_blank" class="layanan-item">
+                    <div class="layanan-circle">🛍️</div>
+                    <span class="layanan-label">Katalog UMKM Warga</span>
+                </a>
+                <a href="/program-kerja" class="layanan-item">
+                    <div class="layanan-circle">💼</div>
+                    <span class="layanan-label">Bursa Kerja &amp; Pelatihan</span>
+                </a>
+                <a href="/kontak#form-komplain" class="layanan-item">
+                    <div class="layanan-circle">📢</div>
+                    <span class="layanan-label">Komplain &amp; Kirim Artikel</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="red-pill-bar">Sambutan Ketua Karang Taruna</div>
+        <div class="red-outlined-box sambutan-box">
+            <h4>Sambutan Ketua Karang Taruna Kelurahan Harapan Jaya</h4>
+            {% for paragraf in data.sambutan %}
+            <p>{{ paragraf }}</p>
+            {% endfor %}
+            <div class="sambutan-ttd">Pengurus Karang Taruna Harapan Jaya (Periode 2026–2031)</div>
+        </div>
+
+        <div class="red-pill-bar">{{ data.video_dokumentasi.judul }}</div>
+        <div class="red-outlined-box">
+            <div class="video-container">
+                {% if data.video_dokumentasi.tipe == 'file' %}
+                <video controls preload="metadata">
+                    <source src="{{ data.video_dokumentasi.url }}">
+                    Browser Anda tidak mendukung pemutar video.
+                </video>
+                {% else %}
+                <iframe src="{{ data.video_dokumentasi.url }}" title="{{ data.video_dokumentasi.judul }}" allowfullscreen></iframe>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="red-pill-bar">Berita &amp; Kegiatan Terbaru</div>
+        <div class="red-outlined-box">
+            <div class="news-grid">
+                {% for b in data.berita[:6] %}
+                {% set b_img = resolve_photo_url(b, '/static/logo.jpeg') %}
+                {% set raw_ringkasan = (b.get('ringkasan') or '') | replace('#', ' ') %}
+                {% set clean_ringkasan = (raw_ringkasan.split('  ')[0] if '  ' in raw_ringkasan else raw_ringkasan) | trim %}
+                <a href="/berita/{{ b.id }}" class="news-card">
+                    <div class="poster-frame">
+                        <div class="poster-top-strip">
+                            <span class="org-tag">KARANG TARUNA HARAPAN JAYA</span>
+                            <span class="city-tag">#bekasiutara</span>
+                        </div>
+                        {% if b.get('banner_judul') %}
+                        <div class="poster-headline-box">{{ b.banner_judul }}</div>
+                        {% endif %}
+                        <div class="poster-media-wrap">
+                            <img src="{{ b_img }}" alt="{{ b.judul }}" class="poster-photo" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
+                        </div>
+                        <div class="poster-bottom-strip">
+                            <span>📷 @{{ data.kontak.instagram }}</span>
+                            <span>{{ b.get('tanggal') or 'Update' }}</span>
+                        </div>
+                    </div>
+                    <div class="news-body">
+                        <div class="news-meta">{{ b.get('bidang') or 'Kegiatan' }}</div>
+                        <h3 class="news-title">{{ b.judul }}</h3>
+                        <p class="news-excerpt">{{ clean_ringkasan }}</p>
+                        <span class="news-read-more">Baca selengkapnya →</span>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% elif halaman == 'galeri' %}
+    <div class="yellow-banner">
+        <h2>Galeri</h2>
+        <div class="yellow-breadcrumb"><a href="/">Beranda</a> &nbsp;▸&nbsp; <span>Galeri</span></div>
+    </div>
+
+    <div class="galeri-feed-wrapper">
+        <div class="ig-feed-grid">
+            {% for g in data.get('galeri', []) %}
+            {% set is_ig = g.get('sumber') == 'instagram' or ('instagram.com' in (g.get('ig_url') or '')) or ('instagram.com' in (g.get('gambar') or '')) %}
+            {% set foto_src = resolve_photo_url(g, '/static/logo.jpeg') %}
+            {% set raw_cap = (g.get('caption') or '') | trim %}
+            {% set tgl_item = (g.get('tanggal') or '') | trim %}
+            {% if raw_cap and raw_cap not in ['.', '-', '_'] %}
+                {% set caption_teks = raw_cap %}
+            {% elif tgl_item %}
+                {% set caption_teks = 'Dokumentasi Kegiatan Karang Taruna Kelurahan Harapan Jaya (' + tgl_item + ').' %}
+            {% else %}
+                {% set caption_teks = 'Dokumentasi Kegiatan Karang Taruna Kelurahan Harapan Jaya.' %}
+            {% endif %}
+            <a href="{{ g.get('ig_url') or g.get('link') or ('https://instagram.com/' + data.kontak.instagram) }}" target="_blank" rel="noopener noreferrer" class="ig-post-card" title="{{ caption_teks }}">
+                <img src="{{ foto_src }}" alt="{{ caption_teks[:60] }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
+                <div class="ig-hover-overlay">
+                    <div class="ig-hover-header">
+                        <div class="ig-hover-user">
+                            <div class="ig-hover-avatar">KT</div>
+                            <div class="ig-hover-meta">
+                                <div class="ig-hover-username">@{{ data.kontak.instagram }}</div>
+                                <div class="ig-hover-time">{{ tgl_item }}{% if is_ig %} • Buka di IG ↗{% endif %}</div>
+                            </div>
+                        </div>
+                        {% if is_ig %}
+                        <span class="ig-source-pill">📸 Link IG</span>
+                        {% else %}
+                        <span>📷</span>
+                        {% endif %}
+                    </div>
+                    <p class="ig-hover-caption">{{ caption_teks }}</p>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        <div class="ig-follow-cta">
+            <a href="https://instagram.com/{{ data.kontak.instagram }}" target="_blank" class="ig-follow-btn">
+                📷 Lihat Semua Postingan di Instagram @{{ data.kontak.instagram }}
+            </a>
+        </div>
+    </div>
+
+    {% elif halaman == 'proker' %}
+    <div class="yellow-banner">
+        <h2>{% if q %}Hasil Pencarian: "{{ q }}"{% else %}Program &amp; Kegiatan{% endif %}</h2>
+        <div class="yellow-breadcrumb">
+            <a href="/">Beranda</a> &nbsp;▸&nbsp;
+            <span>{% if q %}Pencarian{% else %}Program &amp; Kegiatan{% endif %}</span>
+        </div>
+    </div>
+
+    <div class="directory-wrapper">
+        <div class="directory-box">
+            {% if q %}
+                <h2 class="directory-big-heading">HASIL PENCARIAN "{{ q }}"</h2>
+                {% if hasil_cari %}
+                    <ol class="red-directory-list">
+                        {% for item in hasil_cari %}
+                        <li><a href="{{ item.url }}">{{ item.judul }}</a></li>
+                        {% endfor %}
+                    </ol>
+                {% else %}
+                    <p class="text-justify" style="margin-top: 12px;">
+                        Tidak ditemukan hasil untuk kata kunci <strong>"{{ q }}"</strong>. Coba kata kunci lain seperti <em>program kerja</em>, <em>visi misi</em>, <em>profil</em>, <em>struktur</em>, <em>futsal</em>, atau <em>kontak</em>.
+                    </p>
+                {% endif %}
+                <p style="margin-top: 22px;">
+                    <a href="/program-kerja" style="color: #b52b22; font-weight: 700; text-decoration: none; font-size: 1rem;">← Tampilkan Semua Program &amp; Kegiatan</a>
+                </p>
+            {% else %}
+                <h2 class="directory-big-heading">PROGRAM DAN KEGIATAN KARANG TARUNA HARAPAN JAYA PERIODE 2026–2031</h2>
+                {% if data.get('narasi_proker') %}
+                    {% for paragraf in data.get('narasi_proker', '').split('\n') %}
+                        {% if paragraf.strip() %}
+                        <p class="text-justify">{{ paragraf }}</p>
+                        {% endif %}
+                    {% endfor %}
+                    <hr style="margin: 20px 0; border: none; border-top: 1px solid #e5e7eb;">
+                {% endif %}
+                <ol class="red-directory-list">
+                    <li><a href="/program-kerja/rencana-2026">Rencana Kegiatan Tahun 2026 (10 Bidang &amp; LBH)</a></li>
+                    <li><a href="/program-kerja/lkpj-sinergi">Hasil Program dan Kegiatan (LKPJ &amp; Sinergi Bidang)</a></li>
+                    <li><a href="/program-kerja/rencana-2027-2031">Rencana Kegiatan Strategis Tahun 2027–2031</a></li>
+                </ol>
+            {% endif %}
+        </div>
+        <div class="circle-nav-row">
+            <a href="/program-kerja/rencana-2027-2031" class="circle-nav-btn" title="Sebelumnya">&#10094;</a>
+            <a href="/" class="circle-nav-btn" title="Kembali ke Beranda">🏠</a>
+            <a href="/program-kerja/rencana-2026" class="circle-nav-btn" title="Berikutnya">&#10095;</a>
+        </div>
+    </div>
+
+    {% elif halaman == 'proker_detail' %}
+    <div class="yellow-banner">
+        <h2>{{ judul_proker }}</h2>
+        <div class="yellow-breadcrumb">
+            <a href="/">Beranda</a> &nbsp;▸&nbsp;
+            <a href="/program-kerja">Program &amp; Kegiatan</a> &nbsp;▸&nbsp;
+            <span>{{ judul_proker }}</span>
+        </div>
+    </div>
+
+    <div class="directory-wrapper">
+        {% if bagian == 'rencana-2026' %}
+        <div class="doc-sheet-card">
+            <h3 class="doc-sheet-title">PROGRAM DAN KEGIATAN</h3>
+            <p class="doc-sheet-subtitle">RENCANA KEGIATAN KARANG TARUNA HARAPAN JAYA TAHUN 2026 (10 BIDANG STRATEGIS &amp; LBH)</p>
+            {% for item in data.program_kerja %}
+            <div class="doc-program-block">
+                <div class="doc-program-heading">{{ loop.index }}. {{ item.kode }} : {{ item.judul }}</div>
+                <ul class="doc-meta-list">
+                    <li>TUGAS POKOK : {{ item.tugas }}</li>
+                    <li>ORGANISASI : KARANG TARUNA KELURAHAN HARAPAN JAYA</li>
+                    <li>KOORDINATOR : {{ item.koordinator }}</li>
+                    <li>TARGET KPI : {{ item.kpi | join(' | ') }}</li>
+                    <li>MITRA STRATEGIS : {{ item.mitra }}</li>
+                </ul>
+                <div class="doc-sub-section-title">A. PROGRAM JANGKA PENDEK (0–3 BULAN)</div>
+                <ol class="doc-item-list">
+                    {% for prog in item.jangka_pendek %}
+                    <li>{{ prog }}</li>
+                    {% endfor %}
+                </ol>
+                <div class="doc-sub-section-title">B. PROGRAM JANGKA MENENGAH (4–12 BULAN)</div>
+                <ol class="doc-item-list">
+                    {% for prog in item.jangka_menengah %}
+                    <li>{{ prog }}</li>
+                    {% endfor %}
+                </ol>
+                {% if loop.first %}
+                <a href="/program-kerja/poster-prioritas" class="doc-poster-link">▸ Lihat Poster Program Prioritas yang Akan Direalisasikan 2026</a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% elif bagian == 'lkpj-sinergi' %}
+        <div class="doc-sheet-card">
+            <h3 class="doc-sheet-title">HASIL PROGRAM DAN KEGIATAN (LKPJ &amp; SINERGI)</h3>
+            <p class="doc-sheet-subtitle">MATRIKS KOLABORASI ANTAR BIDANG KARANG TARUNA KELURAHAN HARAPAN JAYA</p>
+            <table class="portal-table">
+                <thead>
+                    <tr>
+                        <th style="width: 38%;">Kolaborasi Bidang</th>
+                        <th>Bentuk Kegiatan Terpadu</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in data.sinergi %}
+                    <tr>
+                        <td><strong>{{ s.kolaborasi }}</strong></td>
+                        <td>{{ s.kegiatan }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% elif bagian == 'rencana-2027-2031' %}
+        <div class="doc-sheet-card">
+            <h3 class="doc-sheet-title">RENCANA KEGIATAN STRATEGIS JANGKA PANJANG</h3>
+            <p class="doc-sheet-subtitle">TARGET REALISASI KARANG TARUNA HARAPAN JAYA PERIODE 2027–2031</p>
+            {% for item in data.program_kerja %}
+            <div class="doc-program-block">
+                <div class="doc-program-heading">{{ loop.index }}. {{ item.kode }} : {{ item.judul }}</div>
+                <ul class="doc-meta-list">
+                    <li>KOORDINATOR : {{ item.koordinator }}</li>
+                    <li>INDIKATOR CAPAIAN : {{ item.kpi | join(', ') }}</li>
+                </ul>
+                <div class="doc-sub-section-title">C. TARGET JANGKA PANJANG (2027–2031)</div>
+                <ol class="doc-item-list">
+                    {% for prog in item.jangka_panjang %}
+                    <li>{{ prog }}</li>
+                    {% endfor %}
+                </ol>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% elif bagian == 'poster-prioritas' %}
+        {% set prioritas = data.get('poster_prioritas', {}) %}
+        <div class="city-banner-box">
+            <div class="city-skyline-top">
+                <span class="city-skyline-label">KARANG TARUNA KELURAHAN HARAPAN JAYA • KOTA BEKASI</span>
+                <div class="yellow-square-controls">
+                    <a href="/program-kerja/rencana-2026" class="yellow-sq-btn" title="Sebelumnya">◀</a>
+                    <a href="/program-kerja" class="yellow-sq-btn" title="Menu Program & Kegiatan">🏠</a>
+                    <a href="/program-kerja/lkpj-sinergi" class="yellow-sq-btn" title="Berikutnya">▶</a>
+                </div>
+            </div>
+            <div class="priority-poster-body">
+                <h3>{{ prioritas.get('judul', 'PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026') }}</h3>
+                <h4>{{ prioritas.get('subjudul', '1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW, POSKO LBH GRATIS & TURNAMEN FUTSAL ANTAR RW') }}</h4>
+                <div class="priority-photo-grid">
+                    {% for foto in data.dokumentasi %}
+                    {% set p_foto = resolve_photo_url(foto, '/static/logo.jpeg') %}
+                    <div class="priority-photo-card">
+                        <img src="{{ p_foto }}" alt="{{ foto.caption or 'Dokumentasi Program Prioritas' }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
+                        {% if foto.caption %}
+                        <div class="priority-photo-caption">{{ foto.caption }}</div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                <p style="font-size: 0.9rem; color: #374151; font-weight: 600;">
+                    {{ prioritas.get('keterangan', 'Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 21 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.') }}
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="circle-nav-row">
+            <a href="/program-kerja/{{ prev_proker.slug }}" class="circle-nav-btn" title="Sebelumnya: {{ prev_proker.judul }}">&#10094;</a>
+            <a href="/program-kerja" class="circle-nav-btn" title="Kembali ke Daftar Program & Kegiatan">🏠</a>
+            <a href="/program-kerja/{{ next_proker.slug }}" class="circle-nav-btn" title="Berikutnya: {{ next_proker.judul }}">&#10095;</a>
+        </div>
+    </div>
+
+    {% elif halaman == 'profil' or halaman == 'visi_misi' %}
+    <div class="yellow-banner">
+        <h2>Profil</h2>
+        <div class="yellow-breadcrumb"><a href="/">Beranda</a> &nbsp;▸&nbsp; <span>Profil</span></div>
+    </div>
+
+    <div class="directory-wrapper">
+        <div class="directory-box">
+            <ol class="red-directory-list">
+                <li><a href="/profil/struktur">Struktur Organisasi</a></li>
+                <li><a href="/profil/visi-misi">VISI MISI</a></li>
+                <li><a href="/profil/tugas-fungsi">TUGAS DAN FUNGSI</a></li>
+                <li><a href="/profil/sdm">SUMBER DAYA MANUSIA (SDM)</a></li>
+                <li>
+                    <a href="/profil/monografi">MONOGRAFI WILAYAH</a>
+                    <ul class="red-sub-list">
+                        <li><a href="/profil/monografi">Geografis dan Penduduk</a></li>
+                        <li><a href="/profil/monografi">Peta Wilayah</a></li>
+                        <li><a href="/profil/monografi">Data Unit RW &amp; Sekretariat</a></li>
+                    </ul>
+                </li>
+                <li><a href="/profil/sarpras">SARANA PRASARANA</a></li>
+                <li><a href="/profil/sejarah">SEJARAH HARAPAN JAYA</a></li>
+                <li><a href="/profil/prestasi">Prestasi</a></li>
+            </ol>
+        </div>
+    </div>
+
+    {% elif halaman == 'profil_detail' %}
+    <div class="yellow-banner">
+        <h2>{{ judul_profil }}</h2>
+        <div class="yellow-breadcrumb">
+            <a href="/">Beranda</a> &nbsp;▸&nbsp;
+            <a href="/profil">Profil</a> &nbsp;▸&nbsp;
+            <span>{{ judul_profil }}</span>
+        </div>
+    </div>
+
+    <div class="directory-wrapper">
+        <div class="doc-sheet-card">
+            {% if bagian == 'struktur' %}
+            {% set pd = data.get('pembina_dewan', {}) %}
+
+            <div class="org-toolbar">
+                <span class="org-toolbar-hint" id="orgHintText">Pilihan mode tidak akan berubah otomatis saat Anda melihat atau menggulir.</span>
+                <div class="org-mode-switch" role="group" aria-label="Mode Tampilan Struktur">
+                    <button type="button" class="org-mode-btn" id="btnOrgList" onclick="setOrgMode('list', true)">📋 Mode Daftar</button>
+                    <button type="button" class="org-mode-btn" id="btnOrgChart" onclick="setOrgMode('chart', true)">🗂️ Mode Bagan</button>
+                </div>
+            </div>
+
+            <div class="org-mobile-list" id="orgMobileList">
+                <div class="org-chart-header" style="margin-bottom: 14px;">
+                    <img src="/static/logo.jpeg" alt="Logo Karang Taruna" class="org-chart-logo-img">
+                    <div>
+                        <h3 style="font-size: 1.05rem;">STRUKTUR ORGANISASI KARANG TARUNA HARAPAN JAYA</h3>
+                        <div class="org-chart-subtitle">PERIODE 2026–2031 • 40 PENGURUS</div>
+                    </div>
+                </div>
+
+                <div class="org-mobile-group">
+                    <div class="org-mobile-group-title">Pembina</div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Pembina Umum</div><div class="org-mobile-name">{{ pd.get('pembina_umum', 'Lurah Harapan Jaya') }}</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Pembina Teknis</div><div class="org-mobile-name">{{ pd.get('pembina_teknis', 'Kasie Kesos Kelurahan Harapan Jaya') }}</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Pembina Keamanan</div><div class="org-mobile-name">{{ pd.get('pembina_keamanan', ['Babinkamtibmas', 'Bimaspol']) | join(' • ') }}</div></div>
+                </div>
+
+                <div class="org-mobile-group">
+                    <div class="org-mobile-group-title">Pimpinan &amp; Kesekretariatan</div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Ketua Umum</div><div class="org-mobile-name">{{ data.pengurus.ketua }}</div><div class="org-mobile-desc">Pemegang Visi &amp; Keputusan Tertinggi</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua Umum</div><div class="org-mobile-name">{{ data.pengurus.get('waketum', 'Aji Sumantri') }}</div><div class="org-mobile-desc">Pelaksana Operasional Harian</div></div>
+                    <div class="org-mobile-card lbh">
+                        <div class="org-mobile-role">Badan Otonom LBH</div>
+                        <div class="org-mobile-name">Advisor: {{ data.pengurus.get('advisor_lbh') or 'Mahfud Latuconsina, S.H' }}</div>
+                        <div class="org-mobile-desc">Koordinator: {{ data.pengurus.direktur_lbh or 'Ari Wijaya' }} • {{ data.pengurus.get('koordinator_lbh2') or data.pengurus.get('anggota_lbh') or 'M. Faqih Zuhdy, S.H' }}</div>
+                    </div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Sekretaris 1</div><div class="org-mobile-name">{{ data.pengurus.get('sekretaris1', data.pengurus.get('sekretaris', 'Fadli Rabani Assalam')) }}</div><div class="org-mobile-desc">Surat, Proposal, MoU, Legalitas</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Sekretaris 2</div><div class="org-mobile-name">{{ data.pengurus.get('sekretaris2', 'Pupung Dianing Ratri') }}</div><div class="org-mobile-desc">Database, Data, KPI</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Bendahara Umum</div><div class="org-mobile-name">{{ data.pengurus.bendahara }}</div><div class="org-mobile-desc">Keuangan &amp; Aset</div></div>
+                </div>
+
+                <div class="org-mobile-group">
+                    <div class="org-mobile-group-title">5 Wakil Ketua &amp; 10 Bidang</div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua 1 • {{ data.pengurus.waketum1 }}</div><div class="org-mobile-name">Bidang 1: {{ data.pengurus.get('bidang1', 'Renvino Akbar') }} | Bidang 6: {{ data.pengurus.get('bidang6', 'Rizky M') }}</div><div class="org-mobile-desc">Organisasi &amp; Kaderisasi • Pemuda, Olahraga, Seni &amp; Budaya</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua 2 • {{ data.pengurus.waketum2 }}</div><div class="org-mobile-name">Bidang 2: {{ data.pengurus.get('bidang2', 'Mulia (Bedel)') }} | Bidang 10: {{ data.pengurus.get('bidang10', 'Arief') }}</div><div class="org-mobile-desc">UMKM &amp; Ekonomi Kreatif • Ketenagakerjaan &amp; Relasi Industri</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua 3 • {{ data.pengurus.waketum3 }}</div><div class="org-mobile-name">Bidang 3: {{ data.pengurus.get('bidang3', 'Fredik Tony') }} | Bidang 8: {{ data.pengurus.get('bidang8', 'Indra Bayu') }}</div><div class="org-mobile-desc">Lingkungan &amp; Mitigasi Bencana • Kominfo &amp; Hub. Antar Lembaga</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua 4 • {{ data.pengurus.waketum4 }}</div><div class="org-mobile-name">Bidang 4: {{ data.pengurus.get('bidang4', 'Akmal Faiz') }} | Bidang 5: {{ data.pengurus.get('bidang5', 'M. Firman') }}</div><div class="org-mobile-desc">Keagamaan • Pendidikan &amp; Politik</div></div>
+                    <div class="org-mobile-card"><div class="org-mobile-role">Wakil Ketua 5 • {{ data.pengurus.waketum5 }}</div><div class="org-mobile-name">Bidang 7: {{ data.pengurus.get('bidang7', 'Rabiatul Adawiyah') }} | Bidang 9: {{ data.pengurus.get('bidang9', 'Rizki Anggraini') }}</div><div class="org-mobile-desc">Kesehatan &amp; Kesejahteraan • Pemberdayaan Perempuan &amp; Anak</div></div>
+                </div>
+
+                <div class="org-councils-grid" style="margin-top: 12px;">
+                    <div class="org-council-card">
+                        <h4>MPKT Kelurahan Harapan Jaya</h4>
+                        <ol>
+                            {% for anggota_mpkt in pd.get('mpkt', []) %}
+                            <li>{{ anggota_mpkt }}</li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+                    <div class="org-council-card">
+                        <h4>Majelis Kehormatan Karang Taruna</h4>
+                        <ol>
+                            {% for anggota_mk in pd.get('majelis_kehormatan', []) %}
+                            <li>{{ anggota_mk }}</li>
+                            {% endfor %}
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="org-info-banner" style="margin-top: 12px;">
+                    <strong>LBH (Independen):</strong> Konsultasi Gratis tiap Sabtu, Pendampingan 20 Kasus/Tahun, &amp; Pendamping Legal Karang Taruna.<br>
+                    <strong>Dasar:</strong> Permensos &amp; P.O PNKT • Periode 2026–2031
+                </div>
+            </div>
+
+            <div class="org-chart-scroll is-hidden" id="orgChartScroll">
+                <div class="org-chart-poster">
+                    <div class="org-chart-header">
+                        <img src="/static/logo.jpeg" alt="Logo Karang Taruna" class="org-chart-logo-img">
+                        <div>
+                            <h3>STRUKTUR ORGANISASI KARANG TARUNA HARAPAN JAYA<br>KECAMATAN BEKASI UTARA KOTA BEKASI PERIODE 2026-2031</h3>
+                            <div class="org-chart-subtitle">BAGAN STRUKTUR ORGANISASI • PERIODE 2026–2031 • 40 PENGURUS</div>
+                        </div>
+                    </div>
+
+                    <div class="org-pembina-grid">
+                        <div class="org-pembina-box">
+                            <div class="org-pembina-role">Pembina Umum</div>
+                            <div class="org-pembina-name">{{ pd.get('pembina_umum', 'Lurah Harapan Jaya') }}</div>
+                        </div>
+                        <div class="org-pembina-box">
+                            <div class="org-pembina-role">Pembina Teknis</div>
+                            <div class="org-pembina-name">{{ pd.get('pembina_teknis', 'Kasie Kesos Kelurahan Harapan Jaya') }}</div>
+                        </div>
+                        <div class="org-pembina-box">
+                            <div class="org-pembina-role">Pembina</div>
+                            <div class="org-pembina-name">
+                                {% for p_aman in pd.get('pembina_keamanan', ['Babinkamtibmas', 'Bimaspol']) %}
+                                <div>{{ p_aman }}</div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="org-dashed-vline"></div>
+
+                    <div class="org-level-top">
+                        <div class="org-person-card" style="min-width: 310px;">
+                            <div class="org-avatar">👤</div>
+                            <div class="org-orange-plate">
+                                KETUA UMUM
+                                <span>{{ data.pengurus.ketua }}</span>
+                                <small>Pemegang Visi &amp; Keputusan Tertinggi</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="org-vline"></div>
+
+                    <div class="org-waketum-lbh-row">
+                        <div></div>
+                        <div class="org-person-card">
+                            <div class="org-avatar">👤</div>
+                            <div class="org-orange-plate">
+                                WAKIL KETUA UMUM
+                                <span>{{ data.pengurus.get('waketum', 'Aji Sumantri') }}</span>
+                                <small>Pelaksana Operasional Harian</small>
+                            </div>
+                        </div>
+                        <div class="org-lbh-branch">
+                            <div class="org-person-card">
+                                <div class="org-avatar">⚖️</div>
+                                <div class="org-orange-plate">
+                                    BADAN OTONOM LBH
+                                    <small style="margin-top: 5px;"><strong>Advisor:</strong> {{ data.pengurus.get('advisor_lbh') or 'Mahfud Latuconsina, S.H' }}</small>
+                                    <small><strong>Koordinator:</strong> {{ data.pengurus.direktur_lbh or 'Ari Wijaya' }}</small>
+                                    <small><strong>Koordinator:</strong> {{ data.pengurus.get('koordinator_lbh2') or data.pengurus.get('anggota_lbh') or 'M. Faqih Zuhdy, S.H' }}</small>
+                                </div>
+                            </div>
+                            <div class="org-lbh-note">▲ Badan Otonom Independen — Langsung di bawah Ketua Umum</div>
+                        </div>
+                    </div>
+
+                    <div class="org-vline"></div>
+
+                    <div class="org-level-grid-3">
+                        <div class="org-person-card">
+                            <div class="org-avatar">👤</div>
+                            <div class="org-orange-plate">
+                                SEKRETARIS 1
+                                <span>{{ data.pengurus.get('sekretaris1', data.pengurus.get('sekretaris', 'Fadli Rabani Assalam')) }}</span>
+                                <small>Surat, Proposal, MoU, Legalitas</small>
+                            </div>
+                        </div>
+                        <div class="org-person-card">
+                            <div class="org-avatar">👤</div>
+                            <div class="org-orange-plate">
+                                SEKRETARIS 2
+                                <span>{{ data.pengurus.get('sekretaris2', 'Pupung Dianing Ratri') }}</span>
+                                <small>Database, Data, KPI</small>
+                            </div>
+                        </div>
+                        <div class="org-person-card">
+                            <div class="org-avatar">👤</div>
+                            <div class="org-orange-plate">
+                                BENDAHARA UMUM
+                                <span>{{ data.pengurus.bendahara }}</span>
+                                <small>Keuangan &amp; Aset</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="org-vline"></div>
+                    <div class="org-section-pill">5 Wakil Ketua — Masing-masing Koordinasi 2 Bidang</div>
+
+                    <div class="org-level-grid-5">
+                        <div>
+                            <div class="org-person-card compact">
+                                <div class="org-avatar">👤</div>
+                                <div class="org-orange-plate">WAKIL KETUA 1<span>{{ data.pengurus.waketum1 }}</span><small>Bidang 1 &amp; 6</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 1<span>{{ data.pengurus.get('bidang1', 'Renvino Akbar') }}</span><small>Organisasi, Kaderisasi &amp; Keanggotaan</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 6<span>{{ data.pengurus.get('bidang6', 'Rizky M') }}</span><small>Pemuda, Olahraga, Seni &amp; Budaya</small></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="org-person-card compact">
+                                <div class="org-avatar">👤</div>
+                                <div class="org-orange-plate">WAKIL KETUA 2<span>{{ data.pengurus.waketum2 }}</span><small>Bidang 2 &amp; 10</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 2<span>{{ data.pengurus.get('bidang2', 'Mulia (Bedel)') }}</span><small>UMKM &amp; Ekonomi Kreatif (Digital)</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 10<span>{{ data.pengurus.get('bidang10', 'Arief') }}</span><small>Ketenagakerjaan &amp; Relasi Industri</small></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="org-person-card compact">
+                                <div class="org-avatar">👤</div>
+                                <div class="org-orange-plate">WAKIL KETUA 3<span>{{ data.pengurus.waketum3 }}</span><small>Bidang 3 &amp; 8</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 3<span>{{ data.pengurus.get('bidang3', 'Fredik Tony') }}</span><small>Inovasi Lingkungan &amp; Mitigasi Bencana</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 8<span>{{ data.pengurus.get('bidang8', 'Indra Bayu') }}</span><small>Kominfo &amp; Hub. Antar Lembaga</small></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="org-person-card compact">
+                                <div class="org-avatar">👤</div>
+                                <div class="org-orange-plate">WAKIL KETUA 4<span>{{ data.pengurus.waketum4 }}</span><small>Bidang 4 &amp; 5</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 4<span>{{ data.pengurus.get('bidang4', 'Akmal Faiz') }}</span><small>Keagamaan</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 5<span>{{ data.pengurus.get('bidang5', 'M. Firman') }}</span><small>Pendidikan &amp; Politik</small></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="org-person-card compact">
+                                <div class="org-avatar">👤</div>
+                                <div class="org-orange-plate">WAKIL KETUA 5<span>{{ data.pengurus.waketum5 }}</span><small>Bidang 7 &amp; 9</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 7<span>{{ data.pengurus.get('bidang7', 'Rabiatul Adawiyah') }}</span><small>Kesehatan &amp; Kesejahteraan Masyarakat</small></div>
+                            </div>
+                            <div class="org-bidang-vconnector"></div>
+                            <div class="org-person-card compact">
+                                <div class="org-orange-plate">BIDANG 9<span>{{ data.pengurus.get('bidang9', 'Rizki Anggraini') }}</span><small>Pemberdayaan Perempuan &amp; Anak</small></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="org-councils-grid">
+                        <div class="org-council-card">
+                            <h4>MPKT Kelurahan Harapan Jaya</h4>
+                            <ol>
+                                {% for anggota_mpkt in pd.get('mpkt', []) %}
+                                <li>{{ anggota_mpkt }}</li>
+                                {% endfor %}
+                            </ol>
+                        </div>
+                        <div class="org-council-card">
+                            <h4>Majelis Kehormatan Karang Taruna Kelurahan Harapan Jaya</h4>
+                            <ol>
+                                {% for anggota_mk in pd.get('majelis_kehormatan', []) %}
+                                <li>{{ anggota_mk }}</li>
+                                {% endfor %}
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="org-info-banner">
+                        <p style="margin-bottom: 8px;">
+                            <strong>BADAN OTONOM: LBH — HUKUM &amp; ADVOKASI (Independen, Langsung di Bawah Ketua Umum)</strong><br>
+                            1) <em>Pelayanan Hukum Warga:</em> Konsultasi Gratis tiap Sabtu, Pendampingan 20 Kasus/Tahun, Edukasi Pinjol / Waris / KDRT / Sengketa Tanah.<br>
+                            2) <em>Pendamping Legal Karang Taruna:</em> Mendampingi SOUNDING ke Semua Stakeholder — Audiensi ke Dinas-Dinas, Perusahaan (CSR / Rekrutmen / Sponsorship), Kelurahan, Kecamatan, DPRD, Kampus &amp; Lembaga Lain — Review Draf Surat &amp; MoU, Hadir Saat Negosiasi, Jaga Agar Kesepakatan Aman Secara Hukum.
+                        </p>
+                        <p style="margin-bottom: 8px;">
+                            <strong>ALUR KOORDINASI:</strong><br>
+- <strong>Perintah Turun:</strong> Ketua Umum ➔ Wakil Ketua Umum ➔ Wakil Ketua ➔ Ketua Bidang ➔ Anggota<br>
+- <strong>Laporan Naik:</strong> Anggota ➔ Ketua Bidang ➔ Wakil Ketua ➔ Wakil Ketua Umum ➔ Ketua Umum <em>(Tidak Boleh Lompat Jalur)</em><br>
+- <strong>Jalur Khusus LBH:</strong> Warga ➔ LBH ➔ Ketua Umum Langsung &nbsp;|&nbsp; <strong>Sounding / Audiensi:</strong> Bidang + Sekretaris 1 + LBH ➔ Wakil Ketua Umum ➔ Ketua Umum
+                        </p>
+                        <p>
+                            <strong>JADWAL RAPAT:</strong> Bidang 1x/Minggu • Wakil Ketua 2x/Bulan • Harian 1x/Bulan • Pleno 1x/3 Bulan<br>
+                            <strong>TOTAL 40 PENGURUS:</strong> Ketua Umum (1) + Wakil Ketua Umum (1) + Sekretaris 1 &amp; 2 (2) + Bendahara Umum (1) + 5 Wakil Ketua + 10 Ketua Bidang + 10 Anggota Bidang + LBH (Advisor + 2 Koordinator) + Anggota Lainnya<br>
+                            <strong>PRINSIP:</strong> Masalah Selesai di Waket Dulu ➔ Naik ke Wakil Ketua Umum ➔ Terakhir ke Ketua Umum • Ketua Umum Pemegang Keputusan Terakhir
+                        </p>
+                    </div>
+
+                    <div class="org-dasar-hukum">
+                        DASAR &nbsp;&nbsp;: PERATURAN MENTERI SOSIAL &amp; PERATURAN ORGANISASI (P.O) PENGURUS NASIONAL KARANG TARUNA (PNKT)<br>
+                        PERIODE : 2026 - 2031 • KERJA NYATA • TRANSPARAN • SOLID
+                    </div>
+                </div>
+            </div>
+
+            {% elif bagian == 'visi-misi' %}
+            <h3 class="section-heading">Visi Kepengurusan 2026-2031</h3>
+            <div class="visi-box">"{{ data.visi_misi }}"</div>
+            <h3 class="section-heading">Misi Strategis</h3>
+            <ol class="misi-list">
+                {% for misi in data.misi_list %}
+                <li>{{ misi }}</li>
+                {% endfor %}
+            </ol>
+
+            {% elif bagian == 'tugas-fungsi' %}
+            <h3 class="section-heading">Tugas Pokok dan Fungsi Karang Taruna</h3>
+            <p class="text-justify">{{ data.latar_belakang }}</p>
+            <p class="text-justify">
+                Karang Taruna bertugas menanggulangi berbagai masalah kesejahteraan sosial terutama yang dihadapi generasi muda, baik yang bersifat preventif, rehabilitatif, maupun pengembangan potensi kewirausahaan, lingkungan hidup, seni budaya, dan advokasi warga di Kelurahan Harapan Jaya.
+            </p>
+
+            {% elif bagian == 'sdm' %}
+            <h3 class="section-heading">Sumber Daya Manusia (SDM) Pengurus &amp; Kader</h3>
+            <p class="text-justify">
+                Kepengurusan didukung oleh 40 pengurus inti dan kader pemuda aktif yang tersebar di 10 Bidang Teknis Strategis, Badan Otonom Lembaga Bantuan Hukum (LBH), serta koordinator pemuda di tingkat RW 01 hingga RW 21 Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.
+            </p>
+
+            {% elif bagian == 'monografi' %}
+            <h3 class="section-heading">Monografi Wilayah Kelurahan Harapan Jaya</h3>
+            <p class="text-justify"><strong>• Geografis dan Penduduk:</strong> Kelurahan Harapan Jaya merupakan salah satu wilayah strategis dan padat penduduk di Kecamatan Bekasi Utara, Kota Bekasi, Provinsi Jawa Barat.</p>
+            <p class="text-justify"><strong>• Peta Wilayah:</strong> Mencakup kawasan permukiman warga RW 01 s.d. RW 21, sentra kuliner dan pelaku UMKM lokal, fasilitas pendidikan, rumah ibadah, dan ruang terbuka publik.</p>
+            <p class="text-justify"><strong>• Data Sekretariat:</strong> {{ data.alamat }} — Telepon/WA: {{ data.telepon }}.</p>
+
+            {% elif bagian == 'sarpras' %}
+            <h3 class="section-heading">Sarana dan Prasarana Organisasi</h3>
+            <p class="text-justify">
+                Kantor Sekretariat Karang Taruna Harapan Jaya, Posko Relawan Tanggap Bencana &amp; Bank Sampah Unit RW, sarana olahraga kepemudaan (lapangan futsal &amp; bulu tangkis), serta kanal digital pusat informasi &amp; katalog UMKM.
+            </p>
+
+            {% elif bagian == 'sejarah' %}
+            <h3 class="section-heading">Sejarah Karang Taruna Kelurahan Harapan Jaya</h3>
+            <p class="text-justify">
+                Berawal dari gerakan solidaritas dan gotong royong pemuda lingkungan di wilayah Harapan Jaya, Kecamatan Bekasi Utara, Karang Taruna terus berkembang menjadi wadah pembinaan generasi muda yang adaptif terhadap digitalisasi UMKM, pelestarian lingkungan, dan pelayanan sosial masyarakat.
+            </p>
+
+            {% elif bagian == 'prestasi' %}
+            <h3 class="section-heading">Prestasi &amp; Capaian Kegiatan</h3>
+            {% if data.get('prestasi_narasi') %}
+            <p class="text-justify">{{ data.get('prestasi_narasi') }}</p>
+            {% endif %}
+            {% if data.get('prestasi_list') %}
+            <div class="prestasi-grid">
+                {% for pr in data.get('prestasi_list', []) %}
+                {% set pr_img = resolve_photo_url(pr, '/static/logo.jpeg') %}
+                <div class="prestasi-card">
+                    <div class="prestasi-photo-wrap">
+                        <img src="{{ pr_img }}" alt="{{ pr.judul }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
+                        {% if pr.tahun %}
+                        <span class="prestasi-year-badge">{{ pr.tahun }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="prestasi-body">
+                        <h4 class="prestasi-title">{{ pr.judul }}</h4>
+                        <p class="prestasi-desc">{{ pr.keterangan }}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endif %}
+        </div>
+
+        <div class="circle-nav-row">
+            <a href="/profil/{{ prev_profil.slug }}" class="circle-nav-btn" title="Sebelumnya: {{ prev_profil.judul }}">&#10094;</a>
+            <a href="/profil" class="circle-nav-btn" title="Kembali ke Daftar Profil">🏠</a>
+            <a href="/profil/{{ next_profil.slug }}" class="circle-nav-btn" title="Berikutnya: {{ next_profil.judul }}">&#10095;</a>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="yellow-banner">
+        <h2>
+            {% if halaman == 'berita_detail' %}Berita &amp; Kegiatan
+            {% elif halaman == 'opini' or halaman == 'opini_detail' %}Opini Pemuda &amp; News Update
+            {% elif halaman == 'kontak' %}Kontak, Komplain &amp; Kirim Artikel
+            {% endif %}
+        </h2>
+        <div class="yellow-breadcrumb">
+            <a href="/">Beranda</a> &nbsp;▸&nbsp;
+            {% if halaman == 'berita_detail' %}Berita
+            {% elif halaman == 'opini' %}Opini &amp; News
+            {% elif halaman == 'opini_detail' %}<a href="/opini">Opini &amp; News</a> &nbsp;▸&nbsp; Detail Tulisan
+            {% elif halaman == 'kontak' %}Kontak, Komplain &amp; Kirim Artikel
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="single-page-container">
+        <main class="content-card">
+            {% if halaman == 'berita_detail' and berita %}
+            {% set bd_img = resolve_photo_url(berita, '/static/logo.jpeg') %}
+            <h3 class="section-heading">{{ berita.judul }}</h3>
+            <p style="font-size: 0.85rem; color: #6b7280; margin-bottom: 16px;">📅 {{ berita.tanggal }} &nbsp;|&nbsp; 🏷️ {{ berita.bidang }}</p>
+            <img src="{{ bd_img }}" alt="{{ berita.judul }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';" style="width: 100%; max-height: 460px; object-fit: contain; background-color: #f8fafc; border-radius: 4px; margin-bottom: 20px;">
+            <p class="text-justify" style="white-space: pre-line;">{{ berita.isi_lengkap }}</p>
+            <a href="/" style="display: inline-block; margin-top: 10px; color: #b52b22; font-weight: 700; text-decoration: none;">← Kembali ke Beranda</a>
+            {% endif %}
+
+            {% if halaman == 'opini' %}
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
+                <h3 class="section-heading" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">Opini Pemuda &amp; News Update</h3>
+                <a href="/kontak#form-komplain" style="background-color: #b52b22; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: 700; padding: 8px 16px; border-radius: 4px;">✍️ Kirim / Upload Artikel Anda</a>
+            </div>
+            <hr style="border: none; border-top: 2px solid #e6b800; margin-bottom: 18px;">
+            {% if daftar_opini %}
+            <div class="prestasi-grid">
+                {% for op in daftar_opini %}
+                {% set has_custom_photo = op.get('gambar') and op.get('gambar') != '/static/logo.jpeg' %}
+                {% set op_img = resolve_photo_url(op, '') if (op.get('ig_url') and not has_custom_photo) else op.get('gambar', '') %}
+                {% set is_pdf = op.get('file_lampiran') and op.get('file_lampiran').lower().endswith('.pdf') %}
+                <div class="prestasi-card">
+                    {% if is_pdf %}
+                    <div class="prestasi-photo-wrap" style="background-color: #f8fafc; border-bottom: 1px solid #e5e7eb; overflow: hidden;">
+                        <iframe src="{{ op.file_lampiran }}#toolbar=0&navpanes=0&scrollbar=0&view=FitH" style="width: 100%; height: 100%; border: none; pointer-events: none;" title="Cover {{ op.judul }}"></iframe>
+                        <span class="prestasi-year-badge" style="background-color: {% if op.kategori == 'News Update' %}#b52b22{% else %}#1d70b8{% endif %};">{{ op.kategori }}</span>
+                    </div>
+                    {% elif op_img %}
+                    <div class="prestasi-photo-wrap">
+                        <img src="{{ op_img }}" alt="{{ op.judul }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.parentElement.style.display='none';">
+                        <span class="prestasi-year-badge" style="background-color: {% if op.kategori == 'News Update' %}#b52b22{% else %}#1d70b8{% endif %};">{{ op.kategori }}</span>
+                    </div>
+                    {% else %}
+                    <div style="padding: 14px 18px 0 18px; display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                        <span style="display:inline-block; background:{% if op.kategori == 'News Update' %}#b52b22{% else %}#1d70b8{% endif %}; color:#fff; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px;">{{ op.kategori }}</span>
+                        {% if op.get('file_nama') %}
+                        <span style="font-size: 0.76rem; color: #6b7280; font-weight: 600;">📄 {{ op.file_nama }}</span>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <div class="prestasi-body">
+                        <small style="color: #6b7280; font-weight: 600;">✍️ {{ op.penulis }} • {{ op.tanggal }}</small>
+                        <h4 class="prestasi-title" style="margin-top: 4px;">
+                            <a href="/opini/{{ op.id }}" style="color: #1f2937; text-decoration: none;">{{ op.judul }}</a>
+                        </h4>
+                        {% if op.isi_lengkap and op.isi_lengkap != '.' %}
+                        <p class="prestasi-desc" style="white-space: pre-line; margin-bottom: 14px;">{{ op.isi_lengkap[:280] }}{% if (op.isi_lengkap | length) > 280 %}...{% endif %}</p>
+                        {% elif op.ringkasan and op.ringkasan != '.' %}
+                        <p class="prestasi-desc" style="margin-bottom: 14px;">{{ op.ringkasan }}</p>
+                        {% endif %}
+
+                        <div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #f3f4f6; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                            <a href="/opini/{{ op.id }}" style="background-color: #b52b22; color: #ffffff; text-decoration: none; font-size: 0.8rem; font-weight: 700; padding: 6px 12px; border-radius: 4px;">Baca Selengkapnya →</a>
+                            {% if op.get('file_lampiran') %}
+                            <a href="{{ op.file_lampiran }}" target="_blank" style="background-color: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe; text-decoration: none; font-size: 0.78rem; font-weight: 700; padding: 5px 10px; border-radius: 4px;">📎 Buka File ↗</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-justify">Belum ada tulisan opini pemuda maupun berita terbaru yang diterbitkan.</p>
+            {% endif %}
+            {% endif %}
+
+            {% if halaman == 'opini_detail' and opini %}
+            {% set has_custom_photo = opini.get('gambar') and opini.get('gambar') != '/static/logo.jpeg' %}
+            {% set opd_img = resolve_photo_url(opini, '') if (opini.get('ig_url') and not has_custom_photo) else opini.get('gambar', '') %}
+            {% set is_pdf = opini.get('file_lampiran') and opini.get('file_lampiran').lower().endswith('.pdf') %}
+            <span style="display:inline-block; background:{% if opini.kategori == 'News Update' %}#b52b22{% else %}#1d70b8{% endif %}; color:#fff; font-size:0.75rem; font-weight:700; padding:3px 10px; border-radius:12px; margin-bottom:8px;">{{ opini.kategori }}</span>
+            <h3 class="section-heading">{{ opini.judul }}</h3>
+            <p style="font-size: 0.85rem; color: #6b7280; margin-bottom: 16px;">✍️ {{ opini.penulis }} &nbsp;|&nbsp; 📅 {{ opini.tanggal }}</p>
+
+            {% if opd_img %}
+            <img src="{{ opd_img }}" alt="{{ opini.judul }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.style.display='none';" style="width: 100%; max-height: 420px; object-fit: cover; border-radius: 4px; margin-bottom: 20px;">
+            {% endif %}
+
+            {% if is_pdf %}
+            <div style="width: 100%; height: 680px; border: 1px solid #cbd5e1; border-radius: 6px; overflow: hidden; margin-bottom: 20px;">
+                <iframe src="{{ opini.file_lampiran }}" style="width: 100%; height: 100%; border: none;" title="{{ opini.judul }}"></iframe>
+            </div>
+            {% endif %}
+
+            {% if opini.isi_lengkap and opini.isi_lengkap != '.' %}
+                {% for paragraf in opini.isi_lengkap.split('\n') %}
+                    {% if paragraf.strip() %}
+                    <p class="text-justify">{{ paragraf }}</p>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            {% if opini.get('file_lampiran') %}
+            <div style="margin: 18px 0; padding: 14px 18px; background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px;">
+                <strong>📎 Dokumen / Naskah Lengkap Artikel:</strong>
+                <a href="{{ opini.file_lampiran }}" target="_blank" style="display: inline-block; margin-left: 10px; color: #1d70b8; font-weight: 700; text-decoration: underline;">
+                    Unduh / Baca File Lampiran ({{ opini.get('file_nama') or 'Dokumen' }}) ↗
+                </a>
+            </div>
+            {% endif %}
+            <a href="/opini" style="display: inline-block; margin-top: 10px; color: #b52b22; font-weight: 700; text-decoration: none;">← Kembali ke Opini &amp; News Update</a>
+            {% endif %}
+
+            {% if halaman == 'kontak' %}
             {% with messages = get_flashed_messages(with_categories=true) %}
                 {% if messages %}
                     {% for category, message in messages %}
-                        <div class="flash-msg {{ category }}">{{ message }}</div>
+                        <div class="flash-public {{ category }}">{{ message }}</div>
                     {% endfor %}
                 {% endif %}
             {% endwith %}
 
-            <!-- TAB 1: INFO UMUM -->
-            <section id="tab-umum" class="admin-section active">
-                <h2 class="section-title">Pengaturan Umum &amp; Kontak</h2>
-                <form action="/admin/simpan-umum" method="post">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Nama Organisasi</label>
-                            <input type="text" name="nama" value="{{ data.nama or '' }}">
+            <h3 class="section-heading">Alamat Sekretariat &amp; Pusat Layanan</h3>
+            <p class="text-justify"><strong>Alamat:</strong> {{ data.alamat }}</p>
+            <p class="text-justify"><strong>Telepon / WhatsApp:</strong> {{ data.telepon }}</p>
+            <p class="text-justify"><strong>Email Resmi:</strong> {{ data.email }}</p>
+            <div style="margin-top: 22px; max-width: 380px;">
+                <a href="https://wa.me/{{ data.kontak.whatsapp }}?text={{ data.kontak.pesan_wa | urlencode }}" target="_blank" class="btn-action-full btn-wa">💬 Hubungi WhatsApp Sekretariat / LBH</a>
+                <a href="https://instagram.com/{{ data.kontak.instagram }}" target="_blank" class="btn-action-full btn-ig">📷 Instagram @{{ data.kontak.instagram }}</a>
+                <a href="https://instagram.com/{{ data.kontak.instagram_umkm }}" target="_blank" class="btn-action-full btn-umkm">🛍️ Katalog @{{ data.kontak.instagram_umkm }}</a>
+            </div>
+
+            <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 32px 0;">
+
+            <div id="form-komplain">
+                <h3 class="section-heading">📢 Formulir Komplain, Pengaduan, Aspirasi &amp; Kirim Artikel Warga</h3>
+                <p class="text-justify">
+                    Sampaikan keluhan, pengaduan layanan masyarakat, bantuan hukum gratis (LBH), laporan lingkungan/kebersihan, aspirasi pemuda, maupun <strong>kirim &amp; upload naskah artikel kepemudaan</strong> untuk dimuat di portal Karang Taruna Kelurahan Harapan Jaya melalui formulir di bawah ini.
+                </p>
+                <form action="/kirim-komplain" method="post" enctype="multipart/form-data">
+                    <div class="komplain-grid">
+                        <div class="komplain-group full">
+                            <label>Jenis Kiriman *</label>
+                            <select name="jenis_kiriman" id="jenisKiriman" onchange="toggleFormArtikel()" required>
+                                <option value="Komplain / Pengaduan">📣 Komplain, Pengaduan &amp; Aspirasi Warga</option>
+                                <option value="Kirim / Upload Artikel">✍️ Kirim / Upload Artikel &amp; Opini Pemuda</option>
+                            </select>
                         </div>
-                        <div class="form-group">
-                            <label>Telepon / WhatsApp Tampil</label>
-                            <input type="text" name="telepon" value="{{ data.telepon or '' }}">
+                        <div class="komplain-group">
+                            <label id="labelNama">Nama Lengkap Pelapor *</label>
+                            <input type="text" name="nama_pelapor" placeholder="Contoh: Budi Santoso" required>
                         </div>
-                        <div class="form-group">
-                            <label>Email Resmi</label>
-                            <input type="email" name="email" value="{{ data.email or '' }}">
+                        <div class="komplain-group">
+                            <label>Nomor WhatsApp / Telepon</label>
+                            <input type="text" name="kontak_pelapor" placeholder="Contoh: 081234567890">
                         </div>
-                        <div class="form-group">
-                            <label>No. WhatsApp (format 628...)</label>
-                            <input type="text" name="whatsapp" value="{{ data.kontak.whatsapp or '' }}">
+                        <div class="komplain-group">
+                            <label>Asal Unit RW / RT</label>
+                            <input type="text" name="rw_wilayah" placeholder="Contoh: RW 05 / RT 02">
                         </div>
-                        <div class="form-group full">
-                            <label>Alamat Sekretariat</label>
-                            <input type="text" name="alamat" value="{{ data.alamat or '' }}">
+                        <div class="komplain-group">
+                            <label id="labelBidang">Bidang Tujuan Pengaduan</label>
+                            <select name="kategori_bidang">
+                                <option value="Umum / Sekretariat">Umum / Sekretariat Karang Taruna</option>
+                                <option value="Badan Otonom LBH (Hukum & Advokasi)">Badan Otonom LBH (Pinjol, Waris, KDRT, Hukum)</option>
+                                <option value="Bidang 1 - Organisasi & Keanggotaan">Bidang 1 - Organisasi &amp; Keanggotaan</option>
+                                <option value="Bidang 2 - UMKM & Ekonomi Kreatif">Bidang 2 - UMKM &amp; Ekonomi Kreatif</option>
+                                <option value="Bidang 3 - Lingkungan & Mitigasi Bencana">Bidang 3 - Lingkungan &amp; Mitigasi Bencana</option>
+                                <option value="Bidang 4 - Keagamaan">Bidang 4 - Keagamaan &amp; Toleransi</option>
+                                <option value="Bidang 5 - Pendidikan & Politik">Bidang 5 - Pendidikan &amp; Politik</option>
+                                <option value="Bidang 6 - Pemuda, Olahraga, Seni & Budaya">Bidang 6 - Olahraga, Seni &amp; Anti Tawuran</option>
+                                <option value="Bidang 7 - Kesehatan & Kesejahteraan">Bidang 7 - Kesehatan &amp; Warga Rentan/Lansia</option>
+                                <option value="Bidang 8 - Kominfo & Humas / Redaksi">Bidang 8 - Kominfo, Hubungan Antar Lembaga &amp; Redaksi</option>
+                                <option value="Bidang 9 - Pemberdayaan Perempuan & Anak">Bidang 9 - Perlindungan Perempuan &amp; Anak</option>
+                                <option value="Bidang 10 - Ketenagakerjaan & Loker">Bidang 10 - Ketenagakerjaan &amp; Lowongan Kerja</option>
+                            </select>
                         </div>
-                        <div class="form-group full">
-                            <label>Sambutan Ketua (1 paragraf per baris)</label>
-                            <textarea name="sambutan" rows="5">{{ (data.sambutan or []) | join('\n') }}</textarea>
+                        <div class="komplain-group full">
+                            <label id="labelSubjek">Judul / Perihal Komplain *</label>
+                            <input type="text" name="subjek" id="inputSubjek" placeholder="Contoh: Pengajuan Konsultasi Hukum / Keluhan Saluran Air RW 05" required>
+                        </div>
+                        <div class="komplain-group full">
+                            <label id="labelIsi">Detail Komplain / Pengaduan / Aspirasi *</label>
+                            <textarea name="isi_komplain" id="inputIsi" rows="5" placeholder="Jelaskan kronologi, lokasi, atau bantuan yang dibutuhkan secara jelas..." required></textarea>
+                        </div>
+                        <div class="komplain-group full file-upload-box">
+                            <label id="labelFile">📎 Upload Dokumen Pendukung / File Artikel (Opsional)</label>
+                            <input type="file" name="file_artikel" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp" style="border: none; padding: 6px 0; background: transparent;">
+                            <small style="color: #6b7280; font-size: 0.8rem;">Format didukung: PDF, Word (.doc/.docx), TXT, atau Foto/Gambar ilustrasi (Maks. 5 MB).</small>
                         </div>
                     </div>
-                    <button type="submit" class="btn-save">💾 Simpan Info Umum</button>
+                    <button type="submit" id="btnSubmitForm" class="btn-submit-komplain">📩 Kirim Komplain / Pengaduan</button>
                 </form>
-            </section>
-
-            <!-- TAB 2: EDIT PROGRAM PRIORITAS -->
-            {% set prioritas = data.get('poster_prioritas', {}) %}
-            <section id="tab-prioritas" class="admin-section">
-                <h2 class="section-title">Edit Program Prioritas (TA 2026)</h2>
-                <form action="/admin/program-prioritas" method="post" enctype="multipart/form-data">
-                    <div class="form-grid">
-                        <div class="form-group full">
-                            <label>Judul Utama Poster *</label>
-                            <input type="text" name="judul" value="{{ prioritas.get('judul', 'PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026') }}" required>
-                        </div>
-                        <div class="form-group full">
-                            <label>Subjudul / Daftar Program Prioritas *</label>
-                            <input type="text" name="subjudul" value="{{ prioritas.get('subjudul', '1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW, POSKO LBH GRATIS & TURNAMEN FUTSAL ANTAR RW') }}" required>
-                        </div>
-                        <div class="form-group full">
-                            <label>Keterangan Pelaksanaan</label>
-                            <textarea name="keterangan" rows="3">{{ prioritas.get('keterangan', 'Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 21 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.') }}</textarea>
-                        </div>
-                    </div>
-
-                    <h3 style="font-size: 1rem; font-weight: 800; margin: 14px 0 6px 0; color: #111827;">Foto Dokumentasi Program Prioritas Saat Ini</h3>
-                    {% set dok_list = data.get('dokumentasi', []) %}
-                    {% if dok_list %}
-                    <div class="photo-manage-grid">
-                        {% for foto in dok_list %}
-                        {% set f_img = resolve_photo_url(foto, '/static/logo.jpeg') if resolve_photo_url is defined else (foto.gambar or '/static/logo.jpeg') %}
-                        <div class="photo-manage-card">
-                            <img src="{{ f_img }}" alt="{{ foto.caption or 'Foto Prioritas' }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
-                            <input type="text" name="caption_{{ loop.index0 }}" value="{{ foto.caption or '' }}" placeholder="Caption foto">
-                            <label class="photo-delete-label">
-                                <input type="checkbox" name="hapus_foto" value="{{ loop.index0 }}"> Hapus foto ini
-                            </label>
-                        </div>
-                        {% endfor %}
-                    </div>
-                    {% else %}
-                    <p style="font-size: 0.9rem; color: #6b7280; margin-bottom: 14px;">Belum ada foto dokumentasi program prioritas.</p>
-                    {% endif %}
-
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Tambah Foto Baru (bisa pilih lebih dari 1)</label>
-                            <input type="file" name="foto_baru" accept=".png,.jpg,.jpeg,.webp" multiple>
-                        </div>
-                        <div class="form-group">
-                            <label>Caption Foto Baru (opsional)</label>
-                            <input type="text" name="caption_baru" placeholder="Contoh: Rapat Koordinasi Bazaar UMKM RW">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-save">💾 Simpan Program Prioritas</button>
-                </form>
-            </section>
-
-            <!-- TAB 3: BERITA & KEGIATAN -->
-            <section id="tab-berita" class="admin-section">
-                <h2 class="section-title">Tambah Berita &amp; Kegiatan</h2>
-                <form action="/admin/tambah-berita" method="post" enctype="multipart/form-data">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Judul Berita *</label>
-                            <input type="text" name="judul" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Bidang / Kategori</label>
-                            <input type="text" name="bidang" placeholder="Contoh: UMKM & Ekonomi Kreatif">
-                        </div>
-                        <div class="form-group">
-                            <label>Tanggal</label>
-                            <input type="text" name="tanggal" placeholder="Contoh: 21 Des 2026">
-                        </div>
-                        <div class="form-group">
-                            <label>Upload Foto Berita</label>
-                            <input type="file" name="gambar" accept=".png,.jpg,.jpeg,.webp">
-                        </div>
-                        <div class="form-group full">
-                            <label>Ringkasan</label>
-                            <input type="text" name="ringkasan">
-                        </div>
-                        <div class="form-group full">
-                            <label>Isi Lengkap *</label>
-                            <textarea name="isi_lengkap" rows="4" required></textarea>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-save">➕ Publikasikan Berita</button>
-                </form>
-
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>Judul</th>
-                            <th>Tanggal</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for b in data.get('berita', []) %}
-                        <tr>
-                            <td><strong>{{ b.judul }}</strong></td>
-                            <td>{{ b.tanggal or '-' }}</td>
-                            <td>
-                                <form action="/admin/hapus-berita/{{ b.id }}" method="post" onsubmit="return confirm('Hapus berita ini?');">
-                                    <button type="submit" class="btn-del">Hapus</button>
-                                </form>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </section>
-
-            <!-- TAB 4: GALERI -->
-            <section id="tab-galeri" class="admin-section">
-                <h2 class="section-title">Kelola Galeri Kegiatan</h2>
-                <form action="/admin/tambah-galeri" method="post" enctype="multipart/form-data">
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label>Upload Foto Galeri *</label>
-                            <input type="file" name="gambar" accept=".png,.jpg,.jpeg,.webp" required>
-                        </div>
-                        <div class="form-group">
-                            <label>Tanggal</label>
-                            <input type="text" name="tanggal" placeholder="Contoh: Desember 2026">
-                        </div>
-                        <div class="form-group full">
-                            <label>Caption / Keterangan</label>
-                            <input type="text" name="caption" placeholder="Keterangan kegiatan">
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-save">➕ Tambah ke Galeri</button>
-                </form>
-
-                <div class="photo-manage-grid">
-                    {% for g in data.get('galeri', []) %}
-                    {% set g_img = resolve_photo_url(g, '/static/logo.jpeg') if resolve_photo_url is defined else (g.gambar or '/static/logo.jpeg') %}
-                    <div class="photo-manage-card">
-                        <img src="{{ g_img }}" alt="Galeri" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/static/logo.jpeg';">
-                        <div style="font-size: 0.8rem; color: #374151;">{{ g.caption or 'Dokumentasi' }}</div>
-                        <form action="/admin/hapus-galeri/{{ loop.index0 }}" method="post" onsubmit="return confirm('Hapus foto galeri ini?');">
-                            <button type="submit" class="btn-del" style="width:100%;">Hapus</button>
-                        </form>
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
-
-            <!-- TAB 5: KOMPLAIN & ARTIKEL -->
-            <section id="tab-komplain" class="admin-section">
-                <h2 class="section-title">Daftar Komplain &amp; Kiriman Artikel Warga</h2>
-                <table class="admin-table">
-                    <thead>
-                        <tr>
-                            <th>Jenis</th>
-                            <th>Nama</th>
-                            <th>Subjek</th>
-                            <th>Isi</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for k in data.get('komplain', []) %}
-                        <tr>
-                            <td>{{ k.jenis_kiriman or 'Komplain' }}</td>
-                            <td>{{ k.nama_pelapor or '-' }}</td>
-                            <td><strong>{{ k.subjek or '-' }}</strong></td>
-                            <td>{{ k.isi_komplain or '-' }}</td>
-                        </tr>
-                        {% else %}
-                        <tr><td colspan="4">Belum ada kiriman warga.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </section>
+            </div>
+            {% endif %}
         </main>
     </div>
+    {% endif %}
+
+    <!-- TOMBOL FLOATING WHATSAPP -->
+    <a href="https://wa.me/{{ data.kontak.whatsapp }}?text={{ data.kontak.pesan_wa | urlencode }}" target="_blank" class="floating-wa">
+        <div class="floating-wa-icon">💬</div>
+        <div class="floating-wa-text">WHATSAPP<span>SEKRETARIAT / LBH</span></div>
+    </a>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-grid">
+            <div>
+                <h4>{{ data.nama }}</h4>
+                <p>{{ data.alamat }}</p>
+                <p>✉️ <a href="mailto:{{ data.email }}" style="display:inline;">{{ data.email }}</a></p>
+                <p>📞 <a href="tel:{{ data.telepon }}" style="display:inline;">{{ data.telepon }}</a></p>
+                <p>Periode Kepengurusan 2026-2031</p>
+            </div>
+            <div>
+                <h4>Navigasi Halaman</h4>
+                <a href="/">Beranda</a>
+                <a href="/program-kerja">Program &amp; Kegiatan</a>
+                <a href="/profil">Profil &amp; Visi Misi</a>
+                <a href="/opini">Opini &amp; News Update</a>
+                <a href="/galeri">Galeri Kegiatan</a>
+                <a href="/kontak">Kontak, Komplain &amp; Kirim Artikel</a>
+                <a href="/login" style="color: #fde047; margin-top: 8px;">🔒 Login Pengurus</a>
+            </div>
+            <div>
+                <h4>Kanal Digital</h4>
+                <a href="https://wa.me/{{ data.kontak.whatsapp }}" target="_blank">WhatsApp Resmi</a>
+                <a href="https://instagram.com/{{ data.kontak.instagram }}" target="_blank">Instagram Karang Taruna (@{{ data.kontak.instagram }})</a>
+                <a href="https://instagram.com/{{ data.kontak.instagram_umkm }}" target="_blank">Instagram UMKM (@{{ data.kontak.instagram_umkm }})</a>
+            </div>
+        </div>
+        <div class="footer-bottom">&copy; 2026-2031 Portal Resmi {{ data.nama }}. All rights reserved.</div>
+    </footer>
 
     <script>
-        function switchTab(tabName) {
-            document.querySelectorAll('.tab-btn').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === tabName);
-            });
-            document.querySelectorAll('.admin-section').forEach(sec => {
-                sec.classList.toggle('active', sec.id === 'tab-' + tabName);
-            });
-            try {
-                const url = new URL(window.location.href);
-                url.searchParams.set('tab', tabName);
-                window.history.replaceState({}, '', url);
-            } catch (e) {}
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.carousel-slide');
+        const dots = document.querySelectorAll('.dot');
+        function showSlide(index) {
+            if (slides.length === 0) return;
+            if (index >= slides.length) currentSlide = 0;
+            else if (index < 0) currentSlide = slides.length - 1;
+            else currentSlide = index;
+            slides.forEach(s => s.classList.remove('active'));
+            dots.forEach(d => d.classList.remove('active'));
+            slides[currentSlide].classList.add('active');
+            if (dots[currentSlide]) dots[currentSlide].classList.add('active');
+        }
+        function changeSlide(step) { showSlide(currentSlide + step); }
+        function goToSlide(index) { showSlide(index); }
+        if (slides.length > 0) { setInterval(() => { changeSlide(1); }, 5000); }
+
+        const ORG_MODE_KEY = 'kt_org_view_mode';
+
+        function setOrgMode(mode, saveByUser) {
+            const listEl = document.getElementById('orgMobileList');
+            const chartEl = document.getElementById('orgChartScroll');
+            const btnList = document.getElementById('btnOrgList');
+            const btnChart = document.getElementById('btnOrgChart');
+            const hintEl = document.getElementById('orgHintText');
+            if (!listEl || !chartEl) return;
+
+            if (saveByUser) {
+                try { localStorage.setItem(ORG_MODE_KEY, mode); } catch (e) {}
+            }
+
+            if (mode === 'chart') {
+                listEl.classList.remove('is-active');
+                chartEl.classList.remove('is-hidden');
+                if (btnList) btnList.classList.remove('active');
+                if (btnChart) btnChart.classList.add('active');
+                if (hintEl) hintEl.textContent = 'Mode Bagan Penuh (terkunci) • Geser kiri/kanan untuk melihat seluruh bagan';
+            } else {
+                listEl.classList.add('is-active');
+                chartEl.classList.add('is-hidden');
+                if (btnList) btnList.classList.add('active');
+                if (btnChart) btnChart.classList.remove('active');
+                if (hintEl) hintEl.textContent = 'Mode Daftar (terkunci) • Pilih Mode Bagan jika ingin melihat bagan penuh';
+            }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            const params = new URLSearchParams(window.location.search);
-            const tab = params.get('tab');
-            if (tab && document.getElementById('tab-' + tab)) {
-                switchTab(tab);
+        function initOrgModeOnce() {
+            if (!document.getElementById('orgMobileList')) return;
+            let saved = null;
+            try { saved = localStorage.getItem(ORG_MODE_KEY); } catch (e) {}
+            if (saved === 'chart' || saved === 'list') {
+                setOrgMode(saved, false);
+            } else {
+                setOrgMode(window.innerWidth > 900 ? 'chart' : 'list', false);
             }
-        });
+        }
+        window.addEventListener('DOMContentLoaded', initOrgModeOnce);
+
+        function toggleFormArtikel() {
+            const jenis = document.getElementById('jenisKiriman').value;
+            const isArtikel = jenis === 'Kirim / Upload Artikel';
+
+            document.getElementById('labelNama').textContent = isArtikel ? 'Nama Lengkap Penulis *' : 'Nama Lengkap Pelapor *';
+            document.getElementById('labelBidang').textContent = isArtikel ? 'Bidang / Kategori Redaksi Artikel' : 'Bidang Tujuan Pengaduan';
+            document.getElementById('labelSubjek').textContent = isArtikel ? 'Judul Artikel *' : 'Judul / Perihal Komplain *';
+            document.getElementById('inputSubjek').placeholder = isArtikel
+                ? 'Contoh: Peran Pemuda Harapan Jaya dalam Digitalisasi UMKM'
+                : 'Contoh: Pengajuan Konsultasi Hukum / Keluhan Saluran Air RW 05';
+            document.getElementById('labelIsi').textContent = isArtikel ? 'Ringkasan / Isi Naskah Artikel *' : 'Detail Komplain / Pengaduan / Aspirasi *';
+            document.getElementById('inputIsi').placeholder = isArtikel
+                ? 'Ketik naskah artikel Anda di sini, atau tulis ringkasan jika naskah lengkap diunggah dalam bentuk file Word/PDF...'
+                : 'Jelaskan kronologi, lokasi, atau bantuan yang dibutuhkan secara jelas...';
+            document.getElementById('labelFile').textContent = isArtikel
+                ? '📎 Upload Naskah Artikel (.docx / .pdf / .txt / Gambar Ilustrasi)'
+                : '📎 Upload Dokumen Pendukung / Bukti Foto (Opsional)';
+            document.getElementById('btnSubmitForm').textContent = isArtikel
+                ? '📤 Kirim & Upload Artikel'
+                : '📩 Kirim Komplain / Pengaduan';
+        }
     </script>
 </body>
 </html>
