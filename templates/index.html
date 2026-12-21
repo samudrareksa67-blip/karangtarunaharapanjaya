@@ -155,10 +155,10 @@
         .priority-photo-grid img { width: 100%; height: 200px; object-fit: cover; border: 2px solid #d1d5db; border-radius: 4px; }
 
         /* STRUKTUR ORGANISASI */
-        .org-mobile-toolbar { display: none; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .org-mobile-toolbar { display: none; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
         .org-scroll-hint { font-size: 0.68rem; font-weight: 700; color: #b52b22; background-color: #fef3c7; border: 1px solid #fcd34d; border-radius: 20px; padding: 4px 10px; }
         .org-zoom-btn { background-color: #b52b22; color: #ffffff; border: none; border-radius: 20px; padding: 5px 11px; font-size: 0.68rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
-        .org-chart-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; }
+        .org-chart-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; position: relative; }
         .org-chart-poster { background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #f1f5f9 100%); border: 2px solid #cbd5e1; border-radius: 8px; padding: 28px 20px; }
         .org-chart-header { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 22px; text-align: center; }
         .org-chart-logo-img { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 2.5px solid #e6b800; box-shadow: 0 3px 8px rgba(0,0,0,0.18); flex-shrink: 0; }
@@ -353,15 +353,21 @@
             .priority-photo-grid, .prestasi-grid, .komplain-grid { grid-template-columns: 1fr; }
             .ig-feed-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
 
-            /* STRUKTUR ORGANISASI DI HP: DIKECILKAN AGAR MUAT UTUH 1 LAYAR SEPERTI LAPTOP */
+            /* STRUKTUR ORGANISASI DI HP: SKALA OTOMATIS PAS 1 LAYAR */
             .org-mobile-toolbar { display: flex; }
-            .org-chart-poster {
-                width: 820px;
-                zoom: 0.42;
-                padding: 18px 14px;
+            .org-chart-scroll-wrap {
+                width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                border-radius: 8px;
+                position: relative;
+                padding-bottom: 72px;
             }
-            .org-chart-poster.zoomed-in {
-                zoom: 0.78;
+            .org-chart-poster {
+                width: 920px;
+                padding: 16px 14px;
+                transform-origin: top left;
+                zoom: normal;
             }
             .org-chart-header h3 { font-size: 1.15rem; }
             .org-chart-subtitle { font-size: 0.8rem; }
@@ -838,10 +844,10 @@
             {% if bagian == 'struktur' %}
             {% set pd = data.get('pembina_dewan', {}) %}
             <div class="org-mobile-toolbar">
-                <span class="org-scroll-hint">Tampilan penuh (cubit/geser untuk baca)</span>
+                <span class="org-scroll-hint">Skala otomatis pas layar HP</span>
                 <button type="button" class="org-zoom-btn" id="toggleOrgZoomBtn" onclick="toggleOrgZoom()">🔍 Perbesar Bagan</button>
             </div>
-            <div class="org-chart-scroll-wrap">
+            <div class="org-chart-scroll-wrap" id="orgChartWrap">
                 <div class="org-chart-poster" id="orgChartPoster">
                     <div class="org-chart-header">
                         <img src="/static/logo.jpeg" alt="Logo Karang Taruna" class="org-chart-logo-img">
@@ -1464,13 +1470,39 @@
         function goToSlide(index) { showSlide(index); }
         if (slides.length > 0) { setInterval(() => { changeSlide(1); }, 5000); }
 
-        function toggleOrgZoom() {
+        let orgManualZoom = false;
+
+        function fitOrgChart() {
+            const wrap = document.getElementById('orgChartWrap');
             const poster = document.getElementById('orgChartPoster');
-            const btn = document.getElementById('toggleOrgZoomBtn');
-            if (!poster || !btn) return;
-            poster.classList.toggle('zoomed-in');
-            btn.textContent = poster.classList.contains('zoomed-in') ? '🔎 Perkecil ke 1 Layar' : '🔍 Perbesar Bagan';
+            if (!wrap || !poster) return;
+
+            const baseWidth = 920;
+            if (window.innerWidth > 900) {
+                poster.style.transform = '';
+                poster.style.width = '';
+                wrap.style.height = '';
+                return;
+            }
+
+            const scale = orgManualZoom
+                ? 0.72
+                : Math.min(1, (wrap.clientWidth - 4) / baseWidth);
+
+            poster.style.width = baseWidth + 'px';
+            poster.style.transform = `scale(${scale})`;
+            wrap.style.height = Math.ceil(poster.getBoundingClientRect().height + 72) + 'px';
         }
+
+        function toggleOrgZoom() {
+            orgManualZoom = !orgManualZoom;
+            const btn = document.getElementById('toggleOrgZoomBtn');
+            if (btn) btn.textContent = orgManualZoom ? '🔎 Pas 1 Layar' : '🔍 Perbesar Bagan';
+            fitOrgChart();
+        }
+
+        window.addEventListener('load', fitOrgChart);
+        window.addEventListener('resize', fitOrgChart);
     </script>
 </body>
 </html>
