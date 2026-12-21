@@ -1,9 +1,10 @@
 import os
 import re
+import io
 import html
 import json
-import base64
 import zipfile
+import mimetypes
 import xml.etree.ElementTree as ET
 import urllib.request
 import urllib.error
@@ -18,9 +19,11 @@ DATA_FILE = 'data.json'
 ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
 ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'harapanjaya2026')
 
-GITHUB_TOKEN = os.environ.get('GITHUB_TOKEN', '')
-GITHUB_REPO = os.environ.get('GITHUB_REPO', '')
-GITHUB_BRANCH = os.environ.get('GITHUB_BRANCH', 'main')
+SUPABASE_URL = os.environ.get('SUPABASE_URL', '').rstrip('/')
+SUPABASE_KEY = os.environ.get('SUPABASE_KEY', '')
+SUPABASE_BUCKET = os.environ.get('SUPABASE_BUCKET', 'uploads')
+SUPABASE_TABLE = 'portal_store'
+PORTAL_ROW_ID = 1
 
 ALLOWED_IMAGE_EXT = {'jpg', 'jpeg', 'png', 'webp', 'gif'}
 ALLOWED_VIDEO_EXT = {'mp4', 'webm', 'ogg'}
@@ -31,24 +34,104 @@ def allowed_file(filename, allowed_set):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in allowed_set
 
 
+def _supabase_configured():
+    return bool(SUPABASE_URL and SUPABASE_KEY)
+
+
+def _supabase_headers(content_type='application/json', extra=None):
+    headers = {
+        'apikey': SUPABASE_KEY,
+        'Authorization': f'Bearer {SUPABASE_KEY}',
+        'User-Agent': 'KarangTaruna-Portal'
+    }
+    if content_type:
+        headers['Content-Type'] = content_type
+    if extra:
+        headers.update(extra)
+    return headers
+
+
+def _supabase_request(endpoint, method='GET', data=None, content_type='application/json', extra_headers=None, timeout=15):
+    if not _supabase_configured():
+        return None
+    url = f"{SUPABASE_URL}{endpoint}"
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers=_supabase_headers(content_type=content_type, extra=extra_headers),
+        method=method
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            if not raw:
+                return None
+            return raw
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode('utf-8', errors='ignore')
+        print(f"Supabase HTTP error ({e.code}) on {method} {endpoint}: {err_body}")
+        return None
+    except Exception as e:
+        print(f"Supabase request warning on {method} {endpoint}: {e}")
+        return None
+
+
+def supabase_upload_file(object_path, file_bytes, filename):
+    """
+    Mengunggah file ke Supabase Storage bucket publik dan mengembalikan URL publiknya.
+    """
+    if not _supabase_configured():
+        return None
+
+    content_type, _ = mimetypes.guess_type(filename)
+    if not content_type:
+        content_type = 'application/octet-stream'
+
+    endpoint = f"/storage/v1/object/{SUPABASE_BUCKET}/{object_path}"
+    res = _supabase_request(
+        endpoint,
+        method='POST',
+        data=file_bytes,
+        content_type=content_type,
+        extra_headers={'x-upsert': 'true'},
+        timeout=30
+    )
+    if res is not None:
+        return f"{SUPABASE_URL}/storage/v1/object/public/{SUPABASE_BUCKET}/{object_path}"
+    return None
+
+
 def extract_document_text(file_url):
     """
-    Membaca isi teks dari file .docx atau .txt yang diunggah agar bisa langsung
-    ditampilkan sebagai konten artikel di halaman publik /opini.
+    Membaca isi teks dari file .docx atau .txt yang diunggah (baik lokal maupun URL Supabase)
+    agar bisa langsung ditampilkan sebagai konten artikel di halaman publik /opini.
     """
-    if not file_url or not file_url.startswith('/static/'):
-        return ''
-    local_path = file_url.lstrip('/')
-    if not os.path.exists(local_path):
+    if not file_url:
         return ''
 
-    ext = local_path.rsplit('.', 1)[-1].lower()
+    file_bytes = None
+    ext = file_url.split('?')[0].rsplit('.', 1)[-1].lower() if '.' in file_url else ''
+    if ext not in {'txt', 'docx'}:
+        return ''
+
     try:
+        if file_url.startswith('/static/'):
+            local_path = file_url.lstrip('/')
+            if os.path.exists(local_path):
+                with open(local_path, 'rb') as f:
+                    file_bytes = f.read()
+        elif file_url.startswith('http://') or file_url.startswith('https://'):
+            req = urllib.request.Request(file_url, headers={'User-Agent': 'KarangTaruna-Portal'})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                file_bytes = resp.read()
+
+        if not file_bytes:
+            return ''
+
         if ext == 'txt':
-            with open(local_path, 'r', encoding='utf-8', errors='ignore') as f:
-                return f.read().strip()
+            return file_bytes.decode('utf-8', errors='ignore').strip()
         elif ext == 'docx':
-            with zipfile.ZipFile(local_path) as zf:
+            with zipfile.ZipFile(io.BytesIO(file_bytes)) as zf:
                 xml_content = zf.read('word/document.xml')
             tree = ET.fromstring(xml_content)
             paragraphs = []
@@ -159,48 +242,34 @@ def normalize_media_url(raw_url, sumber='lainnya', is_video=False):
     return url
 
 
-def github_commit_file(repo_path, content_bytes, commit_message):
-    if not GITHUB_TOKEN or not GITHUB_REPO:
-        return False
-    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{repo_path}"
-    headers = {
-        "Authorization": f"token {GITHUB_TOKEN}",
-        "Accept": "application/vnd.github.v3+json",
-        "Content-Type": "application/json",
-        "User-Agent": "KarangTaruna-Portal"
-    }
-    sha = None
-    try:
-        req_get = urllib.request.Request(f"{api_url}?ref={GITHUB_BRANCH}", headers=headers)
-        with urllib.request.urlopen(req_get, timeout=10) as resp:
-            existing = json.loads(resp.read().decode('utf-8'))
-            sha = existing.get('sha')
-    except Exception:
-        sha = None
-
-    payload = {
-        "message": commit_message,
-        "content": base64.b64encode(content_bytes).decode('utf-8'),
-        "branch": GITHUB_BRANCH
-    }
-    if sha:
-        payload["sha"] = sha
-
-    try:
-        req_put = urllib.request.Request(
-            api_url,
-            data=json.dumps(payload).encode('utf-8'),
-            headers=headers,
-            method='PUT'
-        )
-        with urllib.request.urlopen(req_put, timeout=15):
-            return True
-    except Exception as e:
-        print("GitHub sync warning:", e)
-        return False
-
-
 def load_data():
+    """
+    Mengambil data JSON dari tabel Supabase `portal_store` (id=1).
+    Jika tabel masih kosong (pertama kali dipakai), akan membaca `data.json` lokal
+    dan otomatis menginisialisasinya ke Supabase.
+    """
+    if _supabase_configured():
+        raw = _supabase_request(
+            f"/rest/v1/{SUPABASE_TABLE}?id=eq.{PORTAL_ROW_ID}&select=payload",
+            method='GET'
+        )
+        if raw:
+            try:
+                rows = json.loads(raw.decode('utf-8'))
+                if isinstance(rows, list) and len(rows) > 0 and isinstance(rows[0].get('payload'), dict):
+                    return rows[0]['payload']
+            except Exception as e:
+                print("Supabase parse warning:", e)
+
+        # Fallback: jika baris belum ada di Supabase, muat dari data.json lalu simpan ke Supabase
+        if os.path.exists(DATA_FILE):
+            with open(DATA_FILE, 'r', encoding='utf-8') as f:
+                local_data = json.load(f)
+            if local_data:
+                save_data(local_data)
+            return local_data
+        return {}
+
     if os.path.exists(DATA_FILE):
         with open(DATA_FILE, 'r', encoding='utf-8') as f:
             return json.load(f)
@@ -208,38 +277,64 @@ def load_data():
 
 
 def save_data(data):
+    """
+    Menyimpan (upsert) data JSON ke tabel Supabase `portal_store` (id=1)
+    dan tetap mencoba menulis ke lokal sebagai cadangan saat development.
+    """
+    if _supabase_configured():
+        body = json.dumps({
+            'id': PORTAL_ROW_ID,
+            'payload': data,
+            'updated_at': datetime.utcnow().isoformat() + 'Z'
+        }, ensure_ascii=False).encode('utf-8')
+        _supabase_request(
+            f"/rest/v1/{SUPABASE_TABLE}?on_conflict=id",
+            method='POST',
+            data=body,
+            extra_headers={'Prefer': 'resolution=merge-duplicates,return=minimal'}
+        )
+
     json_str = json.dumps(data, indent=2, ensure_ascii=False)
     try:
         with open(DATA_FILE, 'w', encoding='utf-8') as f:
             f.write(json_str)
     except OSError:
-        tmp_path = os.path.join('/tmp', DATA_FILE)
-        with open(tmp_path, 'w', encoding='utf-8') as f:
-            f.write(json_str)
-    github_commit_file(DATA_FILE, json_str.encode('utf-8'), "Update data portal Karang Taruna")
+        try:
+            tmp_path = os.path.join('/tmp', DATA_FILE)
+            with open(tmp_path, 'w', encoding='utf-8') as f:
+                f.write(json_str)
+        except OSError:
+            pass
 
 
 def save_uploaded_asset(file_storage, subfolder, allowed_set):
+    """
+    Mengunggah file ke Supabase Storage bucket publik `uploads`.
+    Jika Supabase belum dikonfigurasi, otomatis fallback ke penyimpanan lokal `/static/uploads/`.
+    """
     if not file_storage or file_storage.filename == '':
         return None
     if not allowed_file(file_storage.filename, allowed_set):
         return None
 
     safe_name = f"{int(datetime.now().timestamp())}_{secure_filename(file_storage.filename)}"
-    rel_dir = os.path.join('static', 'uploads', subfolder)
     file_bytes = file_storage.read()
+    object_path = f"{subfolder}/{safe_name}"
 
+    if _supabase_configured():
+        public_url = supabase_upload_file(object_path, file_bytes, safe_name)
+        if public_url:
+            return public_url
+
+    rel_dir = os.path.join('static', 'uploads', subfolder)
     try:
         os.makedirs(rel_dir, exist_ok=True)
         local_path = os.path.join(rel_dir, safe_name)
         with open(local_path, 'wb') as f:
             f.write(file_bytes)
+        return f"/static/uploads/{object_path}"
     except OSError:
-        pass
-
-    repo_path = f"static/uploads/{subfolder}/{safe_name}"
-    github_commit_file(repo_path, file_bytes, f"Upload {subfolder}: {safe_name}")
-    return f"/{repo_path}"
+        return None
 
 
 def resolve_image_input(file_field, sumber_field, link_field, subfolder, ig_fallback_field=''):
@@ -513,7 +608,7 @@ def admin():
     if not session.get('logged_in'):
         return redirect(url_for('login'))
     data = load_data()
-    return render_template('admin.html', data=data, github_sync=bool(GITHUB_TOKEN and GITHUB_REPO))
+    return render_template('admin.html', data=data, github_sync=_supabase_configured(), supabase_sync=_supabase_configured())
 
 
 @app.route('/admin/update-profil', methods=['POST'])
