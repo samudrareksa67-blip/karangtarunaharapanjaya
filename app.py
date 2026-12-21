@@ -200,6 +200,28 @@ def fetch_instagram_metadata(ig_url):
     return image_url, caption_text
 
 
+def extract_ig_title_and_date(caption_text):
+    """
+    Memisahkan tanggal (jika ada format [ Bekasi, 23 Juli 2023 ]) dan judul singkat
+    dari caption Instagram.
+    """
+    tanggal = ''
+    judul = ''
+    isi = (caption_text or '').strip()
+
+    date_match = re.search(r'\[\s*[^,\]]+,\s*([^\]]+)\]', isi)
+    if date_match:
+        tanggal = date_match.group(1).strip()
+        isi = re.sub(r'\[\s*[^\]]+\]\s*', '', isi, count=1).strip()
+
+    baris_pertama = [b.strip() for b in isi.splitlines() if b.strip()]
+    if baris_pertama:
+        kalimat = re.split(r'[.!?]\s+', baris_pertama[0])[0].strip()
+        judul = kalimat[:90] + ('...' if len(kalimat) > 90 else '')
+
+    return judul, tanggal, isi
+
+
 def normalize_media_url(raw_url, sumber='lainnya', is_video=False):
     """
     Mengonversi link Google Drive, Instagram, YouTube, atau URL lainnya
@@ -261,7 +283,6 @@ def load_data():
             except Exception as e:
                 print("Supabase parse warning:", e)
 
-        # Fallback: jika baris belum ada di Supabase, muat dari data.json lalu simpan ke Supabase
         if os.path.exists(DATA_FILE):
             with open(DATA_FILE, 'r', encoding='utf-8') as f:
                 local_data = json.load(f)
@@ -340,21 +361,28 @@ def save_uploaded_asset(file_storage, subfolder, allowed_set):
 def resolve_image_input(file_field, sumber_field, link_field, subfolder, ig_fallback_field=''):
     """
     Mengembalikan tuple: (image_url, sumber, auto_caption, error_msg)
+    Mendukung upload file lokal/Supabase dan fallback otomatis ke kolom link Instagram.
     """
     sumber = request.form.get(sumber_field, 'upload').strip()
     raw_link = request.form.get(link_field, '').strip()
     ig_fallback = request.form.get(ig_fallback_field, '').strip() if ig_fallback_field else ''
     file_img = request.files.get(file_field)
 
-    if not raw_link and sumber == 'instagram' and ig_fallback:
+    # Jika kolom link utama kosong tapi kolom link IG diisi, gunakan link IG sebagai fallback
+    if not raw_link and ig_fallback:
         raw_link = ig_fallback
 
     if sumber == 'upload':
         if file_img and file_img.filename != '':
             saved = save_uploaded_asset(file_img, subfolder, ALLOWED_IMAGE_EXT)
             if saved:
-                return saved, sumber, '', ''
+                # Jika user meng-upload foto DAN mengisi link IG, tetap ambil caption dari IG
+                auto_cap = ''
+                if ig_fallback and 'instagram.com' in ig_fallback:
+                    _, auto_cap = fetch_instagram_metadata(ig_fallback)
+                return saved, sumber, auto_cap, ''
             return None, sumber, '', 'Format file tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF.'
+
         if raw_link:
             detected = 'drive' if 'drive.google.com' in raw_link else ('instagram' if 'instagram.com' in raw_link else 'lainnya')
             if detected == 'instagram':
@@ -744,7 +772,9 @@ def admin_tambah_poster():
     judul = request.form.get('judul_poster', '').strip()
     ig_url = request.form.get('ig_url_poster', '').strip()
 
-    gambar, sumber, auto_caption, err = resolve_image_input('file_poster', 'sumber_poster', 'url_poster', 'posters', 'ig_url_poster')
+    gambar, sumber, auto_caption, err = resolve_image_input(
+        'file_poster', 'sumber_poster', 'url_poster', 'posters', 'ig_url_poster'
+    )
     if err:
         flash(err, 'error')
         return redirect(url_for('admin'))
@@ -754,8 +784,11 @@ def admin_tambah_poster():
 
     if sumber == 'instagram' and not ig_url:
         ig_url = request.form.get('url_poster', '').strip()
+    if not judul and auto_caption:
+        ig_judul, _, _ = extract_ig_title_and_date(auto_caption)
+        judul = ig_judul or auto_caption
     if not judul:
-        judul = auto_caption or 'Poster Kegiatan Karang Taruna'
+        judul = 'Poster Kegiatan Karang Taruna'
 
     data['posters'].append({
         'judul': judul,
@@ -792,13 +825,15 @@ def admin_tambah_berita():
 
     banner_judul = request.form.get('banner_judul', 'KEGIATAN KARANG TARUNA').strip()
     judul = request.form.get('judul_berita', '').strip()
-    tanggal = request.form.get('tanggal_berita', datetime.now().strftime('%d %B %Y')).strip()
+    tanggal = request.form.get('tanggal_berita', '').strip()
     bidang = request.form.get('bidang_berita', 'Umum').strip()
     ringkasan = request.form.get('ringkasan_berita', '').strip()
     isi_lengkap = request.form.get('isi_berita', '').strip()
     ig_url = request.form.get('ig_url_berita', '').strip()
 
-    gambar, sumber, auto_caption, err = resolve_image_input('file_berita', 'sumber_berita', 'url_berita', 'berita', 'ig_url_berita')
+    gambar, sumber, auto_caption, err = resolve_image_input(
+        'file_berita', 'sumber_berita', 'url_berita', 'berita', 'ig_url_berita'
+    )
     if err:
         flash(err, 'error')
         return redirect(url_for('admin'))
@@ -807,8 +842,22 @@ def admin_tambah_berita():
 
     if sumber == 'instagram' and not ig_url:
         ig_url = request.form.get('url_berita', '').strip()
-    if not ringkasan and auto_caption:
-        ringkasan = auto_caption
+
+    if auto_caption:
+        ig_judul, ig_tanggal, ig_isi = extract_ig_title_and_date(auto_caption)
+        if not judul:
+            judul = ig_judul
+        if not tanggal:
+            tanggal = ig_tanggal
+        if not ringkasan:
+            ringkasan = ig_isi
+        if not isi_lengkap:
+            isi_lengkap = ig_isi
+
+    if not tanggal:
+        tanggal = datetime.now().strftime('%d %B %Y')
+    if not judul:
+        judul = 'Kegiatan Karang Taruna Harapan Jaya'
 
     new_id = max([b.get('id', 0) for b in data['berita']], default=0) + 1
     data['berita'].insert(0, {
@@ -848,11 +897,13 @@ def admin_tambah_galeri():
         data['galeri'] = []
 
     caption = request.form.get('caption_galeri', '').strip()
-    tanggal = request.form.get('tanggal_galeri', datetime.now().strftime('%B %Y')).strip()
+    tanggal = request.form.get('tanggal_galeri', '').strip()
     ig_url = request.form.get('ig_url_galeri', '').strip()
     kategori_galeri = request.form.get('kategori_galeri', 'Dokumentasi Kegiatan').strip()
 
-    gambar, sumber, auto_caption, err = resolve_image_input('file_galeri', 'sumber_galeri', 'url_galeri', 'galeri', 'ig_url_galeri')
+    gambar, sumber, auto_caption, err = resolve_image_input(
+        'file_galeri', 'sumber_galeri', 'url_galeri', 'galeri', 'ig_url_galeri'
+    )
     if err:
         flash(err, 'error')
         return redirect(url_for('admin'))
@@ -860,13 +911,20 @@ def admin_tambah_galeri():
         flash('Harap upload foto galeri atau tempelkan link gambar!', 'error')
         return redirect(url_for('admin'))
 
-    if sumber == 'instagram':
-        if not ig_url:
-            ig_url = request.form.get('url_galeri', '').strip()
+    if sumber == 'instagram' and not ig_url:
+        ig_url = request.form.get('url_galeri', '').strip()
+
+    if auto_caption:
+        _, ig_tanggal, ig_isi = extract_ig_title_and_date(auto_caption)
         if not caption:
-            caption = auto_caption or 'Dokumentasi Kegiatan Karang Taruna Kelurahan Harapan Jaya'
-    elif not caption:
+            caption = ig_isi or auto_caption
+        if not tanggal:
+            tanggal = ig_tanggal
+
+    if not caption:
         caption = 'Dokumentasi Kegiatan Karang Taruna Kelurahan Harapan Jaya'
+    if not tanggal:
+        tanggal = datetime.now().strftime('%B %Y')
 
     data['galeri'].insert(0, {
         'gambar': gambar,
@@ -973,7 +1031,9 @@ def admin_tambah_prestasi():
     keterangan = request.form.get('ket_prestasi', '').strip()
     ig_url = request.form.get('ig_url_prestasi', '').strip()
 
-    gambar, sumber, auto_caption, err = resolve_image_input('file_prestasi', 'sumber_prestasi', 'url_prestasi', 'prestasi', 'ig_url_prestasi')
+    gambar, sumber, auto_caption, err = resolve_image_input(
+        'file_prestasi', 'sumber_prestasi', 'url_prestasi', 'prestasi', 'ig_url_prestasi'
+    )
     if err:
         flash(err, 'error')
         return redirect(url_for('admin'))
@@ -982,8 +1042,14 @@ def admin_tambah_prestasi():
 
     if sumber == 'instagram' and not ig_url:
         ig_url = request.form.get('url_prestasi', '').strip()
-    if not keterangan and auto_caption:
-        keterangan = auto_caption
+    if auto_caption:
+        ig_judul, ig_tanggal, ig_isi = extract_ig_title_and_date(auto_caption)
+        if not judul:
+            judul = ig_judul
+        if not keterangan:
+            keterangan = ig_isi
+        if not tahun and ig_tanggal:
+            tahun = ig_tanggal
 
     if judul:
         data['prestasi_list'].insert(0, {
@@ -1024,20 +1090,31 @@ def admin_tambah_opini():
     kategori = request.form.get('kategori_opini', 'Opini Pemuda').strip()
     judul = request.form.get('judul_opini', '').strip()
     penulis = request.form.get('penulis_opini', 'Redaksi Karang Taruna').strip()
-    tanggal = request.form.get('tanggal_opini', datetime.now().strftime('%d %B %Y')).strip()
+    tanggal = request.form.get('tanggal_opini', '').strip()
     ringkasan = request.form.get('ringkasan_opini', '').strip()
     isi_lengkap = request.form.get('isi_opini', '').strip()
     ig_url = request.form.get('ig_url_opini', '').strip()
 
-    gambar, sumber, auto_caption, err = resolve_image_input('file_opini', 'sumber_opini', 'url_opini', 'opini', 'ig_url_opini')
+    gambar, sumber, auto_caption, err = resolve_image_input(
+        'file_opini', 'sumber_opini', 'url_opini', 'opini', 'ig_url_opini'
+    )
     if err:
         flash(err, 'error')
         return redirect(url_for('admin'))
 
     if sumber == 'instagram' and not ig_url:
         ig_url = request.form.get('url_opini', '').strip()
-    if not isi_lengkap and auto_caption:
-        isi_lengkap = auto_caption
+    if auto_caption:
+        ig_judul, ig_tanggal, ig_isi = extract_ig_title_and_date(auto_caption)
+        if not judul:
+            judul = ig_judul
+        if not tanggal:
+            tanggal = ig_tanggal
+        if not isi_lengkap:
+            isi_lengkap = ig_isi
+
+    if not tanggal:
+        tanggal = datetime.now().strftime('%d %B %Y')
 
     new_id = max([o.get('id', 0) for o in data['opini_list']], default=0) + 1
     data['opini_list'].insert(0, {
