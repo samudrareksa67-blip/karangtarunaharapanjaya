@@ -380,8 +380,14 @@
             <div class="sub-title">1. Tambah Berita Kegiatan Terbaru</div>
             <form action="/admin/tambah-berita" method="post" enctype="multipart/form-data">
                 <div class="form-grid">
-                    <div class="form-group"><label>Teks Strip Biru Poster</label><input type="text" name="banner_judul" placeholder="Contoh: RAKER PENGURUS 2026" required></div>
-                    <div class="form-group"><label>Judul Berita *</label><input type="text" name="judul_berita" required></div>
+                    <div class="form-group">
+                        <label>Teks Strip Biru Poster (Otomatis jika memakai Link IG)</label>
+                        <input type="text" name="banner_judul" id="inp-banner-berita" placeholder="Contoh: RAKER PENGURUS 2026">
+                    </div>
+                    <div class="form-group">
+                        <label>Judul Berita (Otomatis jika memakai Link IG)</label>
+                        <input type="text" name="judul_berita" id="inp-judul-berita" placeholder="Kosongkan untuk otomatis dari Instagram...">
+                    </div>
                     <div class="form-group"><label>Tanggal</label><input type="text" name="tanggal_berita" placeholder="Contoh: 15 Desember 2026"></div>
                     <div class="form-group"><label>Bidang Pelaksana</label><input type="text" name="bidang_berita" placeholder="Contoh: Bidang 2 - UMKM"></div>
 
@@ -603,7 +609,10 @@
                             <option value="News Update">News Update</option>
                         </select>
                     </div>
-                    <div class="form-group"><label>Judul Tulisan / Artikel *</label><input type="text" name="judul_opini" required></div>
+                    <div class="form-group">
+                        <label>Judul Tulisan / Artikel (Otomatis jika memakai Link IG)</label>
+                        <input type="text" name="judul_opini" id="inp-judul-opini" placeholder="Kosongkan untuk otomatis dari Instagram...">
+                    </div>
                     <div class="form-group"><label>Nama Penulis</label><input type="text" name="penulis_opini" placeholder="Contoh: Bidang Pendidikan & Politik"></div>
                     <div class="form-group"><label>Tanggal Terbit</label><input type="text" name="tanggal_opini" placeholder="Contoh: 15 Desember 2026"></div>
 
@@ -744,11 +753,32 @@
                 } else if (val === 'instagram') {
                     lblLink.textContent = 'Link Postingan / Foto Instagram';
                     inpLink.placeholder = 'https://www.instagram.com/p/Cxxxxxxxxx/';
-                    hintLink.textContent = 'Tempel link postingan Instagram publik. Foto & caption akan diambil otomatis.';
+                    hintLink.textContent = 'Tempel link postingan Instagram publik. Foto, judul & caption akan diambil otomatis.';
                 } else {
                     lblLink.textContent = 'Link / URL Gambar Lainnya';
                     inpLink.placeholder = '/static/nama_foto.jpg atau https://domain.com/gambar.jpg';
                     hintLink.textContent = 'Bisa berupa path folder /static/... atau tautan URL langsung gambar.';
+                }
+            }
+
+            if (prefix === 'berita') {
+                const inpBanner = document.getElementById('inp-banner-berita');
+                const inpJudul = document.getElementById('inp-judul-berita');
+                if (val === 'instagram') {
+                    inpBanner.placeholder = 'Otomatis dari Instagram (boleh dikosongkan)';
+                    inpJudul.placeholder = 'Otomatis dari Instagram (boleh dikosongkan)';
+                } else {
+                    inpBanner.placeholder = 'Contoh: RAKER PENGURUS 2026';
+                    inpJudul.placeholder = 'Masukkan judul berita...';
+                }
+            }
+
+            if (prefix === 'opini') {
+                const inpJudulOpini = document.getElementById('inp-judul-opini');
+                if (val === 'instagram') {
+                    inpJudulOpini.placeholder = 'Otomatis dari Instagram (boleh dikosongkan)';
+                } else {
+                    inpJudulOpini.placeholder = 'Masukkan judul artikel / opini...';
                 }
             }
         }
