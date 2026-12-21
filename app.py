@@ -3,13 +3,15 @@ import re
 import io
 import html
 import json
+import time
 import zipfile
 import mimetypes
 import xml.etree.ElementTree as ET
 import urllib.request
+import urllib.parse
 import urllib.error
 from datetime import datetime, timezone
-from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, Response
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
@@ -35,6 +37,9 @@ PORTAL_ROW_ID = 1
 ALLOWED_IMAGE_EXT = {'jpg', 'jpeg', 'png', 'webp', 'gif'}
 ALLOWED_VIDEO_EXT = {'mp4', 'webm', 'ogg'}
 ALLOWED_ARTIKEL_EXT = {'pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'webp'}
+
+_IG_PROXY_CACHE = {}
+_IG_PROXY_TTL = 1800  # 30 menit
 
 
 def allowed_file(filename, allowed_set):
@@ -199,6 +204,32 @@ def fetch_instagram_metadata(ig_url):
     return image_url, caption_text
 
 
+def _is_instagram_url(url):
+    u = (url or '').lower()
+    return 'instagram.com' in u or 'cdninstagram.com' in u or 'fbcdn.net' in u
+
+
+def build_ig_proxy_url(ig_url):
+    clean_url = (ig_url or '').split('?')[0].rstrip('/')
+    if not clean_url:
+        return '/static/logo.jpeg'
+    return '/media/ig?url=' + urllib.parse.quote(clean_url, safe='')
+
+
+def resolve_photo_url(item, fallback='/static/logo.jpeg'):
+    if not isinstance(item, dict):
+        return fallback
+    ig_url = (item.get('ig_url') or '').strip()
+    gambar = (item.get('gambar') or '').strip()
+
+    if ig_url and ('instagram.com' in ig_url.lower()):
+        if not gambar or gambar == '/static/logo.jpeg' or _is_instagram_url(gambar):
+            return build_ig_proxy_url(ig_url)
+    if gambar and _is_instagram_url(gambar):
+        return build_ig_proxy_url(gambar)
+    return gambar or fallback
+
+
 def normalize_media_url(raw_url, sumber='lainnya', is_video=False):
     url = (raw_url or '').strip()
     if not url:
@@ -220,7 +251,7 @@ def normalize_media_url(raw_url, sumber='lainnya', is_video=False):
             if is_video:
                 return f"{clean_ig}/embed"
             img_url, _ = fetch_instagram_metadata(clean_ig)
-            return img_url or f"{clean_ig}/media/?size=l"
+            return img_url or build_ig_proxy_url(clean_ig)
         return url
 
     if is_video and ('youtube.com' in url or 'youtu.be' in url):
@@ -357,6 +388,57 @@ def resolve_image_input(file_field, sumber_field, link_field, subfolder, ig_fall
 
     resolved = normalize_media_url(raw_link, sumber, is_video=False)
     return resolved, sumber, '', ''
+
+
+@app.context_processor
+def inject_media_helpers():
+    return {'resolve_photo_url': resolve_photo_url}
+
+
+# ==================== PROXY FOTO INSTAGRAM (POSTINGAN AWAL) ====================
+
+@app.route('/media/ig')
+def media_ig_proxy():
+    raw_url = (request.args.get('url') or '').strip()
+    clean_url = raw_url.split('?')[0].rstrip('/')
+    if not clean_url or 'instagram.com' not in clean_url.lower():
+        return redirect(url_for('static', filename='logo.jpeg'))
+
+    now = time.time()
+    cached = _IG_PROXY_CACHE.get(clean_url)
+    if cached and (now - cached['ts']) < _IG_PROXY_TTL:
+        return Response(cached['bytes'], mimetype=cached['mime'])
+
+    img_url, _ = fetch_instagram_metadata(clean_url)
+    candidates = []
+    if img_url and img_url != f"{clean_url}/media/?size=l":
+        candidates.append(img_url)
+    candidates.extend([
+        f"{clean_url}/media/?size=l",
+        f"{clean_url}/media/?size=m"
+    ])
+
+    for cand in candidates:
+        try:
+            req = urllib.request.Request(
+                cand,
+                headers={
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36',
+                    'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+                    'Referer': 'https://www.instagram.com/'
+                }
+            )
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                ctype = (resp.headers.get('Content-Type') or '').split(';')[0].strip().lower()
+                data_bytes = resp.read()
+                if data_bytes and (ctype.startswith('image/') or data_bytes[:3] == b'\xff\xd8\xff' or data_bytes[:8] == b'\x89PNG\r\n\x1a\n'):
+                    mime = ctype if ctype.startswith('image/') else 'image/jpeg'
+                    _IG_PROXY_CACHE[clean_url] = {'ts': now, 'bytes': data_bytes, 'mime': mime}
+                    return Response(data_bytes, mimetype=mime)
+        except Exception as e:
+            print(f"IG proxy candidate warning ({cand}): {e}")
+
+    return redirect(url_for('static', filename='logo.jpeg'))
 
 
 # ==================== HALAMAN PUBLIK ====================
@@ -816,7 +898,8 @@ def admin_tambah_berita():
         'isi_lengkap': isi_lengkap or ringkasan,
         'gambar': gambar,
         'sumber': sumber,
-        'ig_url': ig_url
+        'ig_url': ig_url,
+        'tipe': 'foto'
     })
     save_data(data)
     flash('Berita kegiatan terbaru berhasil dipublikasikan!', 'success')
