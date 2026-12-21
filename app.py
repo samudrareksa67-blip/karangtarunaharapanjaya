@@ -4,6 +4,7 @@ import json
 import os
 import uuid
 from datetime import datetime
+from urllib.parse import quote_plus
 from urllib.request import Request, urlopen
 
 from flask import (
@@ -26,11 +27,7 @@ IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
 RUNTIME_DIR = "/tmp/kt_harapan_jaya" if IS_VERCEL else os.path.join(BASE_DIR, "runtime_data")
 UPLOAD_DIR = os.path.join(RUNTIME_DIR, "uploads")
 DATA_FILE = os.path.join(RUNTIME_DIR, "site_data.json")
-
-try:
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
-except Exception:
-    pass
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
 ADMIN_PASS = os.environ.get("ADMIN_PASS", "harapanjaya2026")
@@ -39,11 +36,6 @@ GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
 GITHUB_REPO = os.environ.get("GITHUB_REPO", "").strip()  # contoh: owner/repo
 GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
 GITHUB_DATA_PATH = os.environ.get("GITHUB_DATA_PATH", "data/site_data.json").strip()
-
-ALLOWED_UPLOAD_EXTS = {
-    ".jpg", ".jpeg", ".png", ".webp", ".gif",
-    ".pdf", ".doc", ".docx", ".txt",
-}
 
 DEFAULT_POSTER_PRIORITAS = {
     "judul": "PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026",
@@ -200,15 +192,6 @@ PROFIL_ITEMS = [
 ]
 
 
-def _clean_ig_url(raw_url: str) -> str:
-    val = (raw_url or "").strip()
-    if not val:
-        return ""
-    if "instagram.com" in val:
-        val = val.split("?")[0].rstrip("/")
-    return val
-
-
 def _deep_merge(base: dict, override: dict) -> dict:
     result = copy.deepcopy(base)
     for k, v in (override or {}).items():
@@ -232,7 +215,7 @@ def _github_fetch_json() -> dict | None:
         },
     )
     try:
-        with urlopen(req, timeout=5) as resp:
+        with urlopen(req, timeout=8) as resp:
             payload = json.loads(resp.read().decode("utf-8"))
             content_b64 = payload.get("content", "")
             if content_b64:
@@ -243,9 +226,9 @@ def _github_fetch_json() -> dict | None:
     return None
 
 
-def _github_save_json(data: dict) -> bool:
+def _github_save_json(data: dict) -> None:
     if not (GITHUB_TOKEN and GITHUB_REPO):
-        return False
+        return
     api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_DATA_PATH}"
     headers = {
         "Authorization": f"Bearer {GITHUB_TOKEN}",
@@ -256,7 +239,7 @@ def _github_save_json(data: dict) -> bool:
     sha = None
     try:
         req_get = Request(f"{api_url}?ref={GITHUB_BRANCH}", headers=headers)
-        with urlopen(req_get, timeout=5) as resp:
+        with urlopen(req_get, timeout=8) as resp:
             sha = json.loads(resp.read().decode("utf-8")).get("sha")
     except Exception:
         sha = None
@@ -272,21 +255,14 @@ def _github_save_json(data: dict) -> bool:
 
     try:
         req_put = Request(api_url, data=json.dumps(body).encode("utf-8"), headers=headers, method="PUT")
-        with urlopen(req_put, timeout=8):
-            return True
+        with urlopen(req_put, timeout=10):
+            pass
     except Exception:
-        return False
+        pass
 
 
 def normalize_data(raw: dict) -> dict:
     data = _deep_merge(DEFAULT_DATA, raw or {})
-    if not isinstance(data.get("pengurus"), dict):
-        data["pengurus"] = copy.deepcopy(DEFAULT_DATA["pengurus"])
-    if not isinstance(data.get("kontak"), dict):
-        data["kontak"] = copy.deepcopy(DEFAULT_DATA["kontak"])
-    if not isinstance(data.get("video_dokumentasi"), dict):
-        data["video_dokumentasi"] = copy.deepcopy(DEFAULT_DATA["video_dokumentasi"])
-
     prioritas = data.get("poster_prioritas")
     if not isinstance(prioritas, dict):
         prioritas = copy.deepcopy(DEFAULT_POSTER_PRIORITAS)
@@ -304,7 +280,7 @@ def normalize_data(raw: dict) -> dict:
                 fotos.append({
                     "gambar": doc_fotos[idx].get("gambar") or "/static/logo.jpeg",
                     "caption": doc_fotos[idx].get("caption") or DEFAULT_POSTER_PRIORITAS["fotos"][idx]["caption"],
-                    "ig_url": _clean_ig_url(doc_fotos[idx].get("ig_url") or ""),
+                    "ig_url": doc_fotos[idx].get("ig_url") or "",
                 })
             else:
                 fotos.append(copy.deepcopy(DEFAULT_POSTER_PRIORITAS["fotos"][idx]))
@@ -321,6 +297,12 @@ def load_data() -> dict:
         except Exception:
             pass
 
+    repo_data = _github_fetch_json()
+    if repo_data is not None:
+        normalized = normalize_data(repo_data)
+        save_data(normalized, sync_github=False)
+        return normalized
+
     repo_seed = os.path.join(BASE_DIR, "data", "site_data.json")
     if os.path.exists(repo_seed):
         try:
@@ -329,27 +311,16 @@ def load_data() -> dict:
         except Exception:
             pass
 
-    repo_data = _github_fetch_json()
-    if repo_data is not None:
-        normalized = normalize_data(repo_data)
-        save_data(normalized, sync_github=False)
-        return normalized
-
     return normalize_data(DEFAULT_DATA)
 
 
-def save_data(data: dict, sync_github: bool = True) -> bool:
+def save_data(data: dict, sync_github: bool = True) -> None:
     normalized = normalize_data(data)
-    try:
-        os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
-            json.dump(normalized, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
-
+    os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(normalized, f, ensure_ascii=False, indent=2)
     if sync_github:
-        return _github_save_json(normalized)
-    return True
+        _github_save_json(normalized)
 
 
 def _save_upload(file_storage, prefix: str) -> str | None:
@@ -357,40 +328,26 @@ def _save_upload(file_storage, prefix: str) -> str | None:
         return None
     clean_name = secure_filename(file_storage.filename) or "file"
     ext = os.path.splitext(clean_name)[1].lower()
-    if ext not in ALLOWED_UPLOAD_EXTS:
-        return None
     fname = f"{prefix}_{uuid.uuid4().hex[:8]}{ext}"
-    try:
-        os.makedirs(UPLOAD_DIR, exist_ok=True)
-        dest = os.path.join(UPLOAD_DIR, fname)
-        file_storage.save(dest)
-        return f"/uploads/{fname}"
-    except Exception:
-        return None
+    dest = os.path.join(UPLOAD_DIR, fname)
+    file_storage.save(dest)
+    return f"/uploads/{fname}"
 
 
 def simpan_poster_prioritas(req, data: dict) -> None:
     prioritas = copy.deepcopy(data.get("poster_prioritas") or DEFAULT_POSTER_PRIORITAS)
     existing_fotos = prioritas.get("fotos") or DEFAULT_POSTER_PRIORITAS["fotos"]
 
-    prioritas["judul"] = (req.form.get("prioritas_judul") or prioritas["judul"]).strip() or DEFAULT_POSTER_PRIORITAS["judul"]
-    prioritas["subjudul"] = (req.form.get("prioritas_subjudul") or prioritas["subjudul"]).strip() or DEFAULT_POSTER_PRIORITAS["subjudul"]
-    prioritas["keterangan"] = (req.form.get("prioritas_keterangan") or prioritas["keterangan"]).strip() or DEFAULT_POSTER_PRIORITAS["keterangan"]
+    prioritas["judul"] = req.form.get("prioritas_judul", prioritas["judul"]).strip() or DEFAULT_POSTER_PRIORITAS["judul"]
+    prioritas["subjudul"] = req.form.get("prioritas_subjudul", prioritas["subjudul"]).strip() or DEFAULT_POSTER_PRIORITAS["subjudul"]
+    prioritas["keterangan"] = req.form.get("prioritas_keterangan", prioritas["keterangan"]).strip() or DEFAULT_POSTER_PRIORITAS["keterangan"]
 
     fotos_baru = []
     for idx in range(3):
         prev = existing_fotos[idx] if idx < len(existing_fotos) else {"gambar": "/static/logo.jpeg", "caption": "", "ig_url": ""}
-        caption = (req.form.get(f"prioritas_caption_{idx}") or prev.get("caption", "")).strip()
-        ig_url = _clean_ig_url(req.form.get(f"prioritas_ig_{idx}") or prev.get("ig_url", ""))
-        gambar_raw = (req.form.get(f"prioritas_gambar_url_{idx}") or prev.get("gambar", "/static/logo.jpeg")).strip()
-
-        # Jika user menempel link halaman IG (/p/... atau /reel/...) ke kolom gambar, jangan jadikan src <img> agar tidak 404/error
-        if "instagram.com" in gambar_raw:
-            if not ig_url:
-                ig_url = _clean_ig_url(gambar_raw)
-            gambar_url = prev.get("gambar") or "/static/logo.jpeg"
-        else:
-            gambar_url = gambar_raw or "/static/logo.jpeg"
+        caption = req.form.get(f"prioritas_caption_{idx}", prev.get("caption", "")).strip()
+        ig_url = req.form.get(f"prioritas_ig_{idx}", prev.get("ig_url", "")).strip()
+        gambar_url = req.form.get(f"prioritas_gambar_url_{idx}", prev.get("gambar", "/static/logo.jpeg")).strip() or "/static/logo.jpeg"
 
         uploaded_url = _save_upload(req.files.get(f"prioritas_foto_{idx}"), f"prioritas_{idx+1}")
         if uploaded_url:
@@ -414,35 +371,9 @@ def _neighbor_items(items: list[dict], current_slug: str):
     return prev_item, next_item
 
 
-def _render_login_fallback():
-    msgs = ""
-    try:
-        from flask import get_flashed_messages
-        for cat, m in get_flashed_messages(with_categories=True):
-            msgs += f'<div style="padding:10px 12px;margin-bottom:12px;border-radius:4px;background:#fee2e2;color:#991b1b;font-weight:700;">{m}</div>'
-    except Exception:
-        pass
-    return (
-        '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1.0">'
-        '<title>Login Pengurus</title></head>'
-        '<body style="font-family:sans-serif;background:#f3f4f6;padding:40px 16px;">'
-        '<form method="post" style="max-width:360px;margin:0 auto;background:#fff;padding:24px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);">'
-        '<h3 style="margin:0 0 14px;color:#b52b22;">Login Pengurus</h3>'
-        f"{msgs}"
-        '<input name="username" placeholder="Username" required style="display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #d1d5db;border-radius:4px;">'
-        '<input type="password" name="password" placeholder="Password" required style="display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #d1d5db;border-radius:4px;">'
-        '<button type="submit" style="width:100%;padding:10px 16px;background:#b52b22;color:#fff;border:none;border-radius:4px;font-weight:700;cursor:pointer;">Masuk</button>'
-        "</form></body></html>"
-    )
-
-
 @app.route("/uploads/<path:filename>")
 def uploaded_file(filename):
-    safe = secure_filename(os.path.basename(filename))
-    if not safe:
-        return redirect(url_for("beranda"))
-    return send_from_directory(UPLOAD_DIR, safe)
+    return send_from_directory(UPLOAD_DIR, filename)
 
 
 @app.route("/")
@@ -619,14 +550,13 @@ def login():
             session["admin_user"] = username
             return redirect(url_for("admin"))
         flash("Username atau password pengurus tidak sesuai.", "error")
-
-    login_tpl = os.path.join(BASE_DIR, "templates", "login.html")
-    if os.path.exists(login_tpl):
-        try:
-            return render_template("login.html", data=load_data())
-        except Exception:
-            return _render_login_fallback()
-    return _render_login_fallback()
+    return render_template("login.html") if os.path.exists(os.path.join(BASE_DIR, "templates", "login.html")) else (
+        '<form method="post" style="max-width:360px;margin:60px auto;font-family:sans-serif;">'
+        '<h3>Login Pengurus</h3>'
+        '<input name="username" placeholder="Username" required style="display:block;width:100%;padding:8px;margin:8px 0;">'
+        '<input type="password" name="password" placeholder="Password" required style="display:block;width:100%;padding:8px;margin:8px 0;">'
+        '<button type="submit" style="padding:8px 16px;">Masuk</button></form>'
+    )
 
 
 @app.route("/logout")
@@ -647,13 +577,8 @@ def admin():
 
         if form_type == "poster_prioritas":
             simpan_poster_prioritas(request, data)
-            synced = save_data(data)
-            msg = (
-                "Poster Program Prioritas TA 2026 berhasil disimpan & disinkronkan ke GitHub."
-                if synced
-                else "Poster Program Prioritas TA 2026 berhasil disimpan di cache server."
-            )
-            flash(msg, "success")
+            save_data(data)
+            flash("Poster Program Prioritas TA 2026 berhasil disimpan.", "success")
             return redirect(url_for("admin") + "#poster-prioritas")
 
         if form_type == "struktur":
