@@ -16,7 +16,6 @@
         .admin-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .btn-top { padding: 7px 14px; border-radius: 4px; text-decoration: none; font-size: 0.84rem; font-weight: 700; }
         .btn-web { background-color: #ffffff; color: #b52b22; }
-        .btn-poster { background-color: #e6b800; color: #111827; }
         .btn-logout { background-color: #1f2937; color: #ffffff; }
 
         .admin-container { max-width: 1180px; margin: 24px auto 50px auto; padding: 0 4%; }
@@ -53,6 +52,30 @@
         .btn-blue { background-color: #1d70b8; color: #ffffff; border: none; padding: 6px 11px; border-radius: 4px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
         .btn-del { background-color: #dc2626; color: #ffffff; border: none; padding: 6px 11px; border-radius: 4px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
 
+        .poster-preview-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            align-items: center;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 18px;
+        }
+        .poster-preview-box img {
+            width: 240px;
+            max-width: 100%;
+            height: 150px;
+            object-fit: contain;
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 6px;
+        }
+        .poster-preview-meta { flex: 1; min-width: 240px; font-size: 0.88rem; color: #374151; }
+        .poster-preview-meta a { color: #1d70b8; font-weight: 700; text-decoration: none; display: inline-block; margin-top: 8px; }
+
         .photo-manage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; margin: 12px 0 18px 0; }
         .photo-manage-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; display: flex; flex-direction: column; gap: 8px; }
         .photo-manage-card img { width: 100%; height: 135px; object-fit: contain; background: #ffffff; border-radius: 6px; border: 1px solid #e5e7eb; padding: 4px; }
@@ -88,7 +111,6 @@
             </div>
         </div>
         <div class="admin-actions">
-            <a href="/program-kerja/poster-prioritas" target="_blank" class="btn-top btn-poster">📌 Poster Prioritas</a>
             <a href="/" target="_blank" class="btn-top btn-web">🌐 Lihat Website Publik</a>
             <a href="/logout" class="btn-top btn-logout">Keluar</a>
         </div>
@@ -113,7 +135,7 @@
             <button class="tab-btn active" data-tab="tab-komplain" onclick="openTab(event, 'tab-komplain')">
                 📢 Pengaduan &amp; Artikel Masuk ({{ data.get('komplain_list', []) | length }})
             </button>
-            <button class="tab-btn" data-tab="tab-prioritas" onclick="openTab(event, 'tab-prioritas')">📌 Edit Program Prioritas</button>
+            <button class="tab-btn" data-tab="tab-prioritas" onclick="openTab(event, 'tab-prioritas')">📌 Program Prioritas &amp; Poster</button>
             <button class="tab-btn" data-tab="tab-struktur" onclick="openTab(event, 'tab-struktur')">🏛️ Struktur &amp; LBH</button>
             <button class="tab-btn" data-tab="tab-profil" onclick="openTab(event, 'tab-profil')">📋 Profil, Visi Misi &amp; Sambutan</button>
             <button class="tab-btn" data-tab="tab-proker" onclick="openTab(event, 'tab-proker')">🎯 10 Bidang &amp; Proker</button>
@@ -203,10 +225,21 @@
             {% endif %}
         </div>
 
-        <!-- TAB BARU: EDIT PROGRAM PRIORITAS TA 2026 -->
+        <!-- TAB PROGRAM PRIORITAS & POSTER -->
         {% set prioritas = data.get('poster_prioritas', {}) %}
+        {% set poster_aktif = resolve_photo_url(prioritas, '/static/logo.jpeg') if resolve_photo_url is defined else (prioritas.get('gambar') or prioritas.get('foto') or '/static/logo.jpeg') %}
         <div id="tab-prioritas" class="tab-panel">
-            <h2 class="panel-title">📌 Edit Program Prioritas (TA 2026)</h2>
+            <h2 class="panel-title">📌 Program Prioritas &amp; Ubah Foto Poster (TA 2026)</h2>
+
+            <div class="poster-preview-box">
+                <img src="{{ poster_aktif }}" alt="Poster Prioritas Saat Ini" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/static/logo.jpeg';">
+                <div class="poster-preview-meta">
+                    <div style="font-weight: 800; color: #111827;">Foto Poster Prioritas Aktif</div>
+                    <div style="font-size: 0.8rem; color: #6b7280; word-break: break-all; margin-top: 4px;">{{ poster_aktif }}</div>
+                    <a href="/program-kerja/poster-prioritas" target="_blank">Buka Halaman Poster Prioritas ↗</a>
+                </div>
+            </div>
+
             <form action="/admin/program-prioritas" method="post" enctype="multipart/form-data">
                 <div class="form-grid">
                     <div class="form-group full">
@@ -220,6 +253,25 @@
                     <div class="form-group full">
                         <label>Keterangan Pelaksanaan</label>
                         <textarea name="keterangan" rows="3">{{ prioritas.get('keterangan', 'Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 21 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.') }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Sumber Foto Poster Utama</label>
+                        <select name="sumber_poster_prioritas" onchange="toggleMediaSource(this, 'prioritas')">
+                            <option value="upload">📤 Upload File Foto Poster (JPG/PNG/WEBP)</option>
+                            <option value="drive">📁 Link Google Drive</option>
+                            <option value="instagram">📸 Link Postingan Instagram</option>
+                            <option value="lainnya">🔗 Link / URL Lainnya (/static/... atau https://...)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="box-upload-prioritas">
+                        <label>Ganti File Foto Poster Utama</label>
+                        <input type="file" name="foto_poster" accept=".png,.jpg,.jpeg,.webp">
+                    </div>
+                    <div class="form-group" id="box-link-prioritas" style="display:none;">
+                        <label id="lbl-link-prioritas">Link Foto Poster Utama</label>
+                        <input type="text" name="url_poster_prioritas" id="inp-link-prioritas" value="{{ prioritas.get('gambar', '') }}" placeholder="Tempel link di sini...">
+                        <small class="hint-text" id="hint-link-prioritas"></small>
                     </div>
                 </div>
 
@@ -244,7 +296,7 @@
 
                 <div class="form-grid">
                     <div class="form-group">
-                        <label>Tambah Foto Baru (bisa pilih lebih dari 1)</label>
+                        <label>Tambah Foto Dokumentasi Baru (bisa pilih lebih dari 1)</label>
                         <input type="file" name="foto_baru" accept=".png,.jpg,.jpeg,.webp" multiple>
                     </div>
                     <div class="form-group">
@@ -253,7 +305,7 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn-save">💾 Simpan Program Prioritas</button>
+                <button type="submit" class="btn-save">💾 Simpan Program Prioritas &amp; Poster</button>
             </form>
         </div>
 
