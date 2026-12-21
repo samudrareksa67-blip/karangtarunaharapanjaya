@@ -10,208 +10,54 @@
     "instagram_umkm": "umkm.harapanjaya"
   },
   "visi_misi": "Mewujudkan Karang Taruna Harapan Jaya yang solid, adaptif digital, berdaya ekonomi, peduli lingkungan, dan hadir dalam advokasi sosial warga.",
-  "misi_list": [
-    "Menguatkan kaderisasi dan sinergi pemuda lintas RW 01–RW 21 bersama Kelurahan Harapan Jaya.",
-    "Mendorong digitalisasi UMKM warga, pelatihan kerja, dan ekonomi kreatif.",
-    "Menggerakkan bank sampah unit RW, mitigasi bencana, dan kepedulian lingkungan.",
-    "Menghadirkan layanan konsultasi hukum gratis (LBH) serta pembinaan generasi muda."
-  ],
-  "latar_belakang": "Karang Taruna Kelurahan Harapan Jaya merupakan organisasi sosial kemasyarakatan wadah pengembangan generasi muda yang tumbuh dan berkembang atas dasar kesadaran dan tanggung jawab sosial.",
-  "sambutan": [
-    "Assalamu'alaikum warahmatullahi wabarakatuh. Puji syukur ke hadirat Allah SWT atas segala rahmat dan karunia-Nya.",
-    "Portal resmi ini kami hadirkan sebagai ruang informasi, kolaborasi pemuda, katalog UMKM, layanan LBH, serta kanal aspirasi warga Kelurahan Harapan Jaya, Kecamatan Bekasi Utara, Kota Bekasi."
-  ],
+  "misi_list": [],
+  "latar_belakang": "",
+  "sambutan": [],
   "video_dokumentasi": {
-    "judul": "mars karangtaruna",
+    "judul": "Video Dokumentasi Kegiatan",
     "tipe": "embed",
     "sumber": "youtube",
-    "url": "https://www.youtube.com/embed/mTKN8SnEHj0"
+    "url": ""
   },
   "posters": [
     {
-      "judul": "Selamat & Sukses Kepengurusan Karang Taruna Harapan Jaya",
-      "gambar": "/static/logo.jpeg",
-      "ig_url": "",
-      "sumber": "lokal"
+      "judul": "Poster Kegiatan",
+      "gambar": "",
+      "sumber": "upload",
+      "ig_url": "https://www.instagram.com/p/C8Q_QOaSfOY"
     }
   ],
-  "berita": [
-    {
-      "id": "1",
-      "banner_judul": "Sinergi Pemuda & Kelurahan",
-      "judul": "Konsolidasi Program Kerja Karang Taruna Harapan Jaya",
-      "ringkasan": "Penyusunan rencana kerja 10 bidang, bank sampah RW, dan layanan LBH warga.",
-      "isi_lengkap": "Pengurus Karang Taruna Kelurahan Harapan Jaya melaksanakan konsolidasi program kerja bersama unsur kewilayahan untuk mendukung pemberdayaan pemuda dan warga.",
-      "tanggal": "Desember 2026",
-      "bidang": "Sekretariat & Bidang 1",
-      "gambar": "/static/logo.jpeg",
-      "ig_url": ""
-    }
-  ],
-  "galeri": [
-    {
-      "gambar": "https://drive.google.com/uc?export=view&id=1D_4WwAOffInUNbVJLqUhBugkBnD8A544",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya",
-      "kategori": "Dokumentasi Kegiatan",
-      "tanggal": "December 2026",
-      "ig_url": "",
-      "sumber": "drive"
-    },
-    {
-      "gambar": "https://drive.google.com/uc?export=view&id=1-0X-oEwWIn8kWgjaUfx239MAXfWDo-4I",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya",
-      "kategori": "Dokumentasi Kegiatan",
-      "tanggal": "December 2026",
-      "ig_url": "",
-      "sumber": "drive"
-    },
-    {
-      "gambar": "https://drive.google.com/uc?export=view&id=1X6h4GEHY9nB48kdQXD2YbfggZ7Q36ec_",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya",
-      "kategori": "Dokumentasi Kegiatan",
-      "tanggal": "December 2026",
-      "ig_url": "",
-      "sumber": "drive"
-    },
-    {
-      "gambar": "https://drive.google.com/uc?export=view&id=1g5p_vbD-kpkMFxfnwSnmodtlekgReNvI",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya",
-      "kategori": "Dokumentasi Kegiatan",
-      "tanggal": "December 2026",
-      "ig_url": "",
-      "sumber": "drive"
-    },
-    {
-      "gambar": "https://drive.google.com/uc?export=view&id=1PqpMeXdE7DEjsLLLMXHHbgB5K1BAtdei",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya",
-      "kategori": "Dokumentasi Kegiatan",
-      "tanggal": "December 2026",
-      "ig_url": "",
-      "sumber": "drive"
-    },
-    {
-      "gambar": "https://drive.google.com/uc?export=view&id=1LBPXQLoEnhJuh5uhqpgE1hWOZ9b7S7WY",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya",
-      "kategori": "Dokumentasi Kegiatan",
-      "tanggal": "December 2026",
-      "ig_url": "",
-      "sumber": "drive"
-    },
-    {
-      "gambar": "https://drive.google.com/uc?export=view&id=1c1cY1wN2piExX-Lza5bKoq61TD1jwihp",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya",
-      "kategori": "Dokumentasi Kegiatan",
-      "tanggal": "December 2026",
-      "ig_url": "",
-      "sumber": "drive"
-    },
-    {
-      "gambar": "https://drive.google.com/uc?export=view&id=102WuXuLP1hIjXwntUS1qEVzgNFC4A5bu",
-      "caption": "Dokumentasi Kegiatan Karang Taruna Harapan Jaya",
-      "kategori": "Dokumentasi Kegiatan",
-      "tanggal": "December 2026",
-      "ig_url": "",
-      "sumber": "drive"
-    }
-  ],
-  "dokumentasi": [
-    {
-      "gambar": "/static/logo.jpeg",
-      "caption": "Bazaar UMKM Digital Harapan Jaya",
-      "ig_url": "https://www.instagram.com/p/CvUXhN9yjwL"
-    },
-    {
-      "gambar": "/static/logo.jpeg",
-      "caption": "Bank Sampah & Penghijauan Unit RW",
-      "ig_url": "https://www.instagram.com/p/CvHRE1US1ik"
-    },
-    {
-      "gambar": "/static/logo.jpeg",
-      "caption": "Turnamen Olahraga & Festival Budaya Pemuda",
-      "ig_url": "https://www.instagram.com/p/CvHSJBfyHKJ"
-    }
-  ],
+  "berita": [],
+  "galeri": [],
+  "dokumentasi": [],
   "poster_prioritas": {
     "judul": "PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026",
     "subjudul": "1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW, POSKO LBH GRATIS & TURNAMEN FUTSAL ANTAR RW",
     "keterangan": "Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 21 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.",
     "fotos": [
       {
-        "gambar": "/static/logo.jpeg",
+        "gambar": "",
         "caption": "Bazaar UMKM Digital Harapan Jaya",
-        "ig_url": "https://www.instagram.com/p/CvUXhN9yjwL"
+        "ig_url": ""
       },
       {
-        "gambar": "/static/logo.jpeg",
+        "gambar": "",
         "caption": "Bank Sampah & Penghijauan Unit RW",
-        "ig_url": "https://www.instagram.com/p/CvHRE1US1ik"
+        "ig_url": ""
       },
       {
-        "gambar": "/static/logo.jpeg",
+        "gambar": "",
         "caption": "Turnamen Olahraga & Festival Budaya Pemuda",
-        "ig_url": "https://www.instagram.com/p/CvHSJBfyHKJ"
+        "ig_url": ""
       }
     ]
   },
-  "narasi_proker": "Program kerja disusun terukur melalui 10 bidang strategis dan Badan Otonom LBH.",
-  "program_kerja": [
-    {
-      "kode": "BIDANG 1",
-      "judul": "Organisasi, Kaderisasi & Keanggotaan",
-      "tugas": "Konsolidasi pengurus dan kaderisasi pemuda RW.",
-      "koordinator": "Wakil Ketua 1",
-      "kpi": [
-        "Pendataan kader aktif",
-        "Rapat koordinasi rutin"
-      ],
-      "mitra": "Kelurahan Harapan Jaya & Unit RW",
-      "jangka_pendek": [
-        "Pemutakhiran database pengurus & kader"
-      ],
-      "jangka_menengah": [
-        "Pelatihan kepemimpinan pemuda"
-      ],
-      "jangka_panjang": [
-        "Regenerasi kader berkelanjutan 2027–2031"
-      ]
-    }
-  ],
-  "sinergi": [
-    {
-      "kolaborasi": "Bidang 2 (UMKM) + Bidang 8 (Kominfo)",
-      "kegiatan": "Katalog digital UMKM warga dan promosi bazaar kelurahan."
-    }
-  ],
-  "pembina_dewan": {
-    "pembina_umum": "Lurah Harapan Jaya",
-    "pembina_teknis": "Kasie Kesos Kelurahan Harapan Jaya",
-    "pembina_keamanan": [
-      "Babinkamtibmas",
-      "Bimaspol"
-    ],
-    "mpkt": [
-      "Tokoh Masyarakat Harapan Jaya"
-    ],
-    "majelis_kehormatan": [
-      "Senior & Penasihat Karang Taruna"
-    ]
-  },
-  "pengurus": {
-    "ketua": "Ketua Umum Karang Taruna",
-    "waketum": "Aji Sumantri",
-    "sekretaris1": "Fadli Rabani Assalam",
-    "sekretaris2": "Pupung Dianing Ratri",
-    "bendahara": "Bendahara Umum",
-    "waketum1": "Waketum 1",
-    "waketum2": "Waketum 2",
-    "waketum3": "Waketum 3",
-    "waketum4": "Waketum 4",
-    "waketum5": "Waketum 5",
-    "direktur_lbh": "Ari Wijaya",
-    "advisor_lbh": "Mahfud Latuconsina, S.H",
-    "koordinator_lbh2": "M. Faqih Zuhdy, S.H"
-  },
-  "prestasi_narasi": "Capaian kolaborasi pemuda, sosial kemasyarakatan, dan pemberdayaan warga.",
+  "narasi_proker": "",
+  "program_kerja": [],
+  "sinergi": [],
+  "pembina_dewan": {},
+  "pengurus": {},
+  "prestasi_narasi": "",
   "prestasi_list": [],
   "opini_list": [],
   "komplain_list": [],
