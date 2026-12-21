@@ -1,1143 +1,1193 @@
-import base64
-import copy
-import json
 import os
 import re
-import uuid
-from datetime import datetime
-from urllib.request import Request, urlopen
-
-from flask import (
-    Flask,
-    flash,
-    redirect,
-    render_template,
-    request,
-    send_from_directory,
-    session,
-    url_for,
-)
+import io
+import html
+import json
+import zipfile
+import mimetypes
+import xml.etree.ElementTree as ET
+import urllib.request
+import urllib.error
+from datetime import datetime, timezone
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("FLASK_SECRET_KEY", "karang-taruna-harapan-jaya-secret-2026")
+app.secret_key = os.environ.get('SECRET_KEY', 'karang_taruna_harapan_jaya_2026_secret')
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-IS_VERCEL = bool(os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"))
-RUNTIME_DIR = "/tmp/kt_harapan_jaya" if IS_VERCEL else os.path.join(BASE_DIR, "runtime_data")
-UPLOAD_DIR = os.path.join(RUNTIME_DIR, "uploads")
-DATA_FILE = os.path.join(RUNTIME_DIR, "site_data.json")
+DATA_FILE = 'data.json'
+ADMIN_USERNAME = os.environ.get('ADMIN_USERNAME', 'admin')
+ADMIN_PASSWORD = os.environ.get('ADMIN_PASSWORD', 'harapanjaya2026')
 
-try:
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
-except Exception:
-    pass
+DEFAULT_SUPABASE_URL = 'https://ttjythikwlorrxdcofga.supabase.co'
+DEFAULT_SUPABASE_PUB_KEY = 'sb_publishable_zfQC2xFlHb-nwo1sfplmUQ__QASkP3h'
 
-ADMIN_USER = os.environ.get("ADMIN_USER", "admin")
-ADMIN_PASS = os.environ.get("ADMIN_PASS", "harapanjaya2026")
+SUPABASE_URL = os.environ.get('SUPABASE_URL', DEFAULT_SUPABASE_URL).rstrip('/')
+SUPABASE_KEY = (
+    os.environ.get('SUPABASE_SERVICE_ROLE_KEY')
+    or os.environ.get('SUPABASE_KEY')
+    or DEFAULT_SUPABASE_PUB_KEY
+).strip()
+SUPABASE_BUCKET = os.environ.get('SUPABASE_BUCKET', 'uploads').strip()
+SUPABASE_TABLE = 'portal_store'
+PORTAL_ROW_ID = 1
 
-# Konfigurasi Supabase (opsional, diprioritaskan jika aktif)
-SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "").strip()
-SUPABASE_TABLE = os.environ.get("SUPABASE_TABLE", "site_data").strip()
-SUPABASE_ROW_ID = os.environ.get("SUPABASE_ROW_ID", "main").strip()
-
-# Konfigurasi GitHub Sync (fallback / backup)
-GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "").strip()
-GITHUB_REPO = os.environ.get("GITHUB_REPO", "").strip()
-GITHUB_BRANCH = os.environ.get("GITHUB_BRANCH", "main").strip()
-GITHUB_DATA_PATH = os.environ.get("GITHUB_DATA_PATH", "data/site_data.json").strip()
-
-ALLOWED_UPLOAD_EXTS = {
-    ".jpg", ".jpeg", ".png", ".webp", ".gif",
-    ".mp4", ".webm", ".ogg",
-    ".pdf", ".doc", ".docx", ".txt",
-}
-
-DEFAULT_POSTER_PRIORITAS = {
-    "judul": "PROGRAM PRIORITAS KARANG TARUNA YANG AKAN DIREALISASIKAN TA 2026",
-    "subjudul": "1. BAZAAR UMKM DIGITAL, BANK SAMPAH UNIT RW, POSKO LBH GRATIS & TURNAMEN FUTSAL ANTAR RW",
-    "keterangan": "Dilaksanakan serentak bersama Pengurus Unit RW 01–RW 21 & Kelurahan Harapan Jaya, Kecamatan Bekasi Utara.",
-    "fotos": [
-        {"gambar": "", "caption": "Bazaar UMKM Digital Harapan Jaya", "ig_url": ""},
-        {"gambar": "", "caption": "Bank Sampah & Penghijauan Unit RW", "ig_url": ""},
-        {"gambar": "", "caption": "Turnamen Olahraga & Festival Budaya Pemuda", "ig_url": ""},
-    ],
-}
-
-DEFAULT_DATA = {
-    "nama": "KARANG TARUNA HARAPAN JAYA",
-    "alamat": "Jl. Albahar No.1, RT.004/RW.030, Harapan Jaya, Kec. Bekasi Utara, Kota Bekasi, Jawa Barat 17124",
-    "telepon": "0896-3746-1289",
-    "email": "karangtaruna.harapanjaya@gmail.com",
-    "kontak": {
-        "whatsapp": "6289637461289",
-        "pesan_wa": "Halo Sekretariat / LBH Karang Taruna Harapan Jaya, saya ingin berkonsultasi.",
-        "instagram": "karangtarunaharapanjaya_",
-        "instagram_umkm": "umkm.harapanjaya",
-    },
-    "visi_misi": "Mewujudkan Karang Taruna Harapan Jaya yang solid, adaptif digital, berdaya ekonomi, peduli lingkungan, dan hadir dalam advokasi sosial warga.",
-    "misi_list": [],
-    "latar_belakang": "",
-    "sambutan": [],
-    "video_dokumentasi": {"judul": "Video Dokumentasi Kegiatan", "tipe": "embed", "sumber": "youtube", "url": ""},
-    "posters": [],
-    "berita": [],
-    "galeri": [],
-    "dokumentasi": [],
-    "poster_prioritas": copy.deepcopy(DEFAULT_POSTER_PRIORITAS),
-    "narasi_proker": "",
-    "program_kerja": [],
-    "sinergi": [],
-    "pembina_dewan": {},
-    "pengurus": {},
-    "prestasi_narasi": "",
-    "prestasi_list": [],
-    "opini_list": [],
-    "komplain_list": [],
-    "artikel_masuk_list": [],
-}
-
-PROKER_ITEMS = [
-    {"slug": "rencana-2026", "judul": "Rencana Kegiatan Tahun 2026"},
-    {"slug": "lkpj-sinergi", "judul": "Hasil Program & Sinergi (LKPJ)"},
-    {"slug": "rencana-2027-2031", "judul": "Rencana Strategis 2027–2031"},
-    {"slug": "poster-prioritas", "judul": "Poster Program Prioritas 2026"},
-]
-
-PROFIL_ITEMS = [
-    {"slug": "struktur", "judul": "Struktur Organisasi"},
-    {"slug": "visi-misi", "judul": "Visi & Misi"},
-    {"slug": "tugas-fungsi", "judul": "Tugas & Fungsi"},
-    {"slug": "sdm", "judul": "Sumber Daya Manusia (SDM)"},
-    {"slug": "monografi", "judul": "Monografi Wilayah"},
-    {"slug": "sarpras", "judul": "Sarana & Prasarana"},
-    {"slug": "sejarah", "judul": "Sejarah Harapan Jaya"},
-    {"slug": "prestasi", "judul": "Prestasi"},
-]
+ALLOWED_IMAGE_EXT = {'jpg', 'jpeg', 'png', 'webp', 'gif'}
+ALLOWED_VIDEO_EXT = {'mp4', 'webm', 'ogg'}
+ALLOWED_ARTIKEL_EXT = {'pdf', 'doc', 'docx', 'txt', 'jpg', 'jpeg', 'png', 'webp'}
 
 
-def _clean_ig_url(raw_url: str) -> str:
-    val = (raw_url or "").strip()
-    if not val:
-        return ""
-    if "instagram.com" in val:
-        val = val.split("?")[0].rstrip("/")
-    return val
+def allowed_file(filename, allowed_set):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in allowed_set
 
 
-def _extract_drive_id(raw_url: str) -> str | None:
-    m = re.search(r"/d/([a-zA-Z0-9_-]+)", raw_url) or re.search(r"[?&]id=([a-zA-Z0-9_-]+)", raw_url)
-    return m.group(1) if m else None
-
-
-def _normalize_media_url(raw_url: str, sumber: str = "lainnya", is_video: bool = False) -> str:
-    val = (raw_url or "").strip()
-    if not val:
-        return ""
-
-    if sumber == "drive" or "drive.google.com" in val or "lh3.googleusercontent.com/d/" in val:
-        file_id = _extract_drive_id(val)
-        if not file_id and "lh3.googleusercontent.com/d/" in val:
-            file_id = val.split("lh3.googleusercontent.com/d/", 1)[1].split("?")[0].split("/")[0]
-        if file_id:
-            if is_video:
-                return f"https://drive.google.com/file/d/{file_id}/preview"
-            return f"https://drive.google.com/thumbnail?id={file_id}&sz=w1200"
-        return val
-
-    if is_video and (sumber == "youtube" or "youtube.com" in val or "youtu.be" in val):
-        yt_match = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([a-zA-Z0-9_-]{6,})", val)
-        if yt_match:
-            return f"https://www.youtube.com/embed/{yt_match.group(1)}"
-
-    return val
-
-
-def _deep_merge(base: dict, override: dict) -> dict:
-    result = copy.deepcopy(base)
-    for k, v in (override or {}).items():
-        if isinstance(v, dict) and isinstance(result.get(k), dict):
-            result[k] = _deep_merge(result[k], v)
-        else:
-            result[k] = v
-    return result
-
-
-def _lines(raw_text: str | None, fallback: list[str] | None = None) -> list[str]:
-    if raw_text is None:
-        return list(fallback or [])
-    return [line.strip() for line in raw_text.splitlines() if line.strip()]
-
-
-# ---------------- SUPABASE REST HELPERS ----------------
-def _supabase_enabled() -> bool:
+def _supabase_configured():
     return bool(SUPABASE_URL and SUPABASE_KEY)
 
 
-def _supabase_headers() -> dict:
-    return {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {SUPABASE_KEY}",
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-    }
-
-
-def _supabase_fetch_json() -> dict | None:
-    if not _supabase_enabled():
-        return None
-    endpoint = f"{SUPABASE_URL}/rest/v1/{SUPABASE_TABLE}?id=eq.{SUPABASE_ROW_ID}&select=payload"
-    req = Request(endpoint, headers=_supabase_headers())
-    try:
-        with urlopen(req, timeout=6) as resp:
-            rows = json.loads(resp.read().decode("utf-8"))
-            if isinstance(rows, list) and rows:
-                payload = rows[0].get("payload")
-                if isinstance(payload, str):
-                    payload = json.loads(payload)
-                if isinstance(payload, dict):
-                    return payload
-    except Exception:
-        return None
-    return None
-
-
-def _supabase_save_json(data: dict) -> tuple[bool, str]:
-    if not _supabase_enabled():
-        return False, "SUPABASE_URL / SUPABASE_KEY belum diset"
-    endpoint = f"{SUPABASE_URL}/rest/v1/{SUPABASE_TABLE}?on_conflict=id"
-    headers = _supabase_headers()
-    headers["Prefer"] = "resolution=merge-duplicates,return=minimal"
-    body = [{"id": SUPABASE_ROW_ID, "payload": data, "updated_at": datetime.utcnow().isoformat()}]
-    try:
-        req = Request(endpoint, data=json.dumps(body, ensure_ascii=False).encode("utf-8"), headers=headers, method="POST")
-        with urlopen(req, timeout=8):
-            return True, "Supabase OK"
-    except Exception as exc:
-        return False, str(exc)
-
-
-# ---------------- GITHUB REST HELPERS ----------------
-def _github_enabled() -> bool:
-    return bool(GITHUB_TOKEN and GITHUB_REPO)
-
-
-def _github_fetch_json() -> dict | None:
-    if not _github_enabled():
-        return None
-    url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_DATA_PATH}?ref={GITHUB_BRANCH}"
-    req = Request(
-        url,
-        headers={
-            "Authorization": f"Bearer {GITHUB_TOKEN}",
-            "Accept": "application/vnd.github+json",
-            "User-Agent": "KT-Harapan-Jaya-App",
-        },
-    )
-    try:
-        with urlopen(req, timeout=6) as resp:
-            payload = json.loads(resp.read().decode("utf-8"))
-            content_b64 = payload.get("content", "")
-            if content_b64:
-                decoded = base64.b64decode(content_b64).decode("utf-8")
-                parsed = json.loads(decoded)
-                if isinstance(parsed, dict):
-                    return parsed
-    except Exception:
-        return None
-    return None
-
-
-def _github_save_json(data: dict) -> tuple[bool, str]:
-    if not _github_enabled():
-        return False, "GITHUB_TOKEN / GITHUB_REPO belum diset"
-    api_url = f"https://api.github.com/repos/{GITHUB_REPO}/contents/{GITHUB_DATA_PATH}"
+def _supabase_headers(content_type='application/json', extra=None):
     headers = {
-        "Authorization": f"Bearer {GITHUB_TOKEN}",
-        "Accept": "application/vnd.github+json",
-        "User-Agent": "KT-Harapan-Jaya-App",
-        "Content-Type": "application/json",
+        'apikey': SUPABASE_KEY,
+        'Authorization': f'Bearer {SUPABASE_KEY}',
+        'User-Agent': 'KarangTaruna-Portal'
     }
-    sha = None
-    try:
-        req_get = Request(f"{api_url}?ref={GITHUB_BRANCH}", headers=headers)
-        with urlopen(req_get, timeout=6) as resp:
-            sha = json.loads(resp.read().decode("utf-8")).get("sha")
-    except Exception:
-        sha = None
-
-    encoded = base64.b64encode(json.dumps(data, ensure_ascii=False, indent=2).encode("utf-8")).decode("utf-8")
-    body = {
-        "message": f"Update portal data ({datetime.now().strftime('%Y-%m-%d %H:%M')})",
-        "content": encoded,
-        "branch": GITHUB_BRANCH,
-    }
-    if sha:
-        body["sha"] = sha
-
-    try:
-        req_put = Request(api_url, data=json.dumps(body).encode("utf-8"), headers=headers, method="PUT")
-        with urlopen(req_put, timeout=10):
-            return True, "GitHub OK"
-    except Exception as exc:
-        return False, str(exc)
+    if content_type:
+        headers['Content-Type'] = content_type
+    if extra:
+        headers.update(extra)
+    return headers
 
 
-# ---------------- NORMALISASI & LOAD/SAVE ----------------
-def normalize_data(raw: dict) -> dict:
-    data = _deep_merge(DEFAULT_DATA, raw or {})
-    if not isinstance(data.get("pengurus"), dict):
-        data["pengurus"] = {}
-    if not isinstance(data.get("kontak"), dict):
-        data["kontak"] = copy.deepcopy(DEFAULT_DATA["kontak"])
-    if not isinstance(data.get("video_dokumentasi"), dict):
-        data["video_dokumentasi"] = copy.deepcopy(DEFAULT_DATA["video_dokumentasi"])
-
-    prioritas = data.get("poster_prioritas")
-    if not isinstance(prioritas, dict):
-        prioritas = copy.deepcopy(DEFAULT_POSTER_PRIORITAS)
-
-    prioritas.setdefault("judul", DEFAULT_POSTER_PRIORITAS["judul"])
-    prioritas.setdefault("subjudul", DEFAULT_POSTER_PRIORITAS["subjudul"])
-    prioritas.setdefault("keterangan", DEFAULT_POSTER_PRIORITAS["keterangan"])
-
-    fotos = prioritas.get("fotos")
-    if not isinstance(fotos, list) or not fotos:
-        doc_fotos = data.get("dokumentasi") if isinstance(data.get("dokumentasi"), list) else []
-        fotos = []
-        for idx in range(3):
-            if idx < len(doc_fotos) and isinstance(doc_fotos[idx], dict):
-                fotos.append({
-                    "gambar": doc_fotos[idx].get("gambar") or "",
-                    "caption": doc_fotos[idx].get("caption") or DEFAULT_POSTER_PRIORITAS["fotos"][idx]["caption"],
-                    "ig_url": _clean_ig_url(doc_fotos[idx].get("ig_url") or ""),
-                })
-            else:
-                fotos.append(copy.deepcopy(DEFAULT_POSTER_PRIORITAS["fotos"][idx]))
-    prioritas["fotos"] = fotos[:3]
-    data["poster_prioritas"] = prioritas
-    return data
-
-
-def _read_json_file(path: str) -> dict | None:
-    if not path or not os.path.exists(path):
+def _supabase_request(endpoint, method='GET', data=None, content_type='application/json', extra_headers=None, timeout=15):
+    if not _supabase_configured():
         return None
+    url = f"{SUPABASE_URL}{endpoint}"
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers=_supabase_headers(content_type=content_type, extra=extra_headers),
+        method=method
+    )
     try:
-        with open(path, "r", encoding="utf-8") as f:
-            parsed = json.load(f)
-            if isinstance(parsed, dict):
-                return parsed
-    except Exception:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            raw = resp.read()
+            if not raw:
+                return b''
+            return raw
+    except urllib.error.HTTPError as e:
+        err_body = e.read().decode('utf-8', errors='ignore')
+        print(f"Supabase HTTP error ({e.code}) on {method} {endpoint}: {err_body}")
         return None
+    except Exception as e:
+        print(f"Supabase request warning on {method} {endpoint}: {e}")
+        return None
+
+
+def supabase_upload_file(object_path, file_bytes, filename):
+    """
+    Mengunggah file ke Supabase Storage bucket publik dan mengembalikan URL publiknya.
+    """
+    if not _supabase_configured():
+        return None
+
+    content_type, _ = mimetypes.guess_type(filename)
+    if not content_type:
+        content_type = 'application/octet-stream'
+
+    endpoint = f"/storage/v1/object/{SUPABASE_BUCKET}/{object_path}"
+    res = _supabase_request(
+        endpoint,
+        method='POST',
+        data=file_bytes,
+        content_type=content_type,
+        extra_headers={'x-upsert': 'true'},
+        timeout=30
+    )
+    if res is not None:
+        return f"{SUPABASE_URL}/storage/v1/object/public/{SUPABASE_BUCKET}/{object_path}"
     return None
 
 
-def load_data() -> dict:
-    sb_data = _supabase_fetch_json()
-    if sb_data is not None:
-        normalized = normalize_data(sb_data)
-        save_data(normalized, sync_remote=False)
-        return normalized
+def extract_document_text(file_url):
+    """
+    Membaca isi teks dari file .docx atau .txt yang diunggah (baik lokal maupun URL Supabase)
+    agar bisa langsung ditampilkan sebagai konten artikel di halaman publik /opini.
+    """
+    if not file_url:
+        return ''
 
-    gh_data = _github_fetch_json()
-    if gh_data is not None:
-        normalized = normalize_data(gh_data)
-        save_data(normalized, sync_remote=False)
-        return normalized
+    file_bytes = None
+    ext = file_url.split('?')[0].rsplit('.', 1)[-1].lower() if '.' in file_url else ''
+    if ext not in {'txt', 'docx'}:
+        return ''
 
-    runtime_data = _read_json_file(DATA_FILE)
-    if runtime_data is not None:
-        return normalize_data(runtime_data)
-
-    for candidate in (
-        os.path.join(BASE_DIR, "data", "site_data.json"),
-        os.path.join(BASE_DIR, "data.json"),
-    ):
-        seed = _read_json_file(candidate)
-        if seed is not None:
-            return normalize_data(seed)
-
-    return normalize_data(DEFAULT_DATA)
-
-
-def save_data(data: dict, sync_remote: bool = True) -> tuple[bool, str]:
-    normalized = normalize_data(data)
     try:
-        os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
-        with open(DATA_FILE, "w", encoding="utf-8") as f:
-            json.dump(normalized, f, ensure_ascii=False, indent=2)
-    except Exception:
-        pass
+        if file_url.startswith('/static/'):
+            local_path = file_url.lstrip('/')
+            if os.path.exists(local_path):
+                with open(local_path, 'rb') as f:
+                    file_bytes = f.read()
+        elif file_url.startswith('http://') or file_url.startswith('https://'):
+            req = urllib.request.Request(file_url, headers={'User-Agent': 'KarangTaruna-Portal'})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                file_bytes = resp.read()
 
-    if not sync_remote:
-        return True, "Cache lokal diperbarui"
+        if not file_bytes:
+            return ''
 
-    msgs = []
-    ok_any = False
-
-    if _supabase_enabled():
-        ok_sb, detail_sb = _supabase_save_json(normalized)
-        ok_any = ok_any or ok_sb
-        msgs.append(detail_sb)
-
-    if _github_enabled():
-        ok_gh, detail_gh = _github_save_json(normalized)
-        ok_any = ok_any or ok_gh
-        msgs.append(detail_gh)
-
-    if not msgs:
-        return True, "Mode lokal (cache)"
-
-    return ok_any, " | ".join(msgs)
+        if ext == 'txt':
+            return file_bytes.decode('utf-8', errors='ignore').strip()
+        elif ext == 'docx':
+            with zipfile.ZipFile(io.BytesIO(file_bytes)) as zf:
+                xml_content = zf.read('word/document.xml')
+            tree = ET.fromstring(xml_content)
+            paragraphs = []
+            for p in tree.iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}p'):
+                texts = [t.text for t in p.iter('{http://schemas.openxmlformats.org/wordprocessingml/2006/main}t') if t.text]
+                if texts:
+                    paragraphs.append(''.join(texts))
+            return '\n\n'.join(paragraphs).strip()
+    except Exception as e:
+        print("Document text extract warning:", e)
+    return ''
 
 
-def _save_upload(file_storage, prefix: str) -> str | None:
-    if not file_storage or not file_storage.filename:
-        return None
-    clean_name = secure_filename(file_storage.filename) or "file"
-    ext = os.path.splitext(clean_name)[1].lower()
-    if ext not in ALLOWED_UPLOAD_EXTS:
-        return None
-    fname = f"{prefix}_{uuid.uuid4().hex[:8]}{ext}"
+def fetch_instagram_metadata(ig_url):
+    """
+    Mengambil caption asli dan URL gambar resolusi tinggi dari postingan Instagram publik
+    menggunakan meta tag OpenGraph (og:description / og:title / og:image).
+    """
+    clean_url = (ig_url or '').split('?')[0].rstrip('/')
+    if not clean_url:
+        return '', ''
+
+    caption_text = ''
+    image_url = f"{clean_url}/media/?size=l"
+
     try:
-        os.makedirs(UPLOAD_DIR, exist_ok=True)
-        dest = os.path.join(UPLOAD_DIR, fname)
-        file_storage.save(dest)
-        return f"/uploads/{fname}"
-    except Exception:
+        req = urllib.request.Request(
+            f"{clean_url}/",
+            headers={
+                'User-Agent': 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+                'Accept-Language': 'id-ID,id;q=0.9,en-US;q=0.8,en;q=0.7'
+            }
+        )
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            page_html = resp.read().decode('utf-8', errors='ignore')
+
+            img_match = re.search(r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']', page_html, re.I)
+            if not img_match:
+                img_match = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']', page_html, re.I)
+            if img_match:
+                image_url = html.unescape(img_match.group(1))
+
+            desc_match = re.search(r'<meta[^>]+property=["\']og:description["\'][^>]+content=["\']([^"\']+)["\']', page_html, re.I)
+            if not desc_match:
+                desc_match = re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:description["\']', page_html, re.I)
+
+            if desc_match:
+                raw_desc = html.unescape(desc_match.group(1)).strip()
+                colon_quote = re.search(r':\s*["""](.+)["""]\s*$', raw_desc, re.S)
+                if colon_quote:
+                    caption_text = colon_quote.group(1).strip()
+                elif ': ' in raw_desc:
+                    caption_text = raw_desc.split(': ', 1)[1].strip().strip('"\'“”')
+                else:
+                    caption_text = raw_desc
+
+            if not caption_text:
+                title_match = re.search(r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']', page_html, re.I)
+                if title_match:
+                    raw_title = html.unescape(title_match.group(1)).strip()
+                    if ': ' in raw_title:
+                        caption_text = raw_title.split(': ', 1)[1].strip().strip('"\'“”')
+    except Exception as e:
+        print("Instagram metadata fetch warning:", e)
+
+    return image_url, caption_text
+
+
+def normalize_media_url(raw_url, sumber='lainnya', is_video=False):
+    """
+    Mengonversi link Google Drive, Instagram, YouTube, atau URL lainnya
+    agar dapat langsung ditampilkan pada tag <img>, <video>, atau <iframe>.
+    """
+    url = (raw_url or '').strip()
+    if not url:
+        return ''
+
+    if sumber == 'drive' or 'drive.google.com' in url:
+        match = re.search(r'/d/([a-zA-Z0-9_-]+)', url)
+        if not match:
+            match = re.search(r'[?&]id=([a-zA-Z0-9_-]+)', url)
+        if match:
+            file_id = match.group(1)
+            if is_video:
+                return f"https://drive.google.com/file/d/{file_id}/preview"
+            return f"https://drive.google.com/thumbnail?id={file_id}&sz=w1200"
+
+    if sumber == 'instagram' or 'instagram.com' in url:
+        clean_ig = url.split('?')[0].rstrip('/')
+        if any(seg in clean_ig for seg in ['/p/', '/reel/', '/tv/']):
+            if is_video:
+                return f"{clean_ig}/embed"
+            img_url, _ = fetch_instagram_metadata(clean_ig)
+            return img_url or f"{clean_ig}/media/?size=l"
+        return url
+
+    if is_video and ('youtube.com' in url or 'youtu.be' in url):
+        if 'youtu.be/' in url:
+            vid_id = url.split('youtu.be/')[1].split('?')[0].split('/')[0]
+            return f"https://www.youtube.com/embed/{vid_id}"
+        if 'watch?v=' in url:
+            vid_id = url.split('watch?v=')[1].split('&')[0]
+            return f"https://www.youtube.com/embed/{vid_id}"
+        if '/shorts/' in url:
+            vid_id = url.split('/shorts/')[1].split('?')[0].split('/')[0]
+            return f"https://www.youtube.com/embed/{vid_id}"
+
+    return url
+
+
+def _load_local_data():
+    for path in (DATA_FILE, os.path.join('/tmp', DATA_FILE)):
+        if os.path.exists(path):
+            try:
+                with open(path, 'r', encoding='utf-8') as f:
+                    data = json.load(f)
+                if isinstance(data, dict):
+                    return data
+            except Exception as e:
+                print(f"Local JSON read warning ({path}): {e}")
+    return {}
+
+
+def load_data():
+    """
+    Mengambil data JSON dari tabel Supabase `portal_store` (id=1).
+    Jika tabel masih kosong (pertama kali dipakai), akan membaca `data.json` lokal
+    dan otomatis menginisialisasinya ke Supabase.
+    """
+    if _supabase_configured():
+        raw = _supabase_request(
+            f"/rest/v1/{SUPABASE_TABLE}?id=eq.{PORTAL_ROW_ID}&select=payload",
+            method='GET'
+        )
+        if raw:
+            try:
+                rows = json.loads(raw.decode('utf-8'))
+                if isinstance(rows, list) and len(rows) > 0 and isinstance(rows[0].get('payload'), dict):
+                    return rows[0]['payload']
+            except Exception as e:
+                print("Supabase parse warning:", e)
+
+        local_data = _load_local_data()
+        if local_data:
+            save_data(local_data)
+        return local_data
+
+    return _load_local_data()
+
+
+def save_data(data):
+    """
+    Menyimpan (upsert) data JSON ke tabel Supabase `portal_store` (id=1)
+    dan tetap mencoba menulis ke lokal sebagai cadangan saat development.
+    """
+    if _supabase_configured():
+        body = json.dumps({
+            'id': PORTAL_ROW_ID,
+            'payload': data,
+            'updated_at': datetime.now(timezone.utc).isoformat()
+        }, ensure_ascii=False).encode('utf-8')
+        _supabase_request(
+            f"/rest/v1/{SUPABASE_TABLE}?on_conflict=id",
+            method='POST',
+            data=body,
+            extra_headers={'Prefer': 'resolution=merge-duplicates,return=minimal'}
+        )
+
+    json_str = json.dumps(data, indent=2, ensure_ascii=False)
+    try:
+        with open(DATA_FILE, 'w', encoding='utf-8') as f:
+            f.write(json_str)
+    except OSError:
+        try:
+            tmp_path = os.path.join('/tmp', DATA_FILE)
+            with open(tmp_path, 'w', encoding='utf-8') as f:
+                f.write(json_str)
+        except OSError:
+            pass
+
+
+def save_uploaded_asset(file_storage, subfolder, allowed_set):
+    """
+    Mengunggah file ke Supabase Storage bucket publik `uploads`.
+    Jika Supabase belum dikonfigurasi / gagal upload, otomatis fallback ke penyimpanan lokal `/static/uploads/`.
+    """
+    if not file_storage or file_storage.filename == '':
+        return None
+    if not allowed_file(file_storage.filename, allowed_set):
+        return None
+
+    safe_name = f"{int(datetime.now().timestamp())}_{secure_filename(file_storage.filename)}"
+    file_bytes = file_storage.read()
+    object_path = f"{subfolder}/{safe_name}"
+
+    if _supabase_configured():
+        public_url = supabase_upload_file(object_path, file_bytes, safe_name)
+        if public_url:
+            return public_url
+
+    rel_dir = os.path.join('static', 'uploads', subfolder)
+    try:
+        os.makedirs(rel_dir, exist_ok=True)
+        local_path = os.path.join(rel_dir, safe_name)
+        with open(local_path, 'wb') as f:
+            f.write(file_bytes)
+        return f"/static/uploads/{object_path}"
+    except OSError:
         return None
 
 
-def _resolve_gambar_form(req, field_file: str, field_url: str, field_sumber: str, prefix: str) -> tuple[str, str]:
-    sumber = (req.form.get(field_sumber) or "upload").strip().lower()
-    uploaded = _save_upload(req.files.get(field_file), prefix)
-    if uploaded:
-        return uploaded, "upload"
-    raw_url = (req.form.get(field_url) or "").strip()
-    if raw_url:
-        if "instagram.com" in raw_url and sumber == "instagram":
-            return "", "instagram"
-        return _normalize_media_url(raw_url, sumber, is_video=False), sumber
-    return "", sumber
+def resolve_image_input(file_field, sumber_field, link_field, subfolder, ig_fallback_field=''):
+    """
+    Mengembalikan tuple: (image_url, sumber, auto_caption, error_msg)
+    """
+    sumber = request.form.get(sumber_field, 'upload').strip()
+    raw_link = request.form.get(link_field, '').strip()
+    ig_fallback = request.form.get(ig_fallback_field, '').strip() if ig_fallback_field else ''
+    file_img = request.files.get(file_field)
+
+    if not raw_link and sumber == 'instagram' and ig_fallback:
+        raw_link = ig_fallback
+
+    if sumber == 'upload':
+        if file_img and file_img.filename != '':
+            saved = save_uploaded_asset(file_img, subfolder, ALLOWED_IMAGE_EXT)
+            if saved:
+                return saved, sumber, '', ''
+            return None, sumber, '', 'Format file tidak didukung. Gunakan JPG, PNG, WEBP, atau GIF.'
+        if raw_link:
+            detected = 'drive' if 'drive.google.com' in raw_link else ('instagram' if 'instagram.com' in raw_link else 'lainnya')
+            if detected == 'instagram':
+                img_u, ig_cap = fetch_instagram_metadata(raw_link)
+                return img_u, 'instagram', ig_cap, ''
+            return normalize_media_url(raw_link, detected, is_video=False), detected, '', ''
+        return '', sumber, '', ''
+
+    if not raw_link:
+        return None, sumber, '', 'Harap tempelkan link gambar pada kolom Link di sebelah pilihan sumber!'
+
+    if sumber == 'instagram' or 'instagram.com' in raw_link:
+        img_u, ig_cap = fetch_instagram_metadata(raw_link)
+        return img_u, 'instagram', ig_cap, ''
+
+    resolved = normalize_media_url(raw_link, sumber, is_video=False)
+    return resolved, sumber, '', ''
 
 
-def simpan_poster_prioritas(req, data: dict) -> None:
-    prioritas = copy.deepcopy(data.get("poster_prioritas") or DEFAULT_POSTER_PRIORITAS)
-    existing_fotos = prioritas.get("fotos") or DEFAULT_POSTER_PRIORITAS["fotos"]
+# ==================== HALAMAN PUBLIK ====================
 
-    prioritas["judul"] = (req.form.get("prioritas_judul") or prioritas["judul"]).strip() or DEFAULT_POSTER_PRIORITAS["judul"]
-    prioritas["subjudul"] = (req.form.get("prioritas_subjudul") or prioritas["subjudul"]).strip() or DEFAULT_POSTER_PRIORITAS["subjudul"]
-    prioritas["keterangan"] = (req.form.get("prioritas_keterangan") or prioritas["keterangan"]).strip() or DEFAULT_POSTER_PRIORITAS["keterangan"]
-
-    fotos_baru = []
-    for idx in range(3):
-        prev = existing_fotos[idx] if idx < len(existing_fotos) else {"gambar": "", "caption": "", "ig_url": ""}
-        caption = (req.form.get(f"prioritas_caption_{idx}") or prev.get("caption", "")).strip()
-        ig_url = _clean_ig_url(req.form.get(f"prioritas_ig_{idx}") or prev.get("ig_url", ""))
-        gambar_raw = (req.form.get(f"prioritas_gambar_url_{idx}") or prev.get("gambar", "")).strip()
-
-        if "instagram.com" in gambar_raw:
-            if not ig_url:
-                ig_url = _clean_ig_url(gambar_raw)
-            gambar_url = prev.get("gambar") or ""
-        else:
-            gambar_url = _normalize_media_url(gambar_raw, "drive" if "drive.google.com" in gambar_raw else "lainnya")
-
-        uploaded_url = _save_upload(req.files.get(f"prioritas_foto_{idx}"), f"prioritas_{idx+1}")
-        if uploaded_url:
-            gambar_url = uploaded_url
-
-        fotos_baru.append({"gambar": gambar_url, "caption": caption, "ig_url": ig_url})
-
-    prioritas["fotos"] = fotos_baru
-    data["poster_prioritas"] = prioritas
-    data["dokumentasi"] = fotos_baru
+@app.route('/health')
+def health():
+    return jsonify({
+        'status': 'ok',
+        'supabase_url': SUPABASE_URL,
+        'supabase_bucket': SUPABASE_BUCKET,
+        'supabase_configured': _supabase_configured()
+    })
 
 
-def _neighbor_items(items: list[dict], current_slug: str):
-    idx = next((i for i, it in enumerate(items) if it["slug"] == current_slug), 0)
-    return items[(idx - 1) % len(items)], items[(idx + 1) % len(items)]
+@app.route('/')
+def index():
+    data = load_data()
+    return render_template('index.html', data=data, halaman='beranda')
 
 
-def _render_login_fallback():
-    msgs = ""
-    try:
-        from flask import get_flashed_messages
-        for _, m in get_flashed_messages(with_categories=True):
-            msgs += f'<div style="padding:10px 12px;margin-bottom:12px;border-radius:4px;background:#fee2e2;color:#991b1b;font-weight:700;">{m}</div>'
-    except Exception:
-        pass
-    return (
-        '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1.0">'
-        '<title>Login Pengurus</title></head>'
-        '<body style="font-family:sans-serif;background:#f3f4f6;padding:40px 16px;">'
-        '<form method="post" style="max-width:360px;margin:0 auto;background:#fff;padding:24px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);">'
-        '<h3 style="margin:0 0 14px;color:#b52b22;">Login Pengurus</h3>'
-        f"{msgs}"
-        '<input name="username" placeholder="Username" required style="display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #d1d5db;border-radius:4px;">'
-        '<input type="password" name="password" placeholder="Password" required style="display:block;width:100%;padding:10px;margin:8px 0;border:1px solid #d1d5db;border-radius:4px;">'
-        '<button type="submit" style="width:100%;padding:10px 16px;background:#b52b22;color:#fff;border:none;border-radius:4px;font-weight:700;cursor:pointer;">Masuk</button>'
-        "</form></body></html>"
-    )
-
-
-def _flash_save(synced: bool, detail: str, ok_msg: str):
-    flash(f"{ok_msg} ({detail})." if synced else f"Tersimpan di cache sementara ({detail}).", "success" if synced else "error")
-
-
-# ---------------- RUTE PUBLIK ----------------
-@app.route("/uploads/<path:filename>")
-def uploaded_file(filename):
-    safe = secure_filename(os.path.basename(filename))
-    if not safe:
-        return redirect(url_for("beranda"))
-    return send_from_directory(UPLOAD_DIR, safe)
-
-
-@app.route("/")
-def beranda():
-    return render_template("index.html", data=load_data(), halaman="beranda")
-
-
-@app.route("/galeri")
-def galeri():
-    return render_template("index.html", data=load_data(), halaman="galeri")
-
-
-@app.route("/berita/<berita_id>")
+@app.route('/berita/<int:berita_id>')
 def berita_detail(berita_id):
     data = load_data()
-    berita = next((b for b in data.get("berita", []) if str(b.get("id")) == str(berita_id)), None)
+    berita = next((b for b in data.get('berita', []) if b.get('id') == berita_id), None)
     if not berita:
-        return redirect(url_for("beranda"))
-    return render_template("index.html", data=data, halaman="berita_detail", berita=berita)
+        return redirect(url_for('index'))
+    return render_template('index.html', data=data, halaman='berita_detail', berita=berita)
 
 
-@app.route("/program-kerja")
+@app.route('/program-kerja')
 def program_kerja():
     data = load_data()
-    q = (request.args.get("q") or "").strip()
+    q = request.args.get('q', '').strip()
     hasil_cari = []
     if q:
-        ql = q.lower()
-        for item in PROKER_ITEMS:
-            if ql in item["judul"].lower() or ql in item["slug"].lower():
-                hasil_cari.append({"judul": item["judul"], "url": f"/program-kerja/{item['slug']}"})
-        for item in PROFIL_ITEMS:
-            if ql in item["judul"].lower() or ql in item["slug"].lower():
-                hasil_cari.append({"judul": f"Profil: {item['judul']}", "url": f"/profil/{item['slug']}"})
-        for b in data.get("berita", []):
-            if ql in (b.get("judul", "") + " " + b.get("ringkasan", "")).lower():
-                hasil_cari.append({"judul": f"Berita: {b.get('judul')}", "url": f"/berita/{b.get('id')}"})
-    return render_template("index.html", data=data, halaman="proker", q=q, hasil_cari=hasil_cari)
+        q_low = q.lower()
+        menu_items = [
+            {"judul": "Rencana Kegiatan Tahun 2026 (10 Bidang & LBH)", "url": "/program-kerja/rencana-2026"},
+            {"judul": "Hasil Program dan Kegiatan (LKPJ & Sinergi Bidang)", "url": "/program-kerja/lkpj-sinergi"},
+            {"judul": "Rencana Kegiatan Strategis Tahun 2027–2031", "url": "/program-kerja/rencana-2027-2031"},
+            {"judul": "Poster Program Prioritas 2026", "url": "/program-kerja/poster-prioritas"},
+            {"judul": "Struktur Organisasi Karang Taruna", "url": "/profil/struktur"},
+            {"judul": "Visi dan Misi Kepengurusan", "url": "/profil/visi-misi"},
+            {"judul": "Tugas dan Fungsi", "url": "/profil/tugas-fungsi"},
+            {"judul": "Sumber Daya Manusia (SDM)", "url": "/profil/sdm"},
+            {"judul": "Monografi Wilayah Kelurahan Harapan Jaya", "url": "/profil/monografi"},
+            {"judul": "Sarana dan Prasarana", "url": "/profil/sarpras"},
+            {"judul": "Sejarah Harapan Jaya", "url": "/profil/sejarah"},
+            {"judul": "Prestasi & Capaian", "url": "/profil/prestasi"},
+            {"judul": "Opini Pemuda & News Update", "url": "/opini"},
+            {"judul": "Galeri Kegiatan", "url": "/galeri"},
+            {"judul": "Kontak, Pengaduan & Kirim Artikel", "url": "/kontak"}
+        ]
+        for m in menu_items:
+            if q_low in m['judul'].lower():
+                hasil_cari.append(m)
+
+        for b in data.get('program_kerja', []):
+            gabung = f"{b.get('kode','')} {b.get('judul','')} {b.get('tugas','')} {' '.join(b.get('jangka_pendek', []))}".lower()
+            if q_low in gabung:
+                hasil_cari.append({
+                    "judul": f"{b.get('kode')} - {b.get('judul')}",
+                    "url": "/program-kerja/rencana-2026"
+                })
+
+        for br in data.get('berita', []):
+            if q_low in br.get('judul', '').lower() or q_low in br.get('ringkasan', '').lower():
+                hasil_cari.append({
+                    "judul": f"Berita: {br.get('judul')}",
+                    "url": f"/berita/{br.get('id')}"
+                })
+
+    return render_template('index.html', data=data, halaman='proker', q=q, hasil_cari=hasil_cari)
 
 
-@app.route("/program-kerja/<bagian>")
-def program_kerja_detail(bagian):
+@app.route('/program-kerja/<bagian>')
+def proker_detail(bagian):
     data = load_data()
-    current = next((p for p in PROKER_ITEMS if p["slug"] == bagian), None)
-    if not current:
-        return redirect(url_for("program_kerja"))
-    prev_proker, next_proker = _neighbor_items(PROKER_ITEMS, bagian)
+    daftar_proker = [
+        {"slug": "rencana-2026", "judul": "Rencana Kegiatan Tahun 2026"},
+        {"slug": "lkpj-sinergi", "judul": "Hasil Program & Sinergi Bidang"},
+        {"slug": "rencana-2027-2031", "judul": "Rencana Kegiatan Tahun 2027–2031"},
+        {"slug": "poster-prioritas", "judul": "Poster Program Prioritas 2026"}
+    ]
+    idx = next((i for i, item in enumerate(daftar_proker) if item['slug'] == bagian), None)
+    if idx is None:
+        return redirect(url_for('program_kerja'))
+
+    prev_proker = daftar_proker[(idx - 1) % len(daftar_proker)]
+    next_proker = daftar_proker[(idx + 1) % len(daftar_proker)]
     return render_template(
-        "index.html",
+        'index.html',
         data=data,
-        halaman="proker_detail",
+        halaman='proker_detail',
         bagian=bagian,
-        judul_proker=current["judul"],
+        judul_proker=daftar_proker[idx]['judul'],
         prev_proker=prev_proker,
-        next_proker=next_proker,
+        next_proker=next_proker
     )
 
 
-@app.route("/profil")
+@app.route('/profil')
 def profil():
-    return render_template("index.html", data=load_data(), halaman="profil")
+    data = load_data()
+    return render_template('index.html', data=data, halaman='profil')
 
 
-@app.route("/profil/<bagian>")
+@app.route('/profil/<bagian>')
 def profil_detail(bagian):
     data = load_data()
-    current = next((p for p in PROFIL_ITEMS if p["slug"] == bagian), None)
-    if not current:
-        return redirect(url_for("profil"))
-    prev_profil, next_profil = _neighbor_items(PROFIL_ITEMS, bagian)
+    daftar_profil = [
+        {"slug": "struktur", "judul": "Struktur Organisasi"},
+        {"slug": "visi-misi", "judul": "Visi dan Misi"},
+        {"slug": "tugas-fungsi", "judul": "Tugas dan Fungsi"},
+        {"slug": "sdm", "judul": "Sumber Daya Manusia (SDM)"},
+        {"slug": "monografi", "judul": "Monografi Wilayah"},
+        {"slug": "sarpras", "judul": "Sarana dan Prasarana"},
+        {"slug": "sejarah", "judul": "Sejarah Harapan Jaya"},
+        {"slug": "prestasi", "judul": "Prestasi & Capaian"}
+    ]
+    idx = next((i for i, item in enumerate(daftar_profil) if item['slug'] == bagian), None)
+    if idx is None:
+        return redirect(url_for('profil'))
+
+    prev_profil = daftar_profil[(idx - 1) % len(daftar_profil)]
+    next_profil = daftar_profil[(idx + 1) % len(daftar_profil)]
     return render_template(
-        "index.html",
+        'index.html',
         data=data,
-        halaman="profil_detail",
+        halaman='profil_detail',
         bagian=bagian,
-        judul_profil=current["judul"],
+        judul_profil=daftar_profil[idx]['judul'],
         prev_profil=prev_profil,
-        next_profil=next_profil,
+        next_profil=next_profil
     )
 
 
-@app.route("/opini")
+@app.route('/opini')
 def opini():
     data = load_data()
-    return render_template("index.html", data=data, halaman="opini", daftar_opini=data.get("opini_list", []))
+    return render_template('index.html', data=data, halaman='opini', daftar_opini=data.get('opini_list', []))
 
 
-@app.route("/opini/<opini_id>")
+@app.route('/opini/<int:opini_id>')
 def opini_detail(opini_id):
     data = load_data()
-    op = next((o for o in data.get("opini_list", []) if str(o.get("id")) == str(opini_id)), None)
-    if not op:
-        return redirect(url_for("opini"))
-    return render_template("index.html", data=data, halaman="opini_detail", opini=op)
+    item = next((o for o in data.get('opini_list', []) if o.get('id') == opini_id), None)
+    if not item:
+        return redirect(url_for('opini'))
+    return render_template('index.html', data=data, halaman='opini_detail', opini=item)
 
 
-@app.route("/kontak")
+@app.route('/galeri')
+def galeri():
+    data = load_data()
+    return render_template('index.html', data=data, halaman='galeri')
+
+
+@app.route('/kontak')
 def kontak():
-    return render_template("index.html", data=load_data(), halaman="kontak")
+    data = load_data()
+    return render_template('index.html', data=data, halaman='kontak')
 
 
-@app.route("/kirim-komplain", methods=["POST"])
+@app.route('/kirim-komplain', methods=['POST'])
 def kirim_komplain():
     data = load_data()
-    nama = (request.form.get("nama_pelapor") or "").strip()
-    subjek = (request.form.get("subjek") or "").strip()
-    isi = (request.form.get("isi_komplain") or "").strip()
-    if not (nama and subjek and isi):
-        flash("Mohon lengkapi nama, perihal, dan detail komplain.", "error")
-        return redirect(url_for("kontak") + "#form-komplain")
+    if 'komplain_list' not in data:
+        data['komplain_list'] = []
 
-    bukti_file = request.files.get("file_bukti")
-    bukti_url = _save_upload(bukti_file, "komplain")
-    data.setdefault("komplain_list", []).insert(0, {
-        "id": uuid.uuid4().hex[:8],
-        "jenis_kiriman": (request.form.get("jenis_kiriman") or "Komplain / Pengaduan").strip(),
-        "nama_pelapor": nama,
-        "kontak_pelapor": (request.form.get("kontak_pelapor") or "").strip(),
-        "rw_wilayah": (request.form.get("rw_wilayah") or "").strip(),
-        "kategori_bidang": (request.form.get("kategori_bidang") or "Umum / Sekretariat").strip(),
-        "subjek": subjek,
-        "isi_komplain": isi,
-        "file_url": bukti_url or "",
-        "file_nama": secure_filename(bukti_file.filename) if (bukti_file and bukti_file.filename) else "",
-        "status": "Baru",
-        "tanggal": datetime.now().strftime("%d %B %Y %H:%M"),
+    jenis_kiriman = request.form.get('jenis_kiriman', 'Komplain / Pengaduan').strip()
+    nama_pelapor = request.form.get('nama_pelapor', '').strip()
+    kontak_pelapor = request.form.get('kontak_pelapor', '').strip()
+    rw_wilayah = request.form.get('rw_wilayah', '').strip()
+    kategori_bidang = request.form.get('kategori_bidang', 'Umum / Sekretariat').strip()
+    subjek = request.form.get('subjek', '').strip()
+    isi_komplain = request.form.get('isi_komplain', '').strip()
+
+    if not nama_pelapor or not isi_komplain:
+        flash('Nama lengkap dan uraian isi wajib diisi.', 'error')
+        return redirect('/kontak#form-komplain')
+
+    file_url = ''
+    file_nama = ''
+    uploaded_file = request.files.get('file_artikel')
+    if uploaded_file and uploaded_file.filename != '':
+        if allowed_file(uploaded_file.filename, ALLOWED_ARTIKEL_EXT):
+            saved_url = save_uploaded_asset(uploaded_file, 'artikel', ALLOWED_ARTIKEL_EXT)
+            if saved_url:
+                file_url = saved_url
+                file_nama = uploaded_file.filename
+        else:
+            flash('Format file tidak didukung. Gunakan PDF, DOC, DOCX, TXT, JPG, PNG, atau WEBP.', 'error')
+            return redirect('/kontak#form-komplain')
+
+    new_id = max([item.get('id', 0) for item in data['komplain_list']], default=0) + 1
+    data['komplain_list'].insert(0, {
+        'id': new_id,
+        'jenis_kiriman': jenis_kiriman,
+        'nama_pelapor': nama_pelapor,
+        'kontak_pelapor': kontak_pelapor,
+        'rw_wilayah': rw_wilayah,
+        'kategori_bidang': kategori_bidang,
+        'subjek': subjek or ('Artikel Pemuda' if jenis_kiriman == 'Kirim / Upload Artikel' else 'Pengaduan Warga'),
+        'isi_komplain': isi_komplain,
+        'file_url': file_url,
+        'file_nama': file_nama,
+        'tanggal': datetime.now().strftime('%d %B %Y %H:%M'),
+        'status': 'Baru'
+    })
+
+    save_data(data)
+    if jenis_kiriman == 'Kirim / Upload Artikel':
+        flash('Terima kasih! Naskah artikel Anda berhasil dikirim & diunggah untuk ditinjau redaksi.', 'success')
+    else:
+        flash('Terima kasih! Komplain / pengaduan Anda telah diterima oleh Sekretariat Karang Taruna.', 'success')
+    return redirect('/kontak#form-komplain')
+
+
+# ==================== AUTENTIKASI & PANEL ADMIN ====================
+
+@app.route('/login', methods=['GET', 'POST'])
+def login():
+    if request.method == 'POST':
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '').strip()
+        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
+            session['logged_in'] = True
+            flash('Login berhasil! Selamat datang di Panel Pengurus.', 'success')
+            return redirect(url_for('admin'))
+        flash('Username atau password salah!', 'error')
+    return render_template('login.html')
+
+
+@app.route('/logout')
+def logout():
+    session.pop('logged_in', None)
+    flash('Anda telah keluar dari Panel Pengurus.', 'success')
+    return redirect(url_for('login'))
+
+
+@app.route('/admin')
+def admin():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    return render_template('admin.html', data=data, github_sync=_supabase_configured(), supabase_sync=_supabase_configured())
+
+
+@app.route('/admin/update-profil', methods=['POST'])
+def admin_update_profil():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    data['nama'] = request.form.get('nama', data.get('nama', '')).strip()
+    data['alamat'] = request.form.get('alamat', data.get('alamat', '')).strip()
+    data['telepon'] = request.form.get('telepon', data.get('telepon', '')).strip()
+    data['email'] = request.form.get('email', data.get('email', '')).strip()
+
+    if 'kontak' not in data:
+        data['kontak'] = {}
+    data['kontak']['whatsapp'] = request.form.get('whatsapp', '').strip()
+    data['kontak']['pesan_wa'] = request.form.get('pesan_wa', '').strip()
+    data['kontak']['instagram'] = request.form.get('instagram', '').strip().lstrip('@')
+    data['kontak']['instagram_umkm'] = request.form.get('instagram_umkm', '').strip().lstrip('@')
+
+    sambutan_raw = request.form.get('sambutan', '').strip()
+    if sambutan_raw:
+        data['sambutan'] = [p.strip() for p in sambutan_raw.split('\n') if p.strip()]
+
+    data['visi_misi'] = request.form.get('visi_misi', data.get('visi_misi', '')).strip()
+    misi_raw = request.form.get('misi_list', '').strip()
+    if misi_raw:
+        data['misi_list'] = [m.strip() for m in misi_raw.split('\n') if m.strip()]
+
+    data['latar_belakang'] = request.form.get('latar_belakang', data.get('latar_belakang', '')).strip()
+
+    save_data(data)
+    flash('Identitas portal, kontak, sambutan, dan visi misi berhasil disimpan!', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/update-struktur', methods=['POST'])
+def admin_update_struktur():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+
+    if 'pembina_dewan' not in data:
+        data['pembina_dewan'] = {}
+    data['pembina_dewan']['pembina_umum'] = request.form.get('pembina_umum', '').strip()
+    data['pembina_dewan']['pembina_teknis'] = request.form.get('pembina_teknis', '').strip()
+    keamanan_raw = request.form.get('pembina_keamanan', '').strip()
+    data['pembina_dewan']['pembina_keamanan'] = [x.strip() for x in keamanan_raw.split('\n') if x.strip()]
+    mpkt_raw = request.form.get('mpkt', '').strip()
+    data['pembina_dewan']['mpkt'] = [x.strip() for x in mpkt_raw.split('\n') if x.strip()]
+    mk_raw = request.form.get('majelis_kehormatan', '').strip()
+    data['pembina_dewan']['majelis_kehormatan'] = [x.strip() for x in mk_raw.split('\n') if x.strip()]
+
+    if 'pengurus' not in data:
+        data['pengurus'] = {}
+    fields = [
+        'ketua', 'waketum', 'advisor_lbh', 'direktur_lbh', 'koordinator_lbh2',
+        'sekretaris1', 'sekretaris2', 'bendahara',
+        'waketum1', 'waketum2', 'waketum3', 'waketum4', 'waketum5',
+        'bidang1', 'bidang2', 'bidang3', 'bidang4', 'bidang5',
+        'bidang6', 'bidang7', 'bidang8', 'bidang9', 'bidang10'
+    ]
+    for f in fields:
+        data['pengurus'][f] = request.form.get(f, '').strip()
+    data['pengurus']['anggota_lbh'] = ''
+
+    save_data(data)
+    flash('Struktur Organisasi (termasuk LBH Advisor & 2 Koordinator) berhasil diperbarui!', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/update-video', methods=['POST'])
+def admin_update_video():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    judul = request.form.get('judul_video', 'Video Dokumentasi Kegiatan').strip()
+    sumber = request.form.get('sumber_video', 'youtube').strip()
+    raw_url = request.form.get('url_video', '').strip()
+
+    tipe = 'youtube'
+    final_url = raw_url
+
+    if sumber == 'upload':
+        file_vid = request.files.get('file_video')
+        if file_vid and file_vid.filename != '':
+            saved_vid = save_uploaded_asset(file_vid, 'videos', ALLOWED_VIDEO_EXT)
+            if saved_vid:
+                tipe = 'file'
+                final_url = saved_vid
+            else:
+                flash('Format video tidak didukung. Gunakan MP4, WEBM, atau OGG.', 'error')
+                return redirect(url_for('admin'))
+        else:
+            flash('Harap pilih file video (.mp4/.webm) untuk diunggah!', 'error')
+            return redirect(url_for('admin'))
+    elif sumber == 'drive':
+        tipe = 'youtube'
+        final_url = normalize_media_url(raw_url, 'drive', is_video=True)
+    elif sumber == 'instagram':
+        tipe = 'youtube'
+        final_url = normalize_media_url(raw_url, 'instagram', is_video=True)
+    else:
+        if raw_url.lower().endswith(('.mp4', '.webm', '.ogg')):
+            tipe = 'file'
+            final_url = raw_url
+        else:
+            tipe = 'youtube'
+            final_url = normalize_media_url(raw_url, 'lainnya', is_video=True)
+
+    if not final_url:
+        flash('Harap isi URL video sesuai sumber yang dipilih!', 'error')
+        return redirect(url_for('admin'))
+
+    data['video_dokumentasi'] = {
+        'judul': judul,
+        'tipe': tipe,
+        'sumber': sumber,
+        'url': final_url
+    }
+    save_data(data)
+    flash('Video dokumentasi beranda berhasil diperbarui!', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/tambah-poster', methods=['POST'])
+def admin_tambah_poster():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    if 'posters' not in data:
+        data['posters'] = []
+
+    judul = request.form.get('judul_poster', '').strip()
+    ig_url = request.form.get('ig_url_poster', '').strip()
+
+    gambar, sumber, auto_caption, err = resolve_image_input('file_poster', 'sumber_poster', 'url_poster', 'posters', 'ig_url_poster')
+    if err:
+        flash(err, 'error')
+        return redirect(url_for('admin'))
+    if not gambar:
+        flash('Harap upload gambar poster atau tempelkan link gambar!', 'error')
+        return redirect(url_for('admin'))
+
+    if sumber == 'instagram' and not ig_url:
+        ig_url = request.form.get('url_poster', '').strip()
+    if not judul:
+        judul = auto_caption or 'Poster Kegiatan Karang Taruna'
+
+    data['posters'].append({
+        'judul': judul,
+        'gambar': gambar,
+        'sumber': sumber,
+        'ig_url': ig_url
     })
     save_data(data)
-    flash("Komplain / pengaduan Anda berhasil dikirim.", "success")
-    return redirect(url_for("kontak") + "#form-komplain")
+    flash('Poster slider beranda berhasil ditambahkan!', 'success')
+    return redirect(url_for('admin'))
 
 
-@app.route("/kirim-artikel", methods=["GET", "POST"])
-def kirim_artikel():
-    data = load_data()
-    if request.method == "POST":
-        penulis = (request.form.get("nama_penulis") or "").strip()
-        judul = (request.form.get("judul_artikel") or "").strip()
-        isi = (request.form.get("isi_artikel") or "").strip()
-        if not (penulis and judul and isi):
-            flash("Mohon lengkapi nama penulis, judul artikel, dan isi naskah.", "error")
-            return redirect(url_for("kirim_artikel") + "#form-artikel")
-
-        file_obj = request.files.get("file_artikel")
-        lampiran_url = _save_upload(file_obj, "artikel")
-        item = {
-            "id": uuid.uuid4().hex[:8],
-            "jenis_kiriman": "Kirim / Upload Artikel",
-            "nama_pelapor": penulis,
-            "kontak_pelapor": (request.form.get("kontak_penulis") or "").strip(),
-            "rw_wilayah": (request.form.get("rw_wilayah") or "").strip(),
-            "kategori_bidang": (request.form.get("kategori_artikel") or "Opini Pemuda").strip(),
-            "subjek": judul,
-            "isi_komplain": isi,
-            "file_url": lampiran_url or "",
-            "file_nama": secure_filename(file_obj.filename) if (file_obj and file_obj.filename) else "",
-            "status": "Baru",
-            "tanggal": datetime.now().strftime("%d %B %Y %H:%M"),
-        }
-        data.setdefault("komplain_list", []).insert(0, item)
-        data.setdefault("artikel_masuk_list", []).insert(0, item)
-        save_data(data)
-        flash("Artikel berhasil diunggah dan menunggu kurasi redaksi.", "success")
-        return redirect(url_for("kirim_artikel") + "#form-artikel")
-
-    return render_template("index.html", data=data, halaman="kirim_artikel")
-
-
-# ---------------- AUTH & ADMIN ----------------
-@app.route("/login", methods=["GET", "POST"])
-def login():
-    if session.get("admin_logged_in"):
-        return redirect(url_for("admin"))
-    if request.method == "POST":
-        username = (request.form.get("username") or "").strip()
-        password = (request.form.get("password") or "").strip()
-        if username == ADMIN_USER and password == ADMIN_PASS:
-            session["admin_logged_in"] = True
-            session["admin_user"] = username
-            return redirect(url_for("admin"))
-        flash("Username atau password pengurus tidak sesuai.", "error")
-
-    login_tpl = os.path.join(BASE_DIR, "templates", "login.html")
-    if os.path.exists(login_tpl):
-        try:
-            return render_template("login.html", data=load_data())
-        except Exception:
-            return _render_login_fallback()
-    return _render_login_fallback()
-
-
-@app.route("/logout")
-def logout():
-    session.clear()
-    return redirect(url_for("beranda"))
-
-
-@app.route("/admin", methods=["GET", "POST"])
-def admin():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-
-    data = load_data()
-
-    if request.method == "POST":
-        form_type = (request.form.get("form_type") or "").strip()
-        anchor = "#tab-komplain"
-
-        if form_type == "poster_prioritas":
-            simpan_poster_prioritas(request, data)
-            anchor = "#tab-prioritas"
-        elif form_type == "struktur":
-            pengurus = data.setdefault("pengurus", {})
-            for key in (
-                "ketua", "waketum", "bendahara", "sekretaris1", "sekretaris2",
-                "advisor_lbh", "direktur_lbh", "koordinator_lbh2",
-                "waketum1", "waketum2", "waketum3", "waketum4", "waketum5",
-                "bidang1", "bidang2", "bidang3", "bidang4", "bidang5",
-                "bidang6", "bidang7", "bidang8", "bidang9", "bidang10",
-            ):
-                if request.form.get(key) is not None:
-                    pengurus[key] = request.form.get(key, "").strip()
-            anchor = "#tab-struktur"
-        elif form_type == "profil_sambutan":
-            if request.form.get("alamat") is not None:
-                data["alamat"] = request.form.get("alamat", "").strip()
-            if request.form.get("email") is not None:
-                data["email"] = request.form.get("email", "").strip()
-            if request.form.get("visi_misi") is not None:
-                data["visi_misi"] = request.form.get("visi_misi", "").strip()
-            sambutan_raw = request.form.get("sambutan_text")
-            if sambutan_raw is not None:
-                paragraf = [p.strip() for p in sambutan_raw.split("\n\n") if p.strip()]
-                if paragraf:
-                    data["sambutan"] = paragraf
-            anchor = "#tab-profil"
-        elif form_type == "narasi_proker":
-            data["narasi_proker"] = (request.form.get("narasi_proker") or "").strip()
-            anchor = "#tab-proker"
-        elif form_type == "video_dokumentasi":
-            vid = data.setdefault("video_dokumentasi", {})
-            vid["judul"] = (request.form.get("video_judul") or vid.get("judul") or "Video Dokumentasi").strip()
-            vid["url"] = (request.form.get("video_url") or vid.get("url") or "").strip()
-            anchor = "#tab-galeri"
-        elif form_type == "tambah_opini":
-            judul = (request.form.get("judul") or "").strip() or "Tulisan Opini Pemuda"
-            data.setdefault("opini_list", []).insert(0, {
-                "id": uuid.uuid4().hex[:8],
-                "kategori": (request.form.get("kategori") or "Opini Pemuda").strip(),
-                "judul": judul,
-                "penulis": (request.form.get("penulis") or "Redaksi").strip(),
-                "tanggal": (request.form.get("tanggal") or datetime.now().strftime("%d %B %Y")).strip(),
-                "ringkasan": (request.form.get("ringkasan") or "").strip(),
-                "isi_lengkap": (request.form.get("ringkasan") or "").strip(),
-                "gambar": "",
-                "sumber": "upload",
-            })
-            anchor = "#tab-opini"
-        elif form_type == "prestasi_narasi":
-            data["prestasi_narasi"] = (request.form.get("prestasi_narasi") or "").strip()
-            anchor = "#tab-prestasi"
-
-        synced, detail = save_data(data, sync_remote=True)
-        _flash_save(synced, detail, "Perubahan tersimpan")
-        return redirect(url_for("admin") + anchor)
-
-    remote_active = _supabase_enabled() or _github_enabled()
-    return render_template(
-        "admin.html",
-        data=data,
-        github_sync=remote_active,
-        supabase_sync=_supabase_enabled(),
-        daftar_komplain=data.get("komplain_list", []),
-        daftar_artikel_masuk=data.get("artikel_masuk_list", []),
-    )
-
-
-@app.route("/admin/update-struktur", methods=["POST"])
-def admin_update_struktur():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    pd = data.setdefault("pembina_dewan", {})
-    pd["pembina_umum"] = (request.form.get("pembina_umum") or "").strip()
-    pd["pembina_teknis"] = (request.form.get("pembina_teknis") or "").strip()
-    pd["pembina_keamanan"] = _lines(request.form.get("pembina_keamanan"), pd.get("pembina_keamanan"))
-    pd["mpkt"] = _lines(request.form.get("mpkt"), pd.get("mpkt"))
-    pd["majelis_kehormatan"] = _lines(request.form.get("majelis_kehormatan"), pd.get("majelis_kehormatan"))
-
-    pg = data.setdefault("pengurus", {})
-    for key in (
-        "ketua", "waketum", "bendahara", "sekretaris1", "sekretaris2",
-        "advisor_lbh", "direktur_lbh", "koordinator_lbh2",
-        "waketum1", "waketum2", "waketum3", "waketum4", "waketum5",
-        "bidang1", "bidang2", "bidang3", "bidang4", "bidang5",
-        "bidang6", "bidang7", "bidang8", "bidang9", "bidang10",
-    ):
-        if request.form.get(key) is not None:
-            pg[key] = request.form.get(key, "").strip()
-
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, "Struktur organisasi diperbarui")
-    return redirect(url_for("admin") + "#tab-struktur")
-
-
-@app.route("/admin/update-profil", methods=["POST"])
-def admin_update_profil():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    for key in ("nama", "telepon", "email", "alamat", "visi_misi", "latar_belakang"):
-        if request.form.get(key) is not None:
-            data[key] = request.form.get(key, "").strip()
-
-    kontak = data.setdefault("kontak", {})
-    for key in ("whatsapp", "instagram", "instagram_umkm", "pesan_wa"):
-        if request.form.get(key) is not None:
-            kontak[key] = request.form.get(key, "").strip().lstrip("@") if "instagram" in key else request.form.get(key, "").strip()
-
-    if request.form.get("sambutan") is not None:
-        data["sambutan"] = _lines(request.form.get("sambutan"), data.get("sambutan"))
-    if request.form.get("misi_list") is not None:
-        data["misi_list"] = _lines(request.form.get("misi_list"), data.get("misi_list"))
-
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, "Profil sekretariat diperbarui")
-    return redirect(url_for("admin") + "#tab-profil")
-
-
-@app.route("/admin/update-proker-narasi", methods=["POST"])
-def admin_update_proker_narasi():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    data["narasi_proker"] = (request.form.get("narasi_proker") or "").strip()
-    prioritas = data.setdefault("poster_prioritas", copy.deepcopy(DEFAULT_POSTER_PRIORITAS))
-    prioritas["judul"] = (request.form.get("judul_prioritas") or prioritas.get("judul") or "").strip()
-    prioritas["subjudul"] = (request.form.get("subjudul_prioritas") or prioritas.get("subjudul") or "").strip()
-    prioritas["keterangan"] = (request.form.get("ket_prioritas") or prioritas.get("keterangan") or "").strip()
-
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, "Pengantar program kerja diperbarui")
-    return redirect(url_for("admin") + "#tab-proker")
-
-
-@app.route("/admin/tambah-proker", methods=["POST"])
-def admin_tambah_proker():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    data.setdefault("program_kerja", []).append({
-        "kode": (request.form.get("kode") or "").strip(),
-        "judul": (request.form.get("judul") or "").strip(),
-        "koordinator": (request.form.get("koordinator") or "").strip(),
-        "mitra": (request.form.get("mitra") or "").strip(),
-        "tugas": (request.form.get("tugas") or "").strip(),
-        "kpi": _lines(request.form.get("kpi")),
-        "jangka_pendek": _lines(request.form.get("jangka_pendek")),
-        "jangka_menengah": _lines(request.form.get("jangka_menengah")),
-        "jangka_panjang": _lines(request.form.get("jangka_panjang")),
-    })
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, "Bidang program kerja ditambahkan")
-    return redirect(url_for("admin") + "#tab-proker")
-
-
-@app.route("/admin/tambah-galeri", methods=["POST"])
-def admin_tambah_galeri():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    gambar, sumber = _resolve_gambar_form(request, "file_galeri", "url_galeri", "sumber_galeri", "galeri")
-    caption = (request.form.get("caption_galeri") or "").strip() or "Dokumentasi Kegiatan Karang Taruna Harapan Jaya"
-    kategori = (request.form.get("kategori_galeri") or "Dokumentasi Kegiatan").strip()
-    tanggal = (request.form.get("tanggal_galeri") or datetime.now().strftime("%B %Y")).strip()
-    ig_url = _clean_ig_url(request.form.get("ig_url_galeri") or "")
-
-    data.setdefault("galeri", []).insert(0, {
-        "gambar": gambar,
-        "caption": caption,
-        "kategori": kategori,
-        "tanggal": tanggal,
-        "ig_url": ig_url,
-        "sumber": sumber,
-    })
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, "Foto galeri ditambahkan")
-    return redirect(url_for("admin") + "#tab-galeri")
-
-
-@app.route("/admin/tambah-berita", methods=["POST"])
-def admin_tambah_berita():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    gambar, sumber = _resolve_gambar_form(request, "file_berita", "url_berita", "sumber_berita", "berita")
-    judul = (request.form.get("judul_berita") or request.form.get("banner_judul") or "Berita Kegiatan").strip()
-    ringkasan = (request.form.get("ringkasan_berita") or "").strip()
-    isi = (request.form.get("isi_berita") or ringkasan).strip()
-
-    data.setdefault("berita", []).insert(0, {
-        "id": uuid.uuid4().hex[:8],
-        "banner_judul": (request.form.get("banner_judul") or judul).strip(),
-        "judul": judul,
-        "tanggal": (request.form.get("tanggal_berita") or datetime.now().strftime("%d %B %Y")).strip(),
-        "bidang": (request.form.get("bidang_berita") or "Umum").strip(),
-        "gambar": gambar,
-        "sumber": sumber,
-        "ig_url": _clean_ig_url(request.form.get("ig_url_berita") or ""),
-        "ringkasan": ringkasan,
-        "isi_lengkap": isi,
-    })
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, "Berita diterbitkan")
-    return redirect(url_for("admin") + "#tab-berita")
-
-
-@app.route("/admin/tambah-poster", methods=["POST"])
-def admin_tambah_poster():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    gambar, sumber = _resolve_gambar_form(request, "file_poster", "url_poster", "sumber_poster", "poster")
-    judul = (request.form.get("judul_poster") or "Poster Kegiatan").strip()
-
-    data.setdefault("posters", []).insert(0, {
-        "judul": judul,
-        "gambar": gambar,
-        "sumber": sumber,
-        "ig_url": _clean_ig_url(request.form.get("ig_url_poster") or ""),
-    })
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, "Poster ditambahkan ke slider")
-    return redirect(url_for("admin") + "#tab-berita")
-
-
-@app.route("/admin/update-video", methods=["POST"])
-def admin_update_video():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    sumber = (request.form.get("sumber_video") or "youtube").strip().lower()
-    uploaded = _save_upload(request.files.get("file_video"), "video")
-    url_video = uploaded or _normalize_media_url(request.form.get("url_video") or "", sumber, is_video=True)
-    data["video_dokumentasi"] = {
-        "judul": (request.form.get("judul_video") or "Video Dokumentasi Kegiatan").strip(),
-        "tipe": "file" if uploaded else "embed",
-        "sumber": "upload" if uploaded else sumber,
-        "url": url_video,
-    }
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, "Video dokumentasi disimpan")
-    return redirect(url_for("admin") + "#tab-galeri")
-
-
-@app.route("/admin/tambah-opini", methods=["POST"])
-def admin_tambah_opini():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    gambar, sumber = _resolve_gambar_form(request, "file_opini", "url_opini", "sumber_opini", "opini")
-    judul = (request.form.get("judul_opini") or "Tulisan Opini Pemuda").strip()
-    isi = (request.form.get("isi_opini") or request.form.get("ringkasan_opini") or "").strip()
-
-    data.setdefault("opini_list", []).insert(0, {
-        "id": uuid.uuid4().hex[:8],
-        "kategori": (request.form.get("kategori_opini") or "Opini Pemuda").strip(),
-        "judul": judul,
-        "penulis": (request.form.get("penulis_opini") or "Redaksi").strip(),
-        "tanggal": (request.form.get("tanggal_opini") or datetime.now().strftime("%d %B %Y")).strip(),
-        "ringkasan": (request.form.get("ringkasan_opini") or isi[:180]).strip(),
-        "isi_lengkap": isi,
-        "gambar": gambar,
-        "sumber": sumber,
-        "ig_url": _clean_ig_url(request.form.get("ig_url_opini") or ""),
-    })
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, "Opini diterbitkan")
-    return redirect(url_for("admin") + "#tab-opini")
-
-
-@app.route("/admin/tambah-prestasi", methods=["POST"])
-def admin_tambah_prestasi():
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    narasi = request.form.get("prestasi_narasi")
-    if narasi is not None:
-        data["prestasi_narasi"] = narasi.strip()
-
-    judul = (request.form.get("judul_prestasi") or "").strip()
-    if judul:
-        gambar, sumber = _resolve_gambar_form(request, "file_prestasi", "url_prestasi", "sumber_prestasi", "prestasi")
-        data.setdefault("prestasi_list", []).insert(0, {
-            "judul": judul,
-            "tahun": (request.form.get("tahun_prestasi") or "2026").strip(),
-            "keterangan": (request.form.get("ket_prestasi") or "").strip(),
-            "gambar": gambar,
-            "sumber": sumber,
-            "ig_url": _clean_ig_url(request.form.get("ig_url_prestasi") or ""),
-        })
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, "Prestasi disimpan")
-    return redirect(url_for("admin") + "#tab-prestasi")
-
-
-@app.route("/admin/update-status-komplain/<komplain_id>", methods=["POST"])
-def admin_update_status_komplain(komplain_id):
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    status_baru = (request.form.get("status") or "Baru").strip()
-    for item in data.get("komplain_list", []):
-        if str(item.get("id")) == str(komplain_id):
-            item["status"] = status_baru
-            break
-    synced, detail = save_data(data, sync_remote=True)
-    _flash_save(synced, detail, f"Status diubah menjadi {status_baru}")
-    return redirect(url_for("admin") + "#tab-komplain")
-
-
-@app.route("/admin/terbitkan-artikel/<komplain_id>", methods=["POST"])
-def admin_terbitkan_artikel(komplain_id):
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    target = next((k for k in data.get("komplain_list", []) if str(k.get("id")) == str(komplain_id)), None)
-    if target:
-        target["status"] = "Diterbitkan ke Opini"
-        data.setdefault("opini_list", []).insert(0, {
-            "id": uuid.uuid4().hex[:8],
-            "kategori": target.get("kategori_bidang") or "Opini Pemuda",
-            "judul": target.get("subjek") or "Opini Warga",
-            "penulis": target.get("nama_pelapor") or "Warga Harapan Jaya",
-            "tanggal": datetime.now().strftime("%d %B %Y"),
-            "ringkasan": (target.get("isi_komplain") or "")[:180],
-            "isi_lengkap": target.get("isi_komplain") or "",
-            "gambar": target.get("file_url") if str(target.get("file_url", "")).startswith(("/uploads/", "/static/", "http")) else "",
-            "sumber": "warga",
-        })
-        synced, detail = save_data(data, sync_remote=True)
-        _flash_save(synced, detail, "Artikel diterbitkan ke halaman Opini")
-    return redirect(url_for("admin") + "#tab-komplain")
-
-
-@app.route("/admin/hapus-komplain/<komplain_id>", methods=["POST"])
-def admin_hapus_komplain(komplain_id):
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    komplain = data.get("komplain_list", [])
-    baru = [k for k in komplain if str(k.get("id")) != str(komplain_id)]
-    if len(baru) != len(komplain):
-        data["komplain_list"] = baru
-        synced, detail = save_data(data, sync_remote=True)
-        _flash_save(synced, detail, "Kiriman dihapus")
-    return redirect(url_for("admin") + "#tab-komplain")
-
-
-@app.route("/admin/hapus-galeri/<int:idx>", methods=["POST"])
-def admin_hapus_galeri(idx):
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
-    data = load_data()
-    galeri = data.get("galeri", [])
-    if 0 <= idx < len(galeri):
-        galeri.pop(idx)
-        data["galeri"] = galeri
-        synced, detail = save_data(data, sync_remote=True)
-        _flash_save(synced, detail, "Foto galeri dihapus")
-    else:
-        flash("Item galeri tidak ditemukan.", "error")
-    return redirect(url_for("admin") + "#tab-galeri")
-
-
-@app.route("/admin/hapus-poster/<int:idx>", methods=["POST"])
+@app.route('/admin/hapus-poster/<int:idx>', methods=['POST'])
 def admin_hapus_poster(idx):
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
     data = load_data()
-    posters = data.get("posters", [])
+    posters = data.get('posters', [])
     if 0 <= idx < len(posters):
         posters.pop(idx)
-        data["posters"] = posters
-        synced, detail = save_data(data, sync_remote=True)
-        _flash_save(synced, detail, "Poster slider dihapus")
-    return redirect(url_for("admin") + "#tab-berita")
+        data['posters'] = posters
+        save_data(data)
+        flash('Poster slider dihapus.', 'success')
+    return redirect(url_for('admin'))
 
 
-@app.route("/admin/hapus-berita/<berita_id>", methods=["POST"])
+@app.route('/admin/tambah-berita', methods=['POST'])
+def admin_tambah_berita():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    if 'berita' not in data:
+        data['berita'] = []
+
+    banner_judul = request.form.get('banner_judul', 'KEGIATAN KARANG TARUNA').strip()
+    judul = request.form.get('judul_berita', '').strip()
+    tanggal = request.form.get('tanggal_berita', datetime.now().strftime('%d %B %Y')).strip()
+    bidang = request.form.get('bidang_berita', 'Umum').strip()
+    ringkasan = request.form.get('ringkasan_berita', '').strip()
+    isi_lengkap = request.form.get('isi_berita', '').strip()
+    ig_url = request.form.get('ig_url_berita', '').strip()
+
+    gambar, sumber, auto_caption, err = resolve_image_input('file_berita', 'sumber_berita', 'url_berita', 'berita', 'ig_url_berita')
+    if err:
+        flash(err, 'error')
+        return redirect(url_for('admin'))
+    if not gambar:
+        gambar = '/static/logo.jpeg'
+
+    if sumber == 'instagram' and not ig_url:
+        ig_url = request.form.get('url_berita', '').strip()
+    if not ringkasan and auto_caption:
+        ringkasan = auto_caption
+
+    new_id = max([b.get('id', 0) for b in data['berita']], default=0) + 1
+    data['berita'].insert(0, {
+        'id': new_id,
+        'banner_judul': banner_judul,
+        'judul': judul,
+        'tanggal': tanggal,
+        'bidang': bidang,
+        'ringkasan': ringkasan,
+        'isi_lengkap': isi_lengkap or ringkasan,
+        'gambar': gambar,
+        'sumber': sumber,
+        'ig_url': ig_url
+    })
+    save_data(data)
+    flash('Berita kegiatan terbaru berhasil dipublikasikan!', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/hapus-berita/<int:berita_id>', methods=['POST'])
 def admin_hapus_berita(berita_id):
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
     data = load_data()
-    berita = data.get("berita", [])
-    baru = [b for b in berita if str(b.get("id")) != str(berita_id)]
-    if len(baru) != len(berita):
-        data["berita"] = baru
-        synced, detail = save_data(data, sync_remote=True)
-        _flash_save(synced, detail, "Berita dihapus")
-    return redirect(url_for("admin") + "#tab-berita")
+    data['berita'] = [b for b in data.get('berita', []) if b.get('id') != berita_id]
+    save_data(data)
+    flash('Berita berhasil dihapus.', 'success')
+    return redirect(url_for('admin'))
 
 
-@app.route("/admin/hapus-opini/<opini_id>", methods=["POST"])
-def admin_hapus_opini(opini_id):
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
+@app.route('/admin/tambah-galeri', methods=['POST'])
+def admin_tambah_galeri():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
     data = load_data()
-    opini = data.get("opini_list", [])
-    baru = [o for o in opini if str(o.get("id")) != str(opini_id)]
-    if len(baru) != len(opini):
-        data["opini_list"] = baru
-        synced, detail = save_data(data, sync_remote=True)
-        _flash_save(synced, detail, "Opini dihapus")
-    return redirect(url_for("admin") + "#tab-opini")
+    if 'galeri' not in data:
+        data['galeri'] = []
+
+    caption = request.form.get('caption_galeri', '').strip()
+    tanggal = request.form.get('tanggal_galeri', datetime.now().strftime('%B %Y')).strip()
+    ig_url = request.form.get('ig_url_galeri', '').strip()
+    kategori_galeri = request.form.get('kategori_galeri', 'Dokumentasi Kegiatan').strip()
+
+    gambar, sumber, auto_caption, err = resolve_image_input('file_galeri', 'sumber_galeri', 'url_galeri', 'galeri', 'ig_url_galeri')
+    if err:
+        flash(err, 'error')
+        return redirect(url_for('admin'))
+    if not gambar:
+        flash('Harap upload foto galeri atau tempelkan link gambar!', 'error')
+        return redirect(url_for('admin'))
+
+    if sumber == 'instagram':
+        if not ig_url:
+            ig_url = request.form.get('url_galeri', '').strip()
+        if not caption:
+            caption = auto_caption or 'Dokumentasi Kegiatan Karang Taruna Kelurahan Harapan Jaya'
+    elif not caption:
+        caption = 'Dokumentasi Kegiatan Karang Taruna Kelurahan Harapan Jaya'
+
+    data['galeri'].insert(0, {
+        'gambar': gambar,
+        'sumber': sumber,
+        'kategori': kategori_galeri,
+        'caption': caption,
+        'tanggal': tanggal,
+        'ig_url': ig_url
+    })
+    save_data(data)
+    flash('Foto & caption berhasil ditambahkan ke Galeri!', 'success')
+    return redirect(url_for('admin'))
 
 
-@app.route("/admin/hapus-prestasi/<int:idx>", methods=["POST"])
-def admin_hapus_prestasi(idx):
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
+@app.route('/admin/hapus-galeri/<int:idx>', methods=['POST'])
+def admin_hapus_galeri(idx):
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
     data = load_data()
-    prestasi = data.get("prestasi_list", [])
-    if 0 <= idx < len(prestasi):
-        prestasi.pop(idx)
-        data["prestasi_list"] = prestasi
-        synced, detail = save_data(data, sync_remote=True)
-        _flash_save(synced, detail, "Prestasi dihapus")
-    return redirect(url_for("admin") + "#tab-prestasi")
+    galeri_list = data.get('galeri', [])
+    if 0 <= idx < len(galeri_list):
+        galeri_list.pop(idx)
+        data['galeri'] = galeri_list
+        save_data(data)
+        flash('Foto galeri dihapus.', 'success')
+    return redirect(url_for('admin'))
 
 
-@app.route("/admin/hapus-proker/<int:idx>", methods=["POST"])
+@app.route('/admin/update-proker-narasi', methods=['POST'])
+def admin_update_proker_narasi():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    data['narasi_proker'] = request.form.get('narasi_proker', '').strip()
+    data['poster_prioritas'] = {
+        'judul': request.form.get('judul_prioritas', '').strip(),
+        'subjudul': request.form.get('subjudul_prioritas', '').strip(),
+        'keterangan': request.form.get('ket_prioritas', '').strip()
+    }
+    save_data(data)
+    flash('Narasi Program Kerja & Poster Prioritas berhasil diperbarui!', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/tambah-proker', methods=['POST'])
+def admin_tambah_proker():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    if 'program_kerja' not in data:
+        data['program_kerja'] = []
+
+    kode = request.form.get('kode', '').strip()
+    judul = request.form.get('judul', '').strip()
+    tugas = request.form.get('tugas', '').strip()
+    koordinator = request.form.get('koordinator', '').strip()
+    mitra = request.form.get('mitra', '').strip()
+    kpi = [x.strip() for x in request.form.get('kpi', '').split('\n') if x.strip()]
+    pendek = [x.strip() for x in request.form.get('jangka_pendek', '').split('\n') if x.strip()]
+    menengah = [x.strip() for x in request.form.get('jangka_menengah', '').split('\n') if x.strip()]
+    panjang = [x.strip() for x in request.form.get('jangka_panjang', '').split('\n') if x.strip()]
+
+    data['program_kerja'].append({
+        'kode': kode,
+        'judul': judul,
+        'tugas': tugas,
+        'koordinator': koordinator,
+        'kpi': kpi,
+        'mitra': mitra,
+        'jangka_pendek': pendek,
+        'jangka_menengah': menengah,
+        'jangka_panjang': panjang
+    })
+    save_data(data)
+    flash(f'{kode} ({judul}) berhasil ditambahkan!', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/hapus-proker/<int:idx>', methods=['POST'])
 def admin_hapus_proker(idx):
-    if not session.get("admin_logged_in"):
-        return redirect(url_for("login"))
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
     data = load_data()
-    proker = data.get("program_kerja", [])
-    if 0 <= idx < len(proker):
-        proker.pop(idx)
-        data["program_kerja"] = proker
-        synced, detail = save_data(data, sync_remote=True)
-        _flash_save(synced, detail, "Bidang proker dihapus")
-    return redirect(url_for("admin") + "#tab-proker")
+    pk = data.get('program_kerja', [])
+    if 0 <= idx < len(pk):
+        pk.pop(idx)
+        data['program_kerja'] = pk
+        save_data(data)
+        flash('Item program kerja dihapus.', 'success')
+    return redirect(url_for('admin'))
 
 
-if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+@app.route('/admin/tambah-prestasi', methods=['POST'])
+def admin_tambah_prestasi():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    if 'prestasi_list' not in data:
+        data['prestasi_list'] = []
+
+    data['prestasi_narasi'] = request.form.get('prestasi_narasi', data.get('prestasi_narasi', '')).strip()
+    judul = request.form.get('judul_prestasi', '').strip()
+    tahun = request.form.get('tahun_prestasi', '2026').strip()
+    keterangan = request.form.get('ket_prestasi', '').strip()
+    ig_url = request.form.get('ig_url_prestasi', '').strip()
+
+    gambar, sumber, auto_caption, err = resolve_image_input('file_prestasi', 'sumber_prestasi', 'url_prestasi', 'prestasi', 'ig_url_prestasi')
+    if err:
+        flash(err, 'error')
+        return redirect(url_for('admin'))
+    if not gambar:
+        gambar = '/static/logo.jpeg'
+
+    if sumber == 'instagram' and not ig_url:
+        ig_url = request.form.get('url_prestasi', '').strip()
+    if not keterangan and auto_caption:
+        keterangan = auto_caption
+
+    if judul:
+        data['prestasi_list'].insert(0, {
+            'judul': judul,
+            'tahun': tahun,
+            'keterangan': keterangan,
+            'gambar': gambar,
+            'sumber': sumber,
+            'ig_url': ig_url
+        })
+    save_data(data)
+    flash('Data prestasi berhasil diperbarui!', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/hapus-prestasi/<int:idx>', methods=['POST'])
+def admin_hapus_prestasi(idx):
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    pr = data.get('prestasi_list', [])
+    if 0 <= idx < len(pr):
+        pr.pop(idx)
+        data['prestasi_list'] = pr
+        save_data(data)
+        flash('Prestasi dihapus.', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/tambah-opini', methods=['POST'])
+def admin_tambah_opini():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    if 'opini_list' not in data:
+        data['opini_list'] = []
+
+    kategori = request.form.get('kategori_opini', 'Opini Pemuda').strip()
+    judul = request.form.get('judul_opini', '').strip()
+    penulis = request.form.get('penulis_opini', 'Redaksi Karang Taruna').strip()
+    tanggal = request.form.get('tanggal_opini', datetime.now().strftime('%d %B %Y')).strip()
+    ringkasan = request.form.get('ringkasan_opini', '').strip()
+    isi_lengkap = request.form.get('isi_opini', '').strip()
+    ig_url = request.form.get('ig_url_opini', '').strip()
+
+    gambar, sumber, auto_caption, err = resolve_image_input('file_opini', 'sumber_opini', 'url_opini', 'opini', 'ig_url_opini')
+    if err:
+        flash(err, 'error')
+        return redirect(url_for('admin'))
+
+    if sumber == 'instagram' and not ig_url:
+        ig_url = request.form.get('url_opini', '').strip()
+    if not isi_lengkap and auto_caption:
+        isi_lengkap = auto_caption
+
+    new_id = max([o.get('id', 0) for o in data['opini_list']], default=0) + 1
+    data['opini_list'].insert(0, {
+        'id': new_id,
+        'kategori': kategori,
+        'judul': judul,
+        'penulis': penulis,
+        'tanggal': tanggal,
+        'ringkasan': ringkasan or isi_lengkap[:160],
+        'isi_lengkap': isi_lengkap,
+        'gambar': gambar or '',
+        'sumber': sumber,
+        'ig_url': ig_url
+    })
+    save_data(data)
+    flash('Tulisan Opini / News Update berhasil diterbitkan!', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/hapus-opini/<int:opini_id>', methods=['POST'])
+def admin_hapus_opini(opini_id):
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    data['opini_list'] = [o for o in data.get('opini_list', []) if o.get('id') != opini_id]
+    save_data(data)
+    flash('Opini berhasil dihapus.', 'success')
+    return redirect(url_for('admin'))
+
+
+def publish_komplain_to_opini(data, item_id):
+    """
+    Menyalin kiriman warga ke opini_list agar tampil di halaman publik /opini.
+    Jika lampiran berupa gambar, dijadikan gambar sampul.
+    Jika lampiran berupa PDF/DOCX/TXT, tidak memakai logo default melainkan langsung
+    menampilkan cover halaman pertama PDF atau isi teks ekstrak DOCX/TXT.
+    """
+    if 'opini_list' not in data:
+        data['opini_list'] = []
+
+    target = next((x for x in data.get('komplain_list', []) if x.get('id') == item_id), None)
+    if not target:
+        return False
+
+    sudah_ada = any(o.get('source_komplain_id') == item_id for o in data['opini_list'])
+    if not sudah_ada:
+        new_opini_id = max([o.get('id', 0) for o in data['opini_list']], default=0) + 1
+        penulis_label = target.get('nama_pelapor', 'Warga Harapan Jaya')
+        if target.get('rw_wilayah'):
+            penulis_label += f" ({target.get('rw_wilayah')})"
+
+        file_url = target.get('file_url', '')
+        gambar_opini = ''
+        if file_url.lower().endswith(('.jpg', '.jpeg', '.png', '.webp')):
+            gambar_opini = file_url
+
+        isi_teks = target.get('isi_komplain', '').strip()
+        extracted_text = extract_document_text(file_url)
+        if extracted_text:
+            isi_teks = extracted_text if (not isi_teks or isi_teks == '.') else f"{isi_teks}\n\n{extracted_text}"
+
+        judul_artikel = target.get('subjek', '').strip()
+        if not judul_artikel or judul_artikel == '.':
+            judul_artikel = target.get('file_nama') or f"Kiriman Warga - {penulis_label}"
+
+        data['opini_list'].insert(0, {
+            'id': new_opini_id,
+            'source_komplain_id': item_id,
+            'kategori': 'Opini Pemuda',
+            'judul': judul_artikel,
+            'penulis': penulis_label,
+            'tanggal': datetime.now().strftime('%d %B %Y'),
+            'ringkasan': isi_teks[:220] + ('...' if len(isi_teks) > 220 else ''),
+            'isi_lengkap': isi_teks,
+            'gambar': gambar_opini,
+            'file_lampiran': file_url if not gambar_opini else '',
+            'file_nama': target.get('file_nama', '')
+        })
+
+    target['status'] = 'Diterbitkan ke Opini'
+    return True
+
+
+@app.route('/admin/terbitkan-artikel/<int:item_id>', methods=['POST'])
+def terbitkan_artikel(item_id):
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+
+    data = load_data()
+    if publish_komplain_to_opini(data, item_id):
+        save_data(data)
+        flash('Kiriman berhasil diterbitkan ke halaman publik Opini & News Update!', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/update-status-komplain/<int:item_id>', methods=['POST'])
+def admin_update_status_komplain(item_id):
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    status_baru = request.form.get('status', 'Ditindaklanjuti').strip()
+
+    if status_baru == 'Diterbitkan ke Opini':
+        if publish_komplain_to_opini(data, item_id):
+            save_data(data)
+            flash('Kiriman berhasil diterbitkan ke halaman publik Opini & News Update!', 'success')
+        return redirect(url_for('admin'))
+
+    for k in data.get('komplain_list', []):
+        if k.get('id') == item_id:
+            k['status'] = status_baru
+            break
+    save_data(data)
+    flash('Status kiriman warga diperbarui.', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/hapus-komplain/<int:item_id>', methods=['POST'])
+def admin_hapus_komplain(item_id):
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    data['komplain_list'] = [k for k in data.get('komplain_list', []) if k.get('id') != item_id]
+    save_data(data)
+    flash('Data kiriman warga dihapus.', 'success')
+    return redirect(url_for('admin'))
+
+
+if __name__ == '__main__':
+    app.run(debug=True)
