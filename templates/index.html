@@ -8,7 +8,7 @@
     <link rel="apple-touch-icon" href="/static/logo.jpeg">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        body { background-color: #ffffff; color: #1f2937; line-height: 1.65; }
+        html, body { background-color: #ffffff; color: #1f2937; line-height: 1.65; max-width: 100%; overflow-x: clip; }
         .top-bar { background-color: #b52b22; color: #ffffff; padding: 7px 6%; display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; border-bottom: 1px solid rgba(255,255,255,0.12); }
         .top-left { display: flex; align-items: center; gap: 18px; }
         .top-item { display: flex; align-items: center; gap: 8px; color: #ffffff; text-decoration: none; font-weight: 600; }
@@ -237,10 +237,10 @@
         .prestasi-title { font-size: 1.05rem; font-weight: 800; color: #1f2937; margin-bottom: 8px; }
         .prestasi-desc { font-size: 0.9rem; color: #4b5563; text-align: justify; }
         .komplain-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 14px; }
-        .komplain-group { display: flex; flex-direction: column; }
+        .komplain-group { display: flex; flex-direction: column; min-width: 0; }
         .komplain-group.full { grid-column: 1 / -1; }
         .komplain-group label { font-size: 0.85rem; font-weight: 700; color: #374151; margin-bottom: 5px; }
-        .komplain-group input, .komplain-group select, .komplain-group textarea { padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 0.92rem; background-color: #ffffff; }
+        .komplain-group input, .komplain-group select, .komplain-group textarea { padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 0.92rem; background-color: #ffffff; width: 100%; max-width: 100%; }
         .komplain-group input:focus, .komplain-group select:focus, .komplain-group textarea:focus { outline: none; border-color: #b52b22; }
         .file-upload-box { border: 1.5px dashed #cbd5e1; background-color: #f8fafc; padding: 14px; border-radius: 6px; }
         .btn-submit-komplain { background-color: #b52b22; color: #ffffff; border: none; padding: 12px 24px; border-radius: 4px; font-weight: 700; font-size: 0.95rem; cursor: pointer; margin-top: 14px; transition: background-color 0.2s; }
@@ -260,7 +260,7 @@
         footer a:hover { color: #fde047; text-decoration: underline; }
         .footer-bottom { text-align: center; padding-top: 18px; font-size: 0.82rem; color: rgba(255,255,255,0.85); }
 
-        /* RESPONSIVE TABLET & HP (MENU DI BAWAH LOGO, 1 BARIS SWIPE RAPI) */
+        /* RESPONSIVE TABLET & HP */
         @media (max-width: 900px) {
             .top-bar { flex-direction: column; gap: 6px; padding: 6px 4%; font-size: 0.72rem; }
             .top-left { gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -273,12 +273,11 @@
                 align-items: flex-start;
                 gap: 0;
                 padding: 8px 0 0 0;
-            }
-            .brand-area {
-                gap: 8px;
-                padding: 0 4% 8px 4%;
                 width: 100%;
+                max-width: 100vw;
+                overflow: hidden;
             }
+            .brand-area { gap: 8px; padding: 0 4% 8px 4%; width: 100%; }
             .brand-logo-img { width: 36px; height: 36px; }
             .brand-title-stack .line-1 { font-size: 0.78rem; }
             .brand-title-stack .line-2 { font-size: 0.74rem; }
@@ -314,14 +313,22 @@
                 border-bottom-color: transparent;
             }
 
-            .beranda-wrapper { margin: 14px auto 30px auto; padding: 0 3.5%; }
+            .beranda-wrapper,
+            .directory-wrapper,
+            .galeri-feed-wrapper,
+            .single-page-container {
+                margin: 16px auto 28px auto;
+                padding: 0 3.5%;
+                width: 100%;
+                max-width: 100%;
+                overflow-x: clip;
+            }
             .poster-img-slide { height: 240px; }
             .welcome-heading { font-size: 1.05rem; margin: 20px 0 14px 0; }
             .red-pill-bar { font-size: 0.86rem; padding: 8px 14px; margin-top: 18px; }
             .red-outlined-box { padding: 16px 14px; margin-top: 8px; }
             .layanan-subjudul { font-size: 0.9rem; margin-bottom: 14px; }
 
-            /* LAYANAN 2x2 DI HP */
             .layanan-grid { grid-template-columns: repeat(2, 1fr); gap: 14px 10px; }
             .layanan-circle { width: 52px; height: 52px; font-size: 1.35rem; margin-bottom: 6px; }
             .layanan-label { font-size: 0.78rem; }
@@ -330,8 +337,7 @@
             .yellow-banner h2 { font-size: 1.25rem; }
             .yellow-breadcrumb { font-size: 0.76rem; }
 
-            .directory-wrapper { margin: 18px auto 30px auto; padding: 0 3.5%; }
-            .directory-box, .doc-sheet-card, .content-card { padding: 18px 14px; }
+            .directory-box, .doc-sheet-card, .content-card { padding: 16px 14px; width: 100%; max-width: 100%; }
             .directory-big-heading { font-size: 1.05rem; margin-bottom: 14px; }
             .red-directory-list > li { font-size: 0.92rem; margin-bottom: 8px; }
             .red-sub-list li { font-size: 0.86rem; }
@@ -340,9 +346,24 @@
             .poster-photo { height: 190px; }
             .priority-photo-grid, .prestasi-grid, .komplain-grid, .footer-grid, .org-pembina-grid, .org-level-grid-3, .org-councils-grid, .org-waketum-lbh-row, .org-level-grid-5 { grid-template-columns: 1fr; }
             .ig-feed-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+            /* Struktur Organisasi ringkas di HP */
+            .org-chart-poster { padding: 16px 12px; overflow-x: clip; }
+            .org-chart-header { flex-direction: column; gap: 8px; margin-bottom: 14px; }
+            .org-chart-header h3 { font-size: 0.92rem; line-height: 1.35; }
+            .org-chart-subtitle { font-size: 0.72rem; }
+            .org-pembina-grid { gap: 8px; margin-bottom: 4px; }
+            .org-pembina-box { padding: 8px 10px; }
+            .org-dashed-vline, .org-vline { height: 12px; }
+            .org-person-card { min-width: 0 !important; width: 100%; }
+            .org-avatar { width: 46px; height: 46px; font-size: 1.2rem; margin-bottom: -8px; }
+            .org-orange-plate { padding: 11px 10px 8px 10px; font-size: 0.7rem; }
             .org-lbh-branch { border-left: none; border-top: 2px dashed #b52b22; padding-left: 0; padding-top: 12px; }
-            .org-chart-header { flex-direction: column; }
-            .org-chart-header h3 { font-size: 0.95rem; }
+
+            /* Ruang aman footer agar tidak tertutup tombol WA */
+            footer { padding-bottom: 84px; }
+            .footer-grid { gap: 18px; }
+            .footer-grid > div { min-width: 0; overflow-wrap: anywhere; }
 
             .floating-wa { bottom: 14px; right: 12px; padding: 5px 11px 5px 7px; gap: 6px; }
             .floating-wa-icon { width: 28px; height: 28px; font-size: 0.95rem; }
@@ -394,6 +415,7 @@
             <li><a href="/opini" class="{% if halaman == 'opini' or halaman == 'opini_detail' %}active{% endif %}">Opini &amp; News</a></li>
             <li><a href="/galeri" class="{% if halaman == 'galeri' %}active{% endif %}">Galeri</a></li>
             <li><a href="/kontak" class="{% if halaman == 'kontak' %}active{% endif %}">Kontak &amp; Komplain</a></li>
+            <li><a href="/kirim-artikel" class="{% if halaman == 'kirim_artikel' %}active{% endif %}">Upload Artikel</a></li>
         </ul>
     </header>
 
@@ -452,7 +474,7 @@
                 </a>
                 <a href="/kontak#form-komplain" class="layanan-item">
                     <div class="layanan-circle">📢</div>
-                    <span class="layanan-label">Komplain &amp; Kirim Artikel</span>
+                    <span class="layanan-label">Komplain &amp; Pengaduan</span>
                 </a>
             </div>
         </div>
@@ -1075,7 +1097,8 @@
         <h2>
             {% if halaman == 'berita_detail' %}Berita &amp; Kegiatan
             {% elif halaman == 'opini' or halaman == 'opini_detail' %}Opini Pemuda &amp; News Update
-            {% elif halaman == 'kontak' %}Kontak, Komplain &amp; Kirim Artikel
+            {% elif halaman == 'kontak' %}Kontak &amp; Komplain
+            {% elif halaman == 'kirim_artikel' %}Upload &amp; Kirim Artikel
             {% endif %}
         </h2>
         <div class="yellow-breadcrumb">
@@ -1083,7 +1106,8 @@
             {% if halaman == 'berita_detail' %}Berita
             {% elif halaman == 'opini' %}Opini &amp; News
             {% elif halaman == 'opini_detail' %}<a href="/opini">Opini &amp; News</a> &nbsp;▸&nbsp; Detail Tulisan
-            {% elif halaman == 'kontak' %}Kontak, Komplain &amp; Kirim Artikel
+            {% elif halaman == 'kontak' %}Kontak &amp; Komplain
+            {% elif halaman == 'kirim_artikel' %}<a href="/opini">Opini &amp; News</a> &nbsp;▸&nbsp; Upload Artikel
             {% endif %}
         </div>
     </div>
@@ -1110,7 +1134,7 @@
             {% if halaman == 'opini' %}
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
                 <h3 class="section-heading" style="margin-bottom: 0; border-bottom: none; padding-bottom: 0;">Opini Pemuda &amp; News Update</h3>
-                <a href="/kontak#form-komplain" style="background-color: #b52b22; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: 700; padding: 8px 16px; border-radius: 4px;">✍️ Kirim / Upload Artikel Anda</a>
+                <a href="/kirim-artikel" style="background-color: #b52b22; color: #ffffff; text-decoration: none; font-size: 0.85rem; font-weight: 700; padding: 8px 16px; border-radius: 4px;">✍️ Kirim / Upload Artikel Anda</a>
             </div>
             <hr style="border: none; border-top: 2px solid #e6b800; margin-bottom: 18px;">
             {% if daftar_opini %}
@@ -1226,21 +1250,14 @@
             <hr style="border: none; border-top: 1px solid #e5e7eb; margin: 32px 0;">
 
             <div id="form-komplain">
-                <h3 class="section-heading">📢 Formulir Komplain, Pengaduan, Aspirasi &amp; Kirim Artikel Warga</h3>
+                <h3 class="section-heading">📢 Formulir Komplain, Pengaduan &amp; Aspirasi Warga</h3>
                 <p class="text-justify">
-                    Sampaikan keluhan, pengaduan layanan masyarakat, bantuan hukum gratis (LBH), laporan lingkungan/kebersihan, aspirasi pemuda, maupun <strong>kirim &amp; upload naskah artikel kepemudaan</strong> untuk dimuat di portal Karang Taruna Kelurahan Harapan Jaya melalui formulir di bawah ini.
+                    Khusus keluhan layanan, bantuan hukum gratis (LBH), laporan lingkungan, atau aspirasi RW/RT. Untuk naskah opini, buka <a href="/kirim-artikel" style="color:#b52b22; font-weight:700;">Upload Artikel</a>.
                 </p>
                 <form action="/kirim-komplain" method="post" enctype="multipart/form-data">
                     <div class="komplain-grid">
-                        <div class="komplain-group full">
-                            <label>Jenis Kiriman *</label>
-                            <select name="jenis_kiriman" id="jenisKiriman" onchange="toggleFormArtikel()" required>
-                                <option value="Komplain / Pengaduan">📣 Komplain, Pengaduan &amp; Aspirasi Warga</option>
-                                <option value="Kirim / Upload Artikel">✍️ Kirim / Upload Artikel &amp; Opini Pemuda</option>
-                            </select>
-                        </div>
                         <div class="komplain-group">
-                            <label id="labelNama">Nama Lengkap Pelapor *</label>
+                            <label>Nama Lengkap Pelapor *</label>
                             <input type="text" name="nama_pelapor" placeholder="Contoh: Budi Santoso" required>
                         </div>
                         <div class="komplain-group">
@@ -1252,7 +1269,7 @@
                             <input type="text" name="rw_wilayah" placeholder="Contoh: RW 05 / RT 02">
                         </div>
                         <div class="komplain-group">
-                            <label id="labelBidang">Bidang Tujuan Pengaduan</label>
+                            <label>Bidang Tujuan Pengaduan</label>
                             <select name="kategori_bidang">
                                 <option value="Umum / Sekretariat">Umum / Sekretariat Karang Taruna</option>
                                 <option value="Badan Otonom LBH (Hukum & Advokasi)">Badan Otonom LBH (Pinjol, Waris, KDRT, Hukum)</option>
@@ -1269,20 +1286,76 @@
                             </select>
                         </div>
                         <div class="komplain-group full">
-                            <label id="labelSubjek">Judul / Perihal Komplain *</label>
-                            <input type="text" name="subjek" id="inputSubjek" placeholder="Contoh: Pengajuan Konsultasi Hukum / Keluhan Saluran Air RW 05" required>
+                            <label>Judul / Perihal Komplain *</label>
+                            <input type="text" name="subjek" placeholder="Contoh: Pengajuan Konsultasi Hukum / Keluhan Saluran Air RW 05" required>
                         </div>
                         <div class="komplain-group full">
-                            <label id="labelIsi">Detail Komplain / Pengaduan / Aspirasi *</label>
-                            <textarea name="isi_komplain" id="inputIsi" rows="5" placeholder="Jelaskan kronologi, lokasi, atau bantuan yang dibutuhkan secara jelas..." required></textarea>
+                            <label>Detail Komplain / Pengaduan / Aspirasi *</label>
+                            <textarea name="isi_komplain" rows="5" placeholder="Jelaskan kronologi, lokasi, atau bantuan yang dibutuhkan secara jelas..." required></textarea>
                         </div>
                         <div class="komplain-group full file-upload-box">
-                            <label id="labelFile">📎 Upload Dokumen Pendukung / File Artikel (Opsional)</label>
+                            <label>📎 Bukti Foto / Dokumen Pendukung (Opsional)</label>
+                            <input type="file" name="file_bukti" accept=".pdf,.jpg,.jpeg,.png,.webp" style="border: none; padding: 6px 0; background: transparent;">
+                            <small style="color: #6b7280; font-size: 0.8rem;">Format didukung: PDF atau Foto/Gambar (Maks. 5 MB).</small>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-submit-komplain">📩 Kirim Komplain / Pengaduan</button>
+                </form>
+            </div>
+            {% endif %}
+
+            {% if halaman == 'kirim_artikel' %}
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="flash-public {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div id="form-artikel">
+                <h3 class="section-heading">✍️ Upload &amp; Kirim Artikel / Opini Pemuda</h3>
+                <p class="text-justify">
+                    Khusus pengiriman naskah opini, liputan kegiatan RW, atau artikel redaksi untuk kurasi Bidang Kominfo &amp; Redaksi. Untuk pengaduan layanan/LBH, buka <a href="/kontak#form-komplain" style="color:#b52b22; font-weight:700;">Kontak &amp; Komplain</a>.
+                </p>
+                <form action="/kirim-artikel" method="post" enctype="multipart/form-data">
+                    <div class="komplain-grid">
+                        <div class="komplain-group">
+                            <label>Nama Lengkap Penulis *</label>
+                            <input type="text" name="nama_penulis" placeholder="Contoh: Andi Pratama" required>
+                        </div>
+                        <div class="komplain-group">
+                            <label>Kontak / Email Penulis</label>
+                            <input type="text" name="kontak_penulis" placeholder="08xx atau email@domain.com">
+                        </div>
+                        <div class="komplain-group">
+                            <label>Asal Unit RW / Komunitas</label>
+                            <input type="text" name="rw_wilayah" placeholder="Contoh: RW 08">
+                        </div>
+                        <div class="komplain-group">
+                            <label>Kategori Artikel</label>
+                            <select name="kategori_artikel">
+                                <option value="Opini Pemuda">Opini Pemuda</option>
+                                <option value="News Update">News Update / Liputan Warga</option>
+                                <option value="UMKM & Ekonomi">UMKM &amp; Ekonomi Kreatif</option>
+                                <option value="Lingkungan & Sosial">Lingkungan &amp; Sosial</option>
+                            </select>
+                        </div>
+                        <div class="komplain-group full">
+                            <label>Judul Artikel *</label>
+                            <input type="text" name="judul_artikel" placeholder="Contoh: Peran Pemuda dalam Bank Sampah RW" required>
+                        </div>
+                        <div class="komplain-group full">
+                            <label>Ringkasan / Isi Naskah Artikel *</label>
+                            <textarea name="isi_artikel" rows="6" placeholder="Tulis isi artikel atau ringkasan naskah yang diunggah..." required></textarea>
+                        </div>
+                        <div class="komplain-group full file-upload-box">
+                            <label>📎 Upload Naskah Artikel (PDF, DOCX, DOC, TXT, atau Gambar)</label>
                             <input type="file" name="file_artikel" accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png,.webp" style="border: none; padding: 6px 0; background: transparent;">
                             <small style="color: #6b7280; font-size: 0.8rem;">Format didukung: PDF, Word (.doc/.docx), TXT, atau Foto/Gambar ilustrasi (Maks. 5 MB).</small>
                         </div>
                     </div>
-                    <button type="submit" id="btnSubmitForm" class="btn-submit-komplain">📩 Kirim Komplain / Pengaduan</button>
+                    <button type="submit" class="btn-submit-komplain">📤 Kirim &amp; Upload Artikel</button>
                 </form>
             </div>
             {% endif %}
@@ -1313,7 +1386,8 @@
                 <a href="/profil">Profil &amp; Visi Misi</a>
                 <a href="/opini">Opini &amp; News Update</a>
                 <a href="/galeri">Galeri Kegiatan</a>
-                <a href="/kontak">Kontak, Komplain &amp; Kirim Artikel</a>
+                <a href="/kontak">Kontak &amp; Komplain</a>
+                <a href="/kirim-artikel">Upload Artikel</a>
                 <a href="/login" style="color: #fde047; margin-top: 8px;">🔒 Login Pengurus</a>
             </div>
             <div>
@@ -1343,28 +1417,6 @@
         function changeSlide(step) { showSlide(currentSlide + step); }
         function goToSlide(index) { showSlide(index); }
         if (slides.length > 0) { setInterval(() => { changeSlide(1); }, 5000); }
-
-        function toggleFormArtikel() {
-            const jenis = document.getElementById('jenisKiriman').value;
-            const isArtikel = jenis === 'Kirim / Upload Artikel';
-
-            document.getElementById('labelNama').textContent = isArtikel ? 'Nama Lengkap Penulis *' : 'Nama Lengkap Pelapor *';
-            document.getElementById('labelBidang').textContent = isArtikel ? 'Bidang / Kategori Redaksi Artikel' : 'Bidang Tujuan Pengaduan';
-            document.getElementById('labelSubjek').textContent = isArtikel ? 'Judul Artikel *' : 'Judul / Perihal Komplain *';
-            document.getElementById('inputSubjek').placeholder = isArtikel
-                ? 'Contoh: Peran Pemuda Harapan Jaya dalam Digitalisasi UMKM'
-                : 'Contoh: Pengajuan Konsultasi Hukum / Keluhan Saluran Air RW 05';
-            document.getElementById('labelIsi').textContent = isArtikel ? 'Ringkasan / Isi Naskah Artikel *' : 'Detail Komplain / Pengaduan / Aspirasi *';
-            document.getElementById('inputIsi').placeholder = isArtikel
-                ? 'Ketik naskah artikel Anda di sini, atau tulis ringkasan jika naskah lengkap diunggah dalam bentuk file Word/PDF...'
-                : 'Jelaskan kronologi, lokasi, atau bantuan yang dibutuhkan secara jelas...';
-            document.getElementById('labelFile').textContent = isArtikel
-                ? '📎 Upload Naskah Artikel (.docx / .pdf / .txt / Gambar Ilustrasi)'
-                : '📎 Upload Dokumen Pendukung / Bukti Foto (Opsional)';
-            document.getElementById('btnSubmitForm').textContent = isArtikel
-                ? '📤 Kirim & Upload Artikel'
-                : '📩 Kirim Komplain / Pengaduan';
-        }
     </script>
 </body>
 </html>
