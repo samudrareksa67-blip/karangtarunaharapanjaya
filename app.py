@@ -84,9 +84,6 @@ def _supabase_request(endpoint, method='GET', data=None, content_type='applicati
 
 
 def supabase_upload_file(object_path, file_bytes, filename):
-    """
-    Mengunggah file ke Supabase Storage bucket publik dan mengembalikan URL publiknya.
-    """
     if not _supabase_configured():
         return None
 
@@ -109,10 +106,6 @@ def supabase_upload_file(object_path, file_bytes, filename):
 
 
 def extract_document_text(file_url):
-    """
-    Membaca isi teks dari file .docx atau .txt yang diunggah (baik lokal maupun URL Supabase)
-    agar bisa langsung ditampilkan sebagai konten artikel di halaman publik /opini.
-    """
     if not file_url:
         return ''
 
@@ -153,10 +146,6 @@ def extract_document_text(file_url):
 
 
 def fetch_instagram_metadata(ig_url):
-    """
-    Mengambil caption asli dan URL gambar resolusi tinggi dari postingan Instagram publik
-    menggunakan meta tag OpenGraph (og:description / og:title / og:image).
-    """
     clean_url = (ig_url or '').split('?')[0].rstrip('/')
     if not clean_url:
         return '', ''
@@ -201,6 +190,9 @@ def fetch_instagram_metadata(ig_url):
                     raw_title = html.unescape(title_match.group(1)).strip()
                     if ': ' in raw_title:
                         caption_text = raw_title.split(': ', 1)[1].strip().strip('"\'“”')
+
+            # Bersihkan blok hashtag di akhir caption agar tampilan kartu lebih rapi
+            caption_text = re.sub(r'(?:\s*#[\w\u00C0-\u024F_]+)+\s*$', '', caption_text).strip()
     except Exception as e:
         print("Instagram metadata fetch warning:", e)
 
@@ -208,10 +200,6 @@ def fetch_instagram_metadata(ig_url):
 
 
 def normalize_media_url(raw_url, sumber='lainnya', is_video=False):
-    """
-    Mengonversi link Google Drive, Instagram, YouTube, atau URL lainnya
-    agar dapat langsung ditampilkan pada tag <img>, <video>, atau <iframe>.
-    """
     url = (raw_url or '').strip()
     if not url:
         return ''
@@ -263,11 +251,6 @@ def _load_local_data():
 
 
 def load_data():
-    """
-    Mengambil data JSON dari tabel Supabase `portal_store` (id=1).
-    Jika tabel masih kosong (pertama kali dipakai), akan membaca `data.json` lokal
-    dan otomatis menginisialisasinya ke Supabase.
-    """
     if _supabase_configured():
         raw = _supabase_request(
             f"/rest/v1/{SUPABASE_TABLE}?id=eq.{PORTAL_ROW_ID}&select=payload",
@@ -290,10 +273,6 @@ def load_data():
 
 
 def save_data(data):
-    """
-    Menyimpan (upsert) data JSON ke tabel Supabase `portal_store` (id=1)
-    dan tetap mencoba menulis ke lokal sebagai cadangan saat development.
-    """
     if _supabase_configured():
         body = json.dumps({
             'id': PORTAL_ROW_ID,
@@ -321,10 +300,6 @@ def save_data(data):
 
 
 def save_uploaded_asset(file_storage, subfolder, allowed_set):
-    """
-    Mengunggah file ke Supabase Storage bucket publik `uploads`.
-    Jika Supabase belum dikonfigurasi / gagal upload, otomatis fallback ke penyimpanan lokal `/static/uploads/`.
-    """
     if not file_storage or file_storage.filename == '':
         return None
     if not allowed_file(file_storage.filename, allowed_set):
@@ -351,9 +326,6 @@ def save_uploaded_asset(file_storage, subfolder, allowed_set):
 
 
 def resolve_image_input(file_field, sumber_field, link_field, subfolder, ig_fallback_field=''):
-    """
-    Mengembalikan tuple: (image_url, sumber, auto_caption, error_msg)
-    """
     sumber = request.form.get(sumber_field, 'upload').strip()
     raw_link = request.form.get(link_field, '').strip()
     ig_fallback = request.form.get(ig_fallback_field, '').strip() if ig_fallback_field else ''
@@ -1092,12 +1064,6 @@ def admin_hapus_opini(opini_id):
 
 
 def publish_komplain_to_opini(data, item_id):
-    """
-    Menyalin kiriman warga ke opini_list agar tampil di halaman publik /opini.
-    Jika lampiran berupa gambar, dijadikan gambar sampul.
-    Jika lampiran berupa PDF/DOCX/TXT, tidak memakai logo default melainkan langsung
-    menampilkan cover halaman pertama PDF atau isi teks ekstrak DOCX/TXT.
-    """
     if 'opini_list' not in data:
         data['opini_list'] = []
 
