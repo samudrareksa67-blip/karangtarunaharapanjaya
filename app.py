@@ -196,7 +196,6 @@ def fetch_instagram_metadata(ig_url):
                     if ': ' in raw_title:
                         caption_text = raw_title.split(': ', 1)[1].strip().strip('"\'“”')
 
-            # Bersihkan blok hashtag di akhir caption agar tampilan kartu lebih rapi
             caption_text = re.sub(r'(?:\s*#[\w\u00C0-\u024F_]+)+\s*$', '', caption_text).strip()
     except Exception as e:
         print("Instagram metadata fetch warning:", e)
@@ -718,6 +717,85 @@ def admin():
         return redirect(url_for('login'))
     data = load_data()
     return render_template('admin.html', data=data, github_sync=_supabase_configured(), supabase_sync=_supabase_configured())
+
+
+# ==================== PROGRAM PRIORITAS (INFO, TAMBAH & HAPUS FOTO) ====================
+
+@app.route('/admin/update-prioritas-info', methods=['POST'])
+def admin_update_prioritas_info():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    prioritas = data.setdefault('poster_prioritas', {})
+    prioritas['judul'] = request.form.get('judul', '').strip()
+    prioritas['subjudul'] = request.form.get('subjudul', '').strip()
+    prioritas['keterangan'] = request.form.get('keterangan', '').strip()
+    save_data(data)
+    flash('Info Program Prioritas berhasil disimpan!', 'success')
+    return redirect('/admin?tab=prioritas')
+
+
+@app.route('/admin/tambah-foto-prioritas', methods=['POST'])
+def admin_tambah_foto_prioritas():
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    if 'dokumentasi' not in data or not isinstance(data['dokumentasi'], list):
+        data['dokumentasi'] = []
+
+    caption = request.form.get('caption_prioritas', '').strip()
+    ig_url = request.form.get('ig_url_prioritas', '').strip()
+
+    gambar, sumber, auto_caption, err = resolve_image_input(
+        'file_prioritas',
+        'sumber_prioritas',
+        'url_prioritas',
+        'prioritas',
+        'ig_url_prioritas'
+    )
+    if err:
+        flash(err, 'error')
+        return redirect('/admin?tab=prioritas')
+    if not gambar:
+        flash('Harap upload foto atau tempelkan link Google Drive / Instagram / URL!', 'error')
+        return redirect('/admin?tab=prioritas')
+
+    if sumber == 'instagram' and not ig_url:
+        ig_url = request.form.get('url_prioritas', '').strip()
+
+    item = {
+        'gambar': gambar,
+        'sumber': sumber,
+        'caption': caption or auto_caption or 'Dokumentasi Program Prioritas'
+    }
+    if ig_url:
+        item['ig_url'] = ig_url
+
+    data['dokumentasi'].append(item)
+    prioritas = data.setdefault('poster_prioritas', {})
+    if not prioritas.get('gambar'):
+        prioritas['gambar'] = gambar
+        prioritas['sumber'] = sumber
+
+    save_data(data)
+    flash('Foto Program Prioritas berhasil diposting!', 'success')
+    return redirect('/admin?tab=prioritas')
+
+
+@app.route('/admin/hapus-foto-prioritas/<int:idx>', methods=['POST'])
+def admin_hapus_foto_prioritas(idx):
+    if not session.get('logged_in'):
+        return redirect(url_for('login'))
+    data = load_data()
+    dok = data.get('dokumentasi', [])
+    if 0 <= idx < len(dok):
+        dok.pop(idx)
+        data['dokumentasi'] = dok
+        save_data(data)
+        flash('Foto Program Prioritas berhasil dihapus!', 'success')
+    else:
+        flash('Foto tidak ditemukan atau sudah terhapus.', 'error')
+    return redirect('/admin?tab=prioritas')
 
 
 @app.route('/admin/update-profil', methods=['POST'])
