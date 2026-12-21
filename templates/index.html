@@ -260,7 +260,7 @@
         footer a:hover { color: #fde047; text-decoration: underline; }
         .footer-bottom { text-align: center; padding-top: 18px; font-size: 0.82rem; color: rgba(255,255,255,0.85); }
 
-        /* RESPONSIVE TABLET & HP (LOGO DI SAMPING KIRI SEPERTI LAPTOP) */
+        /* RESPONSIVE TABLET & HP (MENU DI BAWAH LOGO, 1 BARIS SWIPE RAPI) */
         @media (max-width: 900px) {
             .top-bar { flex-direction: column; gap: 6px; padding: 6px 4%; font-size: 0.72rem; }
             .top-left { gap: 10px; justify-content: center; flex-wrap: wrap; }
@@ -268,14 +268,51 @@
             .top-search { height: 26px; width: 100%; max-width: 280px; }
             .top-search input { width: 100%; font-size: 0.76rem; }
 
-            .main-header { flex-direction: row; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 3%; }
-            .brand-area { gap: 6px; flex-shrink: 0; }
-            .brand-logo-img { width: 34px; height: 34px; }
-            .brand-title-stack .line-1 { font-size: 0.68rem; }
-            .brand-title-stack .line-2 { font-size: 0.65rem; }
-            .brand-title-stack .line-3 { font-size: 0.52rem; }
-            .nav-menu { flex-wrap: wrap; justify-content: flex-end; gap: 3px 8px; }
-            .nav-menu a { font-size: 0.68rem; padding: 2px 1px; }
+            .main-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0;
+                padding: 8px 0 0 0;
+            }
+            .brand-area {
+                gap: 8px;
+                padding: 0 4% 8px 4%;
+                width: 100%;
+            }
+            .brand-logo-img { width: 36px; height: 36px; }
+            .brand-title-stack .line-1 { font-size: 0.78rem; }
+            .brand-title-stack .line-2 { font-size: 0.74rem; }
+            .brand-title-stack .line-3 { font-size: 0.58rem; }
+            .nav-menu {
+                width: 100%;
+                display: flex;
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+                scrollbar-width: none;
+                gap: 4px;
+                padding: 6px 4% 8px 4%;
+                border-top: 1px solid #f1f5f9;
+                background-color: #ffffff;
+            }
+            .nav-menu::-webkit-scrollbar { display: none; }
+            .nav-menu li { flex-shrink: 0; }
+            .nav-menu a {
+                font-size: 0.76rem;
+                padding: 5px 10px;
+                border-radius: 20px;
+                border-bottom: none;
+                white-space: nowrap;
+                background-color: #f8fafc;
+                color: #374151;
+            }
+            .nav-menu a.active,
+            .nav-menu a:hover {
+                background-color: #b52b22;
+                color: #ffffff;
+                border-bottom-color: transparent;
+            }
 
             .beranda-wrapper { margin: 14px auto 30px auto; padding: 0 3.5%; }
             .poster-img-slide { height: 240px; }
