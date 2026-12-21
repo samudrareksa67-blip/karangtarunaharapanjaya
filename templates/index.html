@@ -154,8 +154,10 @@
         .priority-photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
         .priority-photo-grid img { width: 100%; height: 200px; object-fit: cover; border: 2px solid #d1d5db; border-radius: 4px; }
 
-        /* STRUKTUR ORGANISASI - SCROLL HORIZONTAL RAPI DI HP */
-        .org-scroll-hint { display: none; text-align: center; font-size: 0.72rem; font-weight: 700; color: #b52b22; background-color: #fef3c7; border: 1px solid #fcd34d; border-radius: 20px; padding: 5px 12px; margin: 0 auto 12px auto; width: fit-content; }
+        /* STRUKTUR ORGANISASI */
+        .org-mobile-toolbar { display: none; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .org-scroll-hint { font-size: 0.68rem; font-weight: 700; color: #b52b22; background-color: #fef3c7; border: 1px solid #fcd34d; border-radius: 20px; padding: 4px 10px; }
+        .org-zoom-btn { background-color: #b52b22; color: #ffffff; border: none; border-radius: 20px; padding: 5px 11px; font-size: 0.68rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
         .org-chart-scroll-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 8px; }
         .org-chart-poster { background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #f1f5f9 100%); border: 2px solid #cbd5e1; border-radius: 8px; padding: 28px 20px; }
         .org-chart-header { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 22px; text-align: center; }
@@ -341,7 +343,7 @@
             .yellow-banner h2 { font-size: 1.25rem; }
             .yellow-breadcrumb { font-size: 0.76rem; }
 
-            .directory-box, .doc-sheet-card, .content-card { padding: 16px 14px; width: 100%; max-width: 100%; }
+            .directory-box, .doc-sheet-card, .content-card { padding: 14px 10px; width: 100%; max-width: 100%; }
             .directory-big-heading { font-size: 1.05rem; margin-bottom: 14px; }
             .red-directory-list > li { font-size: 0.92rem; margin-bottom: 8px; }
             .red-sub-list li { font-size: 0.86rem; }
@@ -351,14 +353,18 @@
             .priority-photo-grid, .prestasi-grid, .komplain-grid { grid-template-columns: 1fr; }
             .ig-feed-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
 
-            /* STRUKTUR ORGANISASI DI HP: TETAP RAPI SEPERTI LAPTOP (HORIZONTAL SCROLL) */
-            .org-scroll-hint { display: block; }
+            /* STRUKTUR ORGANISASI DI HP: DIKECILKAN AGAR MUAT UTUH 1 LAYAR SEPERTI LAPTOP */
+            .org-mobile-toolbar { display: flex; }
             .org-chart-poster {
-                min-width: 860px;
-                padding: 20px 16px;
+                width: 820px;
+                zoom: 0.42;
+                padding: 18px 14px;
             }
-            .org-chart-header h3 { font-size: 1.1rem; }
-            .org-chart-subtitle { font-size: 0.76rem; }
+            .org-chart-poster.zoomed-in {
+                zoom: 0.78;
+            }
+            .org-chart-header h3 { font-size: 1.15rem; }
+            .org-chart-subtitle { font-size: 0.8rem; }
             .org-councils-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
             .org-pembina-grid { grid-template-columns: repeat(3, 1fr); }
             .org-level-grid-3 { grid-template-columns: repeat(3, 1fr); }
@@ -831,9 +837,12 @@
         <div class="doc-sheet-card">
             {% if bagian == 'struktur' %}
             {% set pd = data.get('pembina_dewan', {}) %}
-            <div class="org-scroll-hint">⇄ Geser bagan ke samping untuk melihat seluruh struktur</div>
+            <div class="org-mobile-toolbar">
+                <span class="org-scroll-hint">Tampilan penuh (cubit/geser untuk baca)</span>
+                <button type="button" class="org-zoom-btn" id="toggleOrgZoomBtn" onclick="toggleOrgZoom()">🔍 Perbesar Bagan</button>
+            </div>
             <div class="org-chart-scroll-wrap">
-                <div class="org-chart-poster">
+                <div class="org-chart-poster" id="orgChartPoster">
                     <div class="org-chart-header">
                         <img src="/static/logo.jpeg" alt="Logo Karang Taruna" class="org-chart-logo-img">
                         <div>
@@ -1454,6 +1463,14 @@
         function changeSlide(step) { showSlide(currentSlide + step); }
         function goToSlide(index) { showSlide(index); }
         if (slides.length > 0) { setInterval(() => { changeSlide(1); }, 5000); }
+
+        function toggleOrgZoom() {
+            const poster = document.getElementById('orgChartPoster');
+            const btn = document.getElementById('toggleOrgZoomBtn');
+            if (!poster || !btn) return;
+            poster.classList.toggle('zoomed-in');
+            btn.textContent = poster.classList.contains('zoomed-in') ? '🔎 Perkecil ke 1 Layar' : '🔍 Perbesar Bagan';
+        }
     </script>
 </body>
 </html>
