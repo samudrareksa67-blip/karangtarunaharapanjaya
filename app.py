@@ -2,6 +2,7 @@ import base64
 import copy
 import json
 import os
+import re
 import uuid
 from datetime import datetime
 from urllib.request import Request, urlopen
@@ -49,6 +50,7 @@ GITHUB_DATA_PATH = os.environ.get("GITHUB_DATA_PATH", "data/site_data.json").str
 
 ALLOWED_UPLOAD_EXTS = {
     ".jpg", ".jpeg", ".png", ".webp", ".gif",
+    ".mp4", ".webm", ".ogg",
     ".pdf", ".doc", ".docx", ".txt",
 }
 
@@ -124,6 +126,32 @@ def _clean_ig_url(raw_url: str) -> str:
     return val
 
 
+def _extract_drive_id(raw_url: str) -> str | None:
+    m = re.search(r"/d/([a-zA-Z0-9_-]+)", raw_url) or re.search(r"[?&]id=([a-zA-Z0-9_-]+)", raw_url)
+    return m.group(1) if m else None
+
+
+def _normalize_media_url(raw_url: str, sumber: str = "lainnya", is_video: bool = False) -> str:
+    val = (raw_url or "").strip()
+    if not val:
+        return "" if is_video else "/static/logo.jpeg"
+
+    if sumber == "drive" or "drive.google.com" in val:
+        file_id = _extract_drive_id(val)
+        if file_id:
+            if is_video:
+                return f"https://drive.google.com/file/d/{file_id}/preview"
+            return f"https://drive.google.com/uc?export=view&id={file_id}"
+        return val
+
+    if is_video and (sumber == "youtube" or "youtube.com" in val or "youtu.be" in val):
+        yt_match = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([a-zA-Z0-9_-]{6,})", val)
+        if yt_match:
+            return f"https://www.youtube.com/embed/{yt_match.group(1)}"
+
+    return val
+
+
 def _deep_merge(base: dict, override: dict) -> dict:
     result = copy.deepcopy(base)
     for k, v in (override or {}).items():
@@ -132,6 +160,12 @@ def _deep_merge(base: dict, override: dict) -> dict:
         else:
             result[k] = v
     return result
+
+
+def _lines(raw_text: str | None, fallback: list[str] | None = None) -> list[str]:
+    if raw_text is None:
+        return list(fallback or [])
+    return [line.strip() for line in raw_text.splitlines() if line.strip()]
 
 
 # ---------------- SUPABASE REST HELPERS ----------------
@@ -377,6 +411,19 @@ def _save_upload(file_storage, prefix: str) -> str | None:
         return None
 
 
+def _resolve_gambar_form(req, field_file: str, field_url: str, field_sumber: str, prefix: str) -> tuple[str, str]:
+    sumber = (req.form.get(field_sumber) or "upload").strip().lower()
+    uploaded = _save_upload(req.files.get(field_file), prefix)
+    if uploaded:
+        return uploaded, "upload"
+    raw_url = (req.form.get(field_url) or "").strip()
+    if raw_url:
+        if "instagram.com" in raw_url and sumber == "instagram":
+            return "/static/logo.jpeg", "instagram"
+        return _normalize_media_url(raw_url, sumber, is_video=False), sumber
+    return "/static/logo.jpeg", sumber
+
+
 def simpan_poster_prioritas(req, data: dict) -> None:
     prioritas = copy.deepcopy(data.get("poster_prioritas") or DEFAULT_POSTER_PRIORITAS)
     existing_fotos = prioritas.get("fotos") or DEFAULT_POSTER_PRIORITAS["fotos"]
@@ -397,7 +444,7 @@ def simpan_poster_prioritas(req, data: dict) -> None:
                 ig_url = _clean_ig_url(gambar_raw)
             gambar_url = prev.get("gambar") or "/static/logo.jpeg"
         else:
-            gambar_url = gambar_raw or "/static/logo.jpeg"
+            gambar_url = _normalize_media_url(gambar_raw, "drive" if "drive.google.com" in gambar_raw else "lainnya")
 
         uploaded_url = _save_upload(req.files.get(f"prioritas_foto_{idx}"), f"prioritas_{idx+1}")
         if uploaded_url:
@@ -560,7 +607,8 @@ def kirim_komplain():
         flash("Mohon lengkapi nama, perihal, dan detail komplain.", "error")
         return redirect(url_for("kontak") + "#form-komplain")
 
-    bukti_url = _save_upload(request.files.get("file_bukti"), "komplain")
+    bukti_file = request.files.get("file_bukti")
+    bukti_url = _save_upload(bukti_file, "komplain")
     data.setdefault("komplain_list", []).insert(0, {
         "id": uuid.uuid4().hex[:8],
         "jenis_kiriman": (request.form.get("jenis_kiriman") or "Komplain / Pengaduan").strip(),
@@ -571,7 +619,7 @@ def kirim_komplain():
         "subjek": subjek,
         "isi_komplain": isi,
         "file_url": bukti_url or "",
-        "file_nama": secure_filename(request.files["file_bukti"].filename) if (request.files.get("file_bukti") and request.files["file_bukti"].filename) else "",
+        "file_nama": secure_filename(bukti_file.filename) if (bukti_file and bukti_file.filename) else "",
         "status": "Baru",
         "tanggal": datetime.now().strftime("%d %B %Y %H:%M"),
     })
@@ -661,7 +709,13 @@ def admin():
             anchor = "#tab-prioritas"
         elif form_type == "struktur":
             pengurus = data.setdefault("pengurus", {})
-            for key in ("ketua", "waketum", "sekretaris1", "bendahara", "direktur_lbh"):
+            for key in (
+                "ketua", "waketum", "bendahara", "sekretaris1", "sekretaris2",
+                "advisor_lbh", "direktur_lbh", "koordinator_lbh2",
+                "waketum1", "waketum2", "waketum3", "waketum4", "waketum5",
+                "bidang1", "bidang2", "bidang3", "bidang4", "bidang5",
+                "bidang6", "bidang7", "bidang8", "bidang9", "bidang10",
+            ):
                 if request.form.get(key) is not None:
                     pengurus[key] = request.form.get(key, "").strip()
             anchor = "#tab-struktur"
@@ -717,6 +771,235 @@ def admin():
         daftar_komplain=data.get("komplain_list", []),
         daftar_artikel_masuk=data.get("artikel_masuk_list", []),
     )
+
+
+@app.route("/admin/update-struktur", methods=["POST"])
+def admin_update_struktur():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("login"))
+    data = load_data()
+    pd = data.setdefault("pembina_dewan", {})
+    pd["pembina_umum"] = (request.form.get("pembina_umum") or "").strip()
+    pd["pembina_teknis"] = (request.form.get("pembina_teknis") or "").strip()
+    pd["pembina_keamanan"] = _lines(request.form.get("pembina_keamanan"), pd.get("pembina_keamanan"))
+    pd["mpkt"] = _lines(request.form.get("mpkt"), pd.get("mpkt"))
+    pd["majelis_kehormatan"] = _lines(request.form.get("majelis_kehormatan"), pd.get("majelis_kehormatan"))
+
+    pg = data.setdefault("pengurus", {})
+    for key in (
+        "ketua", "waketum", "bendahara", "sekretaris1", "sekretaris2",
+        "advisor_lbh", "direktur_lbh", "koordinator_lbh2",
+        "waketum1", "waketum2", "waketum3", "waketum4", "waketum5",
+        "bidang1", "bidang2", "bidang3", "bidang4", "bidang5",
+        "bidang6", "bidang7", "bidang8", "bidang9", "bidang10",
+    ):
+        if request.form.get(key) is not None:
+            pg[key] = request.form.get(key, "").strip()
+
+    synced, detail = save_data(data, sync_remote=True)
+    _flash_save(synced, detail, "Struktur organisasi diperbarui")
+    return redirect(url_for("admin") + "#tab-struktur")
+
+
+@app.route("/admin/update-profil", methods=["POST"])
+def admin_update_profil():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("login"))
+    data = load_data()
+    for key in ("nama", "telepon", "email", "alamat", "visi_misi", "latar_belakang"):
+        if request.form.get(key) is not None:
+            data[key] = request.form.get(key, "").strip()
+
+    kontak = data.setdefault("kontak", {})
+    for key in ("whatsapp", "instagram", "instagram_umkm", "pesan_wa"):
+        if request.form.get(key) is not None:
+            kontak[key] = request.form.get(key, "").strip().lstrip("@") if "instagram" in key else request.form.get(key, "").strip()
+
+    if request.form.get("sambutan") is not None:
+        data["sambutan"] = _lines(request.form.get("sambutan"), data.get("sambutan"))
+    if request.form.get("misi_list") is not None:
+        data["misi_list"] = _lines(request.form.get("misi_list"), data.get("misi_list"))
+
+    synced, detail = save_data(data, sync_remote=True)
+    _flash_save(synced, detail, "Profil sekretariat diperbarui")
+    return redirect(url_for("admin") + "#tab-profil")
+
+
+@app.route("/admin/update-proker-narasi", methods=["POST"])
+def admin_update_proker_narasi():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("login"))
+    data = load_data()
+    data["narasi_proker"] = (request.form.get("narasi_proker") or "").strip()
+    prioritas = data.setdefault("poster_prioritas", copy.deepcopy(DEFAULT_POSTER_PRIORITAS))
+    prioritas["judul"] = (request.form.get("judul_prioritas") or prioritas.get("judul") or "").strip()
+    prioritas["subjudul"] = (request.form.get("subjudul_prioritas") or prioritas.get("subjudul") or "").strip()
+    prioritas["keterangan"] = (request.form.get("ket_prioritas") or prioritas.get("keterangan") or "").strip()
+
+    synced, detail = save_data(data, sync_remote=True)
+    _flash_save(synced, detail, "Pengantar program kerja diperbarui")
+    return redirect(url_for("admin") + "#tab-proker")
+
+
+@app.route("/admin/tambah-proker", methods=["POST"])
+def admin_tambah_proker():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("login"))
+    data = load_data()
+    data.setdefault("program_kerja", []).append({
+        "kode": (request.form.get("kode") or "").strip(),
+        "judul": (request.form.get("judul") or "").strip(),
+        "koordinator": (request.form.get("koordinator") or "").strip(),
+        "mitra": (request.form.get("mitra") or "").strip(),
+        "tugas": (request.form.get("tugas") or "").strip(),
+        "kpi": _lines(request.form.get("kpi")),
+        "jangka_pendek": _lines(request.form.get("jangka_pendek")),
+        "jangka_menengah": _lines(request.form.get("jangka_menengah")),
+        "jangka_panjang": _lines(request.form.get("jangka_panjang")),
+    })
+    synced, detail = save_data(data, sync_remote=True)
+    _flash_save(synced, detail, "Bidang program kerja ditambahkan")
+    return redirect(url_for("admin") + "#tab-proker")
+
+
+@app.route("/admin/tambah-galeri", methods=["POST"])
+def admin_tambah_galeri():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("login"))
+    data = load_data()
+    gambar, sumber = _resolve_gambar_form(request, "file_galeri", "url_galeri", "sumber_galeri", "galeri")
+    caption = (request.form.get("caption_galeri") or "").strip() or "Dokumentasi Kegiatan Karang Taruna Harapan Jaya"
+    kategori = (request.form.get("kategori_galeri") or "Dokumentasi Kegiatan").strip()
+    tanggal = (request.form.get("tanggal_galeri") or datetime.now().strftime("%B %Y")).strip()
+    ig_url = _clean_ig_url(request.form.get("ig_url_galeri") or "")
+
+    data.setdefault("galeri", []).insert(0, {
+        "gambar": gambar,
+        "caption": caption,
+        "kategori": kategori,
+        "tanggal": tanggal,
+        "ig_url": ig_url,
+        "sumber": sumber,
+    })
+    synced, detail = save_data(data, sync_remote=True)
+    _flash_save(synced, detail, "Foto galeri ditambahkan")
+    return redirect(url_for("admin") + "#tab-galeri")
+
+
+@app.route("/admin/tambah-berita", methods=["POST"])
+def admin_tambah_berita():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("login"))
+    data = load_data()
+    gambar, sumber = _resolve_gambar_form(request, "file_berita", "url_berita", "sumber_berita", "berita")
+    judul = (request.form.get("judul_berita") or request.form.get("banner_judul") or "Berita Kegiatan").strip()
+    ringkasan = (request.form.get("ringkasan_berita") or "").strip()
+    isi = (request.form.get("isi_berita") or ringkasan).strip()
+
+    data.setdefault("berita", []).insert(0, {
+        "id": uuid.uuid4().hex[:8],
+        "banner_judul": (request.form.get("banner_judul") or judul).strip(),
+        "judul": judul,
+        "tanggal": (request.form.get("tanggal_berita") or datetime.now().strftime("%d %B %Y")).strip(),
+        "bidang": (request.form.get("bidang_berita") or "Umum").strip(),
+        "gambar": gambar,
+        "sumber": sumber,
+        "ig_url": _clean_ig_url(request.form.get("ig_url_berita") or ""),
+        "ringkasan": ringkasan,
+        "isi_lengkap": isi,
+    })
+    synced, detail = save_data(data, sync_remote=True)
+    _flash_save(synced, detail, "Berita diterbitkan")
+    return redirect(url_for("admin") + "#tab-berita")
+
+
+@app.route("/admin/tambah-poster", methods=["POST"])
+def admin_tambah_poster():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("login"))
+    data = load_data()
+    gambar, sumber = _resolve_gambar_form(request, "file_poster", "url_poster", "sumber_poster", "poster")
+    judul = (request.form.get("judul_poster") or "Poster Kegiatan").strip()
+
+    data.setdefault("posters", []).insert(0, {
+        "judul": judul,
+        "gambar": gambar,
+        "sumber": sumber,
+        "ig_url": _clean_ig_url(request.form.get("ig_url_poster") or ""),
+    })
+    synced, detail = save_data(data, sync_remote=True)
+    _flash_save(synced, detail, "Poster ditambahkan ke slider")
+    return redirect(url_for("admin") + "#tab-berita")
+
+
+@app.route("/admin/update-video", methods=["POST"])
+def admin_update_video():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("login"))
+    data = load_data()
+    sumber = (request.form.get("sumber_video") or "youtube").strip().lower()
+    uploaded = _save_upload(request.files.get("file_video"), "video")
+    url_video = uploaded or _normalize_media_url(request.form.get("url_video") or "", sumber, is_video=True)
+    data["video_dokumentasi"] = {
+        "judul": (request.form.get("judul_video") or "Video Dokumentasi Kegiatan").strip(),
+        "tipe": "file" if uploaded else "embed",
+        "sumber": "upload" if uploaded else sumber,
+        "url": url_video,
+    }
+    synced, detail = save_data(data, sync_remote=True)
+    _flash_save(synced, detail, "Video dokumentasi disimpan")
+    return redirect(url_for("admin") + "#tab-galeri")
+
+
+@app.route("/admin/tambah-opini", methods=["POST"])
+def admin_tambah_opini():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("login"))
+    data = load_data()
+    gambar, sumber = _resolve_gambar_form(request, "file_opini", "url_opini", "sumber_opini", "opini")
+    judul = (request.form.get("judul_opini") or "Tulisan Opini Pemuda").strip()
+    isi = (request.form.get("isi_opini") or request.form.get("ringkasan_opini") or "").strip()
+
+    data.setdefault("opini_list", []).insert(0, {
+        "id": uuid.uuid4().hex[:8],
+        "kategori": (request.form.get("kategori_opini") or "Opini Pemuda").strip(),
+        "judul": judul,
+        "penulis": (request.form.get("penulis_opini") or "Redaksi").strip(),
+        "tanggal": (request.form.get("tanggal_opini") or datetime.now().strftime("%d %B %Y")).strip(),
+        "ringkasan": (request.form.get("ringkasan_opini") or isi[:180]).strip(),
+        "isi_lengkap": isi,
+        "gambar": gambar,
+        "sumber": sumber,
+        "ig_url": _clean_ig_url(request.form.get("ig_url_opini") or ""),
+    })
+    synced, detail = save_data(data, sync_remote=True)
+    _flash_save(synced, detail, "Opini diterbitkan")
+    return redirect(url_for("admin") + "#tab-opini")
+
+
+@app.route("/admin/tambah-prestasi", methods=["POST"])
+def admin_tambah_prestasi():
+    if not session.get("admin_logged_in"):
+        return redirect(url_for("login"))
+    data = load_data()
+    narasi = request.form.get("prestasi_narasi")
+    if narasi is not None:
+        data["prestasi_narasi"] = narasi.strip()
+
+    judul = (request.form.get("judul_prestasi") or "").strip()
+    if judul:
+        gambar, sumber = _resolve_gambar_form(request, "file_prestasi", "url_prestasi", "sumber_prestasi", "prestasi")
+        data.setdefault("prestasi_list", []).insert(0, {
+            "judul": judul,
+            "tahun": (request.form.get("tahun_prestasi") or "2026").strip(),
+            "keterangan": (request.form.get("ket_prestasi") or "").strip(),
+            "gambar": gambar,
+            "sumber": sumber,
+            "ig_url": _clean_ig_url(request.form.get("ig_url_prestasi") or ""),
+        })
+    synced, detail = save_data(data, sync_remote=True)
+    _flash_save(synced, detail, "Prestasi disimpan")
+    return redirect(url_for("admin") + "#tab-prestasi")
 
 
 @app.route("/admin/update-status-komplain/<komplain_id>", methods=["POST"])
