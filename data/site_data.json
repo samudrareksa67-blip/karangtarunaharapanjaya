@@ -19,14 +19,7 @@
     "sumber": "youtube",
     "url": ""
   },
-  "posters": [
-    {
-      "judul": "Poster Kegiatan",
-      "gambar": "",
-      "sumber": "upload",
-      "ig_url": "https://www.instagram.com/p/C8Q_QOaSfOY"
-    }
-  ],
+  "posters": [],
   "berita": [],
   "galeri": [],
   "dokumentasi": [],
@@ -37,18 +30,18 @@
     "fotos": [
       {
         "gambar": "",
-        "caption": "Bazaar UMKM Digital Harapan Jaya",
-        "ig_url": ""
+        "ig_url": "",
+        "caption": "Bazaar UMKM Digital Harapan Jaya"
       },
       {
         "gambar": "",
-        "caption": "Bank Sampah & Penghijauan Unit RW",
-        "ig_url": ""
+        "ig_url": "",
+        "caption": "Bank Sampah & Penghijauan Unit RW"
       },
       {
         "gambar": "",
-        "caption": "Turnamen Olahraga & Festival Budaya Pemuda",
-        "ig_url": ""
+        "ig_url": "",
+        "caption": "Turnamen Olahraga & Festival Budaya Pemuda"
       }
     ]
   },
