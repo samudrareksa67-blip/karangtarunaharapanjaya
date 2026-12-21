@@ -65,12 +65,12 @@
     {
       "gambar": "/static/logo.jpeg",
       "caption": "Bank Sampah & Penghijauan Unit RW",
-      "ig_url": ""
+      "ig_url": "https://www.instagram.com/p/CvHRE1US1ik"
     },
     {
       "gambar": "/static/logo.jpeg",
       "caption": "Turnamen Olahraga & Festival Budaya Pemuda",
-      "ig_url": ""
+      "ig_url": "https://www.instagram.com/p/CvHSJBfyHKJ"
     }
   ],
   "poster_prioritas": {
@@ -86,12 +86,12 @@
       {
         "gambar": "/static/logo.jpeg",
         "caption": "Bank Sampah & Penghijauan Unit RW",
-        "ig_url": ""
+        "ig_url": "https://www.instagram.com/p/CvHRE1US1ik"
       },
       {
         "gambar": "/static/logo.jpeg",
         "caption": "Turnamen Olahraga & Festival Budaya Pemuda",
-        "ig_url": ""
+        "ig_url": "https://www.instagram.com/p/CvHSJBfyHKJ"
       }
     ]
   },
